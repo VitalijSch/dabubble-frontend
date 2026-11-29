@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { logIn, SESSION_COOKIE } from "./session";
+
 test.describe("guest", () => {
   test("lands on the login page when opening the app", async ({ page }) => {
     await page.goto("/");
@@ -19,7 +21,7 @@ test.describe("guest", () => {
 
 test.describe("logged-in user", () => {
   test.beforeEach(async ({ context, baseURL }) => {
-    await context.addCookies([{ name: "dabubble_session", value: "test", url: baseURL! }]);
+    await logIn(context, baseURL);
   });
 
   test("lands on the main page when opening the app", async ({ page }) => {
@@ -33,7 +35,7 @@ test.describe("logged-in user", () => {
   });
 
   test("lands on the login page again after logging out", async ({ page, context }) => {
-    await context.clearCookies({ name: "dabubble_session" });
+    await context.clearCookies({ name: SESSION_COOKIE });
     await page.goto("/");
     await expect(page).toHaveURL(/\/login$/);
   });

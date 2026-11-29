@@ -97,15 +97,15 @@ type FlightParts = {
 
 function findFlightParts(refs: Omit<IntroRefs, "overlay">): FlightParts | null {
   const header = document.querySelector("[data-intro-target]");
-  const parts = {
-    logo: refs.logo.current,
-    nameStrip: refs.nameStrip.current,
-    name: refs.name.current,
-    headerLogo: header?.querySelector('[data-brand="logo"]'),
-    headerName: header?.querySelector('[data-brand="name"]'),
-  };
-  const allFound = Object.values(parts).every(Boolean);
-  return allFound ? (parts as FlightParts) : null;
+  const logo = refs.logo.current;
+  const nameStrip = refs.nameStrip.current;
+  const name = refs.name.current;
+  const headerLogo = header?.querySelector('[data-brand="logo"]');
+  const headerName = header?.querySelector('[data-brand="name"]');
+  if (logo && nameStrip && name && headerLogo && headerName) {
+    return { logo, nameStrip, name, headerLogo, headerName };
+  }
+  return null;
 }
 
 function flyToHeaderLogo(parts: FlightParts): Animation[] {
