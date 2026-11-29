@@ -6,7 +6,7 @@ import {
   EMAIL_INVALID,
   PASSWORD_TOO_SHORT,
   REQUIRED_FIELD_MESSAGES,
-  toRegisterDetails,
+  toSignUpDetails,
 } from "./signUpChecks";
 
 function form(fields: Record<string, string>): FormData {
@@ -22,10 +22,10 @@ const filled = {
   privacy: "on",
 };
 
-describe("toRegisterDetails", () => {
+describe("toSignUpDetails", () => {
   it("maps the form to the API body, trimming name and email but not the password", () => {
     expect(
-      toRegisterDetails(
+      toSignUpDetails(
         form({
           ...filled,
           name: "  Frederik Beck ",
@@ -43,7 +43,7 @@ describe("toRegisterDetails", () => {
 
   it("sends accept_privacy_policy false while the box is not ticked", () => {
     const { privacy: _, ...rest } = filled;
-    expect(toRegisterDetails(form(rest)).accept_privacy_policy).toBe(false);
+    expect(toSignUpDetails(form(rest)).accept_privacy_policy).toBe(false);
   });
 });
 

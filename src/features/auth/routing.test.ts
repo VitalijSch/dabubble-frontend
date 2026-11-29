@@ -13,31 +13,31 @@ describe("getAuthRedirect", () => {
     });
 
     it("may see the auth pages", () => {
-      expect(getAuthRedirect("/login", false)).toBeNull();
-      expect(getAuthRedirect("/register", false)).toBeNull();
-      expect(getAuthRedirect("/register/avatar", false)).toBeNull();
+      expect(getAuthRedirect("/login", false)).toBeUndefined();
+      expect(getAuthRedirect("/sign-up", false)).toBeUndefined();
+      expect(getAuthRedirect("/sign-up/avatar", false)).toBeUndefined();
     });
 
     it("may see the legal pages", () => {
-      expect(getAuthRedirect("/impressum", false)).toBeNull();
-      expect(getAuthRedirect("/datenschutz", false)).toBeNull();
+      expect(getAuthRedirect("/impressum", false)).toBeUndefined();
+      expect(getAuthRedirect("/datenschutz", false)).toBeUndefined();
     });
   });
 
   describe("logged-in user", () => {
     it("may see the main page and other app pages", () => {
-      expect(getAuthRedirect("/", true)).toBeNull();
-      expect(getAuthRedirect("/channels/general", true)).toBeNull();
+      expect(getAuthRedirect("/", true)).toBeUndefined();
+      expect(getAuthRedirect("/channels/general", true)).toBeUndefined();
     });
 
     it("is sent from the auth pages to the main page", () => {
       expect(getAuthRedirect("/login", true)).toBe("/");
-      expect(getAuthRedirect("/register", true)).toBe("/");
-      expect(getAuthRedirect("/register/avatar", true)).toBe("/");
+      expect(getAuthRedirect("/sign-up", true)).toBe("/");
+      expect(getAuthRedirect("/sign-up/avatar", true)).toBe("/");
     });
 
     it("may see the legal pages", () => {
-      expect(getAuthRedirect("/impressum", true)).toBeNull();
+      expect(getAuthRedirect("/impressum", true)).toBeUndefined();
     });
   });
 
@@ -52,11 +52,11 @@ describe("showsSignUpPrompt", () => {
   });
 
   it("is hidden while signing up: on the sign-up page and when choosing the avatar", () => {
-    expect(showsSignUpPrompt("/register")).toBe(false);
-    expect(showsSignUpPrompt("/register/avatar")).toBe(false);
+    expect(showsSignUpPrompt("/sign-up")).toBe(false);
+    expect(showsSignUpPrompt("/sign-up/avatar")).toBe(false);
   });
 
   it("is shown on look-alike paths", () => {
-    expect(showsSignUpPrompt("/register-help")).toBe(true);
+    expect(showsSignUpPrompt("/sign-up-help")).toBe(true);
   });
 });

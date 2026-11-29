@@ -1,4 +1,4 @@
-export type Box = { left: number; top: number; width: number; height: number };
+type Box = { left: number; top: number; width: number; height: number };
 
 export function flightTransform(from: Box, to: Box): string {
   const moveRight = centreX(to) - centreX(from);

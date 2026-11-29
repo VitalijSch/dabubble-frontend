@@ -5,8 +5,9 @@ import { type FocusEvent, type FormEvent, useId, useState, useTransition } from 
 
 import { api } from "@/lib/api";
 
-import { primaryButton } from "./buttons";
+import { FormMessage } from "./FormMessage";
 import { MailIcon, PersonIcon } from "./icons";
+import { NextStepButton } from "./NextStepButton";
 import { PasswordField } from "./PasswordField";
 import { PrivacyCheckbox } from "./PrivacyCheckbox";
 import { AVATAR_PATH } from "./routing";
@@ -14,24 +15,24 @@ import { useSignUp } from "./SignUpContext";
 import {
   checkSignUpDetails,
   checkSignUpField,
-  type FieldMessages,
-  hasMessages,
-  type RegisterDetails,
+  type FieldErrors,
+  fieldOfInputName,
+  hasErrors,
+  INPUT_NAME_OF_FIELD,
+  isTextSignUpField,
+  type SignUpDetails,
+  SIGN_UP_FIELDS,
   type SignUpField,
-  toRegisterDetails,
+  toSignUpDetails,
 } from "./signUpChecks";
-import { validateSignUp } from "./signUpRequests";
+import {
+  errorsAfterEdit,
+  NO_ERRORS,
+  type SignUpFormErrors,
+  withFieldError,
+} from "./signUpFormErrors";
+import { checkDetailsWithBackend } from "./signUpRequests";
 import { TextField } from "./TextField";
-
-type Errors = { fieldErrors: FieldMessages; formError?: string };
-const NO_ERRORS: Errors = { fieldErrors: {} };
-
-const BACKEND_FIELD_OF_INPUT: Record<string, SignUpField> = {
-  name: "full_name",
-  email: "email",
-  password: "password",
-  privacy: "accept_privacy_policy",
-};
 
 export function SignUpForm() {
   const { signUpRun } = useSignUp();
@@ -40,28 +41,24 @@ export function SignUpForm() {
 
 function SignUpFormFields() {
   const router = useRouter();
-  const { setDetails } = useSignUp();
+  const { rememberCheckedDetails, forgetCheckedDetails } = useSignUp();
   const messageId = useId();
   const [isAskingBackend, startTransition] = useTransition();
-  const [errors, setErrors] = useState<Errors>(NO_ERRORS);
+  const [errors, setErrors] = useState<SignUpFormErrors>(NO_ERRORS);
   const privacyError = errors.fieldErrors.accept_privacy_policy;
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
-    requireCheckingAgain();
+    forgetCheckedDetails();
     const field = fieldOf(event.target);
     const details = readForm(event.currentTarget);
     setErrors((errors) => errorsAfterEdit(errors, field, details));
   }
 
-  function requireCheckingAgain() {
-    setDetails(null);
-  }
-
   function handleBlur(event: FocusEvent<HTMLFormElement>) {
     const field = fieldOf(event.target);
-    if (!field || field === "accept_privacy_policy") return;
-    const message = checkSignUpField(field, readForm(event.currentTarget)[field]);
-    if (message) setErrors((errors) => withFieldMessage(errors, field, message));
+    if (!field || !isTextSignUpField(field)) return;
+    const error = checkSignUpField(field, readForm(event.currentTarget)[field]);
+    if (error) setErrors((errors) => withFieldError(errors, field, error));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -69,22 +66,22 @@ function SignUpFormFields() {
     if (isAskingBackend) return;
     const form = event.currentTarget;
     const details = readForm(form);
-    const problems = checkSignUpDetails(details);
-    if (hasMessages(problems)) {
-      showErrors(form, { fieldErrors: { ...errors.fieldErrors, ...problems } });
+    const errorsBeforeAsking = checkSignUpDetails(details);
+    if (hasErrors(errorsBeforeAsking)) {
+      showErrors(form, { fieldErrors: { ...errors.fieldErrors, ...errorsBeforeAsking } });
     } else {
       askBackendThenContinue(form, details);
     }
   }
 
-  function showErrors(form: HTMLFormElement, errors: Errors) {
+  function showErrors(form: HTMLFormElement, errors: SignUpFormErrors) {
     setErrors(errors);
-    focusFirstFieldWithMessage(form, errors.fieldErrors);
+    focusFirstFieldWithError(form, errors.fieldErrors);
   }
 
-  function askBackendThenContinue(form: HTMLFormElement, details: RegisterDetails) {
+  function askBackendThenContinue(form: HTMLFormElement, details: SignUpDetails) {
     startTransition(async () => {
-      const result = await validateSignUp(api, details);
+      const result = await checkDetailsWithBackend(api, details);
       startTransition(() => {
         if (result.ok) goToAvatarStep(details);
         else showErrors(form, { fieldErrors: result.fieldErrors, formError: result.formError });
@@ -92,8 +89,8 @@ function SignUpFormFields() {
     });
   }
 
-  function goToAvatarStep(details: RegisterDetails) {
-    setDetails(details);
+  function goToAvatarStep(details: SignUpDetails) {
+    rememberCheckedDetails(details);
     router.push(AVATAR_PATH);
   }
 
@@ -103,7 +100,7 @@ function SignUpFormFields() {
         <TextField
           label="Name und Nachname"
           icon={PersonIcon}
-          name="name"
+          name={INPUT_NAME_OF_FIELD.full_name}
           autoComplete="name"
           placeholder="Name und Nachname"
           error={errors.fieldErrors.full_name}
@@ -112,14 +109,14 @@ function SignUpFormFields() {
           label="E-Mail-Adresse"
           icon={MailIcon}
           type="email"
-          name="email"
+          name={INPUT_NAME_OF_FIELD.email}
           autoComplete="email"
           placeholder="beispielname@email.com"
           error={errors.fieldErrors.email}
         />
         <PasswordField
           label="Passwort"
-          name="password"
+          name={INPUT_NAME_OF_FIELD.password}
           autoComplete="new-password"
           placeholder="Passwort"
           error={errors.fieldErrors.password}
@@ -127,55 +124,27 @@ function SignUpFormFields() {
       </div>
 
       <div className="mt-[7px] flex min-h-8 items-center">
-        <PrivacyCheckbox hasError={!!privacyError} messageId={messageId} />
+        <PrivacyCheckbox hasError={privacyError !== undefined} messageId={messageId} />
       </div>
 
-      <p
-        id={messageId}
-        role="alert"
-        className="text-error flex min-h-10 items-center text-sm leading-[19px]"
-      >
-        {privacyError ?? errors.formError}
-      </p>
+      <FormMessage id={messageId}>{privacyError ?? errors.formError}</FormMessage>
 
-      <div className="flex justify-end">
-        <button type="submit" disabled={isAskingBackend} className={primaryButton}>
-          Weiter
-        </button>
-      </div>
+      <NextStepButton isDisabled={isAskingBackend} />
     </form>
   );
 }
 
-function readForm(form: HTMLFormElement): RegisterDetails {
-  return toRegisterDetails(new FormData(form));
+function readForm(form: HTMLFormElement): SignUpDetails {
+  return toSignUpDetails(new FormData(form));
 }
 
 function fieldOf(target: EventTarget): SignUpField | undefined {
-  return target instanceof HTMLInputElement ? BACKEND_FIELD_OF_INPUT[target.name] : undefined;
+  return target instanceof HTMLInputElement ? fieldOfInputName(target.name) : undefined;
 }
 
-function errorsAfterEdit(
-  errors: Errors,
-  field: SignUpField | undefined,
-  details: RegisterDetails,
-): Errors {
-  if (!field || !errors.fieldErrors[field]) return { fieldErrors: errors.fieldErrors };
-  return { fieldErrors: { ...errors.fieldErrors, [field]: recheck(field, details) } };
-}
-
-function recheck(field: SignUpField, details: RegisterDetails): string | undefined {
-  if (field === "accept_privacy_policy") return undefined;
-  return checkSignUpField(field, details[field]);
-}
-
-function withFieldMessage(errors: Errors, field: SignUpField, message: string): Errors {
-  return { ...errors, fieldErrors: { ...errors.fieldErrors, [field]: message } };
-}
-
-function focusFirstFieldWithMessage(form: HTMLFormElement, fieldErrors: FieldMessages) {
-  const [inputName] =
-    Object.entries(BACKEND_FIELD_OF_INPUT).find(([, field]) => fieldErrors[field]) ?? [];
-  const input = inputName ? form.elements.namedItem(inputName) : null;
+function focusFirstFieldWithError(form: HTMLFormElement, fieldErrors: FieldErrors) {
+  const field = SIGN_UP_FIELDS.find((field) => fieldErrors[field]);
+  if (!field) return;
+  const input = form.elements.namedItem(INPUT_NAME_OF_FIELD[field]);
   if (input instanceof HTMLInputElement) input.focus();
 }

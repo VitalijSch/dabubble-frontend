@@ -3,40 +3,42 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 
-import { CONFIRMATION_BOX_VISIBLE_MS, AccountCreatedOverlay } from "./AccountCreatedOverlay";
+import { ACCOUNT_CREATED_NOTICE_VISIBLE_MS, AccountCreatedOverlay } from "./AccountCreatedOverlay";
 import { AuthCard } from "./AuthCard";
 import { AvatarPicker } from "./AvatarPicker";
-import { LOGIN_PATH, REGISTER_PATH } from "./routing";
+import { LOGIN_PATH, SIGN_UP_PATH } from "./routing";
 import { useSignUp } from "./SignUpContext";
-import type { RegisterDetails } from "./signUpChecks";
+import type { SignUpDetails } from "./signUpChecks";
 
-type CreatedAccount = { details: RegisterDetails; confirmationSentTo: string };
+type CreatedAccount = { details: SignUpDetails; verificationEmailSentTo: string };
 
 export function AvatarStep() {
   const { details, finishSignUp } = useSignUp();
-  const [created, setCreated] = useState<CreatedAccount | null>(null);
-  const signsUpAgain = created !== null && details !== null && created.details !== details;
-  if (signsUpAgain) setCreated(null);
+  const [created, setCreated] = useState<CreatedAccount>();
+  const signsUpAgain = created && details && created.details !== details;
+  if (signsUpAgain) setCreated(undefined);
 
-  useSendBackToFirstStep(details === null && created === null);
-  useGoToLoginAfterConfirmation(created !== null, () => {
+  useSendBackToFirstStep(!details && !created);
+  useGoToLoginAfterTheNotice(created !== undefined, () => {
     finishSignUp();
-    setCreated(null);
+    setCreated(undefined);
   });
 
   if (!details) return null;
 
   return (
     <>
-      <div inert={created !== null} className="contents">
-        <AuthCard title="Wähle deinen Avatar" backHref={REGISTER_PATH}>
+      <div inert={created !== undefined} className="contents">
+        <AuthCard title="Wähle deinen Avatar" backHref={SIGN_UP_PATH}>
           <AvatarPicker
             details={details}
-            onCreated={(confirmationSentTo) => setCreated({ details, confirmationSentTo })}
+            onCreated={(verificationEmailSentTo) =>
+              setCreated({ details, verificationEmailSentTo })
+            }
           />
         </AuthCard>
       </div>
-      {created && <AccountCreatedOverlay email={created.confirmationSentTo} />}
+      {created && <AccountCreatedOverlay email={created.verificationEmailSentTo} />}
     </>
   );
 }
@@ -44,11 +46,11 @@ export function AvatarStep() {
 function useSendBackToFirstStep(hasNoDetails: boolean) {
   const router = useRouter();
   useEffect(() => {
-    if (hasNoDetails) router.replace(REGISTER_PATH);
+    if (hasNoDetails) router.replace(SIGN_UP_PATH);
   }, [hasNoDetails, router]);
 }
 
-function useGoToLoginAfterConfirmation(isShowingConfirmation: boolean, forgetSignUp: () => void) {
+function useGoToLoginAfterTheNotice(isShowingTheNotice: boolean, forgetSignUp: () => void) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const leaveForLoginWhileForgettingSignUp = useEffectEvent(() =>
@@ -59,8 +61,8 @@ function useGoToLoginAfterConfirmation(isShowingConfirmation: boolean, forgetSig
   );
 
   useEffect(() => {
-    if (!isShowingConfirmation) return;
-    const timer = setTimeout(leaveForLoginWhileForgettingSignUp, CONFIRMATION_BOX_VISIBLE_MS);
+    if (!isShowingTheNotice) return;
+    const timer = setTimeout(leaveForLoginWhileForgettingSignUp, ACCOUNT_CREATED_NOTICE_VISIBLE_MS);
     return () => clearTimeout(timer);
-  }, [isShowingConfirmation]);
+  }, [isShowingTheNotice]);
 }

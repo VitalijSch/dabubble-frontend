@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import { logIn, SESSION_COOKIE } from "./session";
 
+const TEMPORARY_REDIRECT = 307;
+
 test.describe("guest", () => {
   test("lands on the login page when opening the app", async ({ page }) => {
     await page.goto("/");
@@ -15,7 +17,7 @@ test.describe("guest", () => {
 
   test("can open the legal pages without logging in", async ({ request }) => {
     const response = await request.get("/impressum", { maxRedirects: 0 });
-    expect(response.status()).not.toBe(307);
+    expect(response.status()).not.toBe(TEMPORARY_REDIRECT);
   });
 });
 

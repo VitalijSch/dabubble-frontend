@@ -25,7 +25,7 @@
   --color-error: #ed1e79;
   --color-online: #92c83e;
 
-  --animate-overlay-fade: overlay-fade 300ms ease-out both;
+  --animate-overlay-fade: overlay-fade ease-out both;
   @keyframes overlay-fade {
     from {
       opacity: 0;

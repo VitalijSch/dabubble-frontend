@@ -4,17 +4,11 @@ import { type RefObject, useEffect, useRef } from "react";
 
 import { Logo, LogoName } from "@/features/brand";
 
-import { flightTransform } from "./flight";
-import { hasIntroPlayed, markIntroPlayed, rememberIntroStarted } from "./played";
-
-const FLIGHT_TIMING_SAME_AS_INTRO_CSS: KeyframeAnimationOptions = {
-  delay: 2250,
-  duration: 800,
-  easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-  fill: "both",
-};
+import { type FlightParts, flyToHeaderLogo, startOnIntroClockAndReturnStop } from "./flyToHeader";
+import { hasIntroPlayed, markIntroPlayed, rememberIntroStartedIfStorageAllows } from "./played";
 
 const INTRO_CLOCK_ANIMATION_NAME = "intro-hide";
+const BACKGROUND_FADE_ANIMATION_NAME = "intro-bg-out";
 
 type IntroRefs = {
   overlay: RefObject<HTMLDivElement | null>;
@@ -60,42 +54,39 @@ export function IntroScreen() {
 function usePlayIntroOnce({ overlay: overlayRef, logo, nameStrip, name }: IntroRefs) {
   useEffect(() => {
     if (hasIntroPlayed()) return;
-    rememberIntroStarted();
+    rememberIntroStartedIfStorageAllows();
 
     const overlay = overlayRef.current;
     if (!overlay) return;
-    const clock = findIntroClock(overlay);
+    const clock = findCssAnimation(overlay, INTRO_CLOCK_ANIMATION_NAME);
     markPlayedWhenOver(clock);
 
     const parts = findFlightParts({ logo, nameStrip, name });
-    if (!parts) return;
-    const flight = flyToHeaderLogo(parts);
+    const timing = timingOfBackgroundFade(overlay);
+    if (!parts || !timing) return;
+    const flight = flyToHeaderLogo(parts, timing);
     return startOnIntroClockAndReturnStop(flight, clock, overlay);
   }, [overlayRef, logo, nameStrip, name]);
 }
 
-function findIntroClock(overlay: HTMLElement): Animation | undefined {
+function findCssAnimation(overlay: HTMLElement, animationName: string): Animation | undefined {
   return overlay
-    .getAnimations()
+    .getAnimations({ subtree: true })
     .find(
-      (animation) =>
-        animation instanceof CSSAnimation && animation.animationName === INTRO_CLOCK_ANIMATION_NAME,
+      (animation) => animation instanceof CSSAnimation && animation.animationName === animationName,
     );
 }
 
 function markPlayedWhenOver(clock: Animation | undefined) {
-  clock?.finished.then(markIntroPlayed, () => {});
+  void clock?.finished.then(markIntroPlayed, ignoreCancelledAnimation);
 }
 
-type FlightParts = {
-  logo: HTMLElement;
-  nameStrip: HTMLElement;
-  name: SVGSVGElement;
-  headerLogo: Element;
-  headerName: Element;
-};
+function ignoreCancelledAnimation(error: unknown) {
+  const isCancelled = error instanceof DOMException && error.name === "AbortError";
+  if (!isCancelled) throw error;
+}
 
-function findFlightParts(refs: Omit<IntroRefs, "overlay">): FlightParts | null {
+function findFlightParts(refs: Omit<IntroRefs, "overlay">): FlightParts | undefined {
   const header = document.querySelector("[data-intro-target]");
   const logo = refs.logo.current;
   const nameStrip = refs.nameStrip.current;
@@ -105,51 +96,15 @@ function findFlightParts(refs: Omit<IntroRefs, "overlay">): FlightParts | null {
   if (logo && nameStrip && name && headerLogo && headerName) {
     return { logo, nameStrip, name, headerLogo, headerName };
   }
-  return null;
+  return undefined;
 }
 
-function flyToHeaderLogo(parts: FlightParts): Animation[] {
-  if (prefersReducedMotion()) return [fadeOut(parts.logo), fadeOut(parts.nameStrip)];
-  return [
-    flyOnto(parts.logo, parts.headerLogo),
-    flyOnto(parts.nameStrip, parts.headerName),
-    parts.name.animate([{ color: "#fff" }, { color: "#000" }], FLIGHT_TIMING_SAME_AS_INTRO_CSS),
-  ];
+function timingOfBackgroundFade(overlay: HTMLElement): KeyframeAnimationOptions | undefined {
+  const fade = findCssAnimation(overlay, BACKGROUND_FADE_ANIMATION_NAME)?.effect;
+  if (!(fade instanceof KeyframeEffect)) return undefined;
+  return { ...fade.getTiming(), easing: easingCssPutsOnTheKeyframes(fade), fill: "both" };
 }
 
-function flyOnto(element: Element, target: Element): Animation {
-  const landing = flightTransform(element.getBoundingClientRect(), target.getBoundingClientRect());
-  return element.animate(
-    [{ transform: "none" }, { transform: landing }],
-    FLIGHT_TIMING_SAME_AS_INTRO_CSS,
-  );
-}
-
-function fadeOut(element: Element): Animation {
-  return element.animate([{ opacity: 1 }, { opacity: 0 }], FLIGHT_TIMING_SAME_AS_INTRO_CSS);
-}
-
-function prefersReducedMotion(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function startOnIntroClockAndReturnStop(
-  flight: Animation[],
-  clock: Animation | undefined,
-  overlay: HTMLElement,
-) {
-  let isStopped = false;
-  void clock?.ready.then(() => {
-    if (isStopped) return;
-    for (const animation of flight) animation.startTime = clock.startTime;
-    announceFlightIsReady(overlay);
-  });
-  return () => {
-    isStopped = true;
-    for (const animation of flight) animation.cancel();
-  };
-}
-
-function announceFlightIsReady(overlay: HTMLElement) {
-  overlay.dataset.flight = "ready";
+function easingCssPutsOnTheKeyframes(effect: KeyframeEffect): string | undefined {
+  return effect.getKeyframes()[0]?.easing;
 }
