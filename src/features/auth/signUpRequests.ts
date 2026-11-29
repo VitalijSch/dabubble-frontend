@@ -56,12 +56,17 @@ export async function createAccount(
   );
   switch (answer.kind) {
     case "accepted":
-      return { ok: true, confirmationSentTo: answer.data.email };
+      return confirmationFor(answer.data);
     case "invalid":
       return explainRefusedAccount(answer.errors);
     case "failed":
       return { ok: false, formError: answer.message };
   }
+}
+
+function confirmationFor(user: Schema<"User"> | undefined): CreateAccountResult {
+  if (user === undefined) return { ok: false, formError: SIGN_UP_FAILED };
+  return { ok: true, confirmationSentTo: user.email };
 }
 
 function toMultipart(body: Schema<"RegisterRequest">): FormData {
@@ -96,15 +101,21 @@ function firstMessageOfEachField(errors: Partial<Record<string, string[]>>): Fie
 }
 
 type Answer<Data, Errors> =
-  | { kind: "accepted"; data: Data }
+  | { kind: "accepted"; data: Data | undefined }
   | { kind: "invalid"; errors: Errors }
   | { kind: "failed"; message: string };
 
 type ErrorDetail = Schema<"ErrorDetail">;
 
-async function send<Data, Errors extends object>(
-  request: () => Promise<{ data?: Data; error?: Errors | ErrorDetail; response: Response }>,
-): Promise<Answer<Data, Exclude<Errors, ErrorDetail>>> {
+type BackendReply<Data, Errors> = {
+  data?: Data;
+  error?: Errors | ErrorDetail;
+  response: Response;
+};
+
+async function send<Data, Errors>(
+  request: () => Promise<BackendReply<Data, Errors>>,
+): Promise<Answer<Data, Errors>> {
   let result;
   try {
     result = await request();
@@ -112,9 +123,9 @@ async function send<Data, Errors extends object>(
     return { kind: "failed", message: SIGN_UP_FAILED };
   }
   const { data, error, response } = result;
-  if (response.ok) return { kind: "accepted", data: data as Data };
+  if (response.ok) return { kind: "accepted", data };
   if (response.status === BAD_REQUEST && isFieldErrors(error)) {
-    return { kind: "invalid", errors: error as Exclude<Errors, ErrorDetail> };
+    return { kind: "invalid", errors: error };
   }
   if (response.status === TOO_MANY_REQUESTS && isErrorDetail(error)) {
     return { kind: "failed", message: error.detail };
@@ -130,6 +141,8 @@ function isErrorDetail(body: unknown): body is ErrorDetail {
   return isJsonObject(body) && "detail" in body && typeof body.detail === "string";
 }
 
-function isFieldErrors(body: unknown): body is object {
+function isFieldErrors<FieldErrors>(
+  body: FieldErrors | ErrorDetail | undefined,
+): body is FieldErrors {
   return isJsonObject(body) && !isErrorDetail(body);
 }

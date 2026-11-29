@@ -174,9 +174,8 @@ function withFieldMessage(errors: Errors, field: SignUpField, message: string): 
 }
 
 function focusFirstFieldWithMessage(form: HTMLFormElement, fieldErrors: FieldMessages) {
-  const inputName = Object.keys(BACKEND_FIELD_OF_INPUT).find(
-    (name) => fieldErrors[BACKEND_FIELD_OF_INPUT[name]!],
-  );
+  const [inputName] =
+    Object.entries(BACKEND_FIELD_OF_INPUT).find(([, field]) => fieldErrors[field]) ?? [];
   const input = inputName ? form.elements.namedItem(inputName) : null;
   if (input instanceof HTMLInputElement) input.focus();
 }

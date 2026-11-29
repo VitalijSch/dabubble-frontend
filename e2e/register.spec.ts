@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { boxOf, positionInside } from "./boxes";
 import { fillSignUp, mockValidate } from "./signUpSteps";
 
 test("the sign-up card shows the fields, the privacy check and the way back", async ({ page }) => {
@@ -30,7 +31,7 @@ test.describe("privacy checkbox", () => {
 
   test("toggles when clicking around the square, in the gap and on the text", async ({ page }) => {
     await page.goto("/register");
-    const box = (await page.getByTestId("privacy-box").boundingBox())!;
+    const box = await boxOf(page.getByTestId("privacy-box"));
     const midY = box.y + box.height / 2;
 
     const leftOfSquare = [box.x - 6, midY] as const;
@@ -53,7 +54,7 @@ test.describe("privacy checkbox", () => {
 
   test("hovering next to the square or the text highlights the square", async ({ page }) => {
     await page.goto("/register");
-    const box = (await page.getByTestId("privacy-box").boundingBox())!;
+    const box = await boxOf(page.getByTestId("privacy-box"));
     const midY = box.y + box.height / 2;
     const purple2 = "rgb(121, 126, 243)";
     const purple1 = "rgb(68, 77, 242)";
@@ -89,11 +90,11 @@ test.describe("showing the password", () => {
     const lock = page.locator("label", { has: password(page) }).locator("svg");
     await expect(lock).toBeVisible();
     await expect(show(page)).toHaveCount(0);
-    const lockBox = (await lock.boundingBox())!;
+    const lockBox = await boxOf(lock);
 
     await password(page).pressSequentially("g");
     await expect(lock).toHaveCount(0);
-    const eyeBox = (await show(page).locator("svg").boundingBox())!;
+    const eyeBox = await boxOf(show(page).locator("svg"));
     for (const key of ["x", "y", "width", "height"] as const) {
       expect(eyeBox[key]).toBeCloseTo(lockBox[key], 0);
     }
@@ -415,22 +416,17 @@ test("the card matches the Figma positions at 1920 × 1080", async ({ page }) =>
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/register");
 
-  const card = (await page.getByRole("region", { name: "Konto erstellen" }).boundingBox())!;
+  const card = await boxOf(page.getByRole("region", { name: "Konto erstellen" }));
   expect(card.width).toBe(606);
   expect(card.height).toBeCloseTo(669, 0);
 
-  const inCard = async (box: Promise<{ x: number; y: number } | null>) => {
-    const { x, y } = (await box)!;
-    return { x: Math.round(x - card.x), y: Math.round(y - card.y) };
-  };
-
-  expect(await inCard(page.getByRole("link", { name: "Zurück" }).boundingBox())).toEqual({
+  expect(await positionInside(card, page.getByRole("link", { name: "Zurück" }))).toEqual({
     x: 32,
     y: 45,
   });
-  expect(await inCard(page.getByRole("heading").boundingBox())).toMatchObject({ y: 40 });
+  expect(await positionInside(card, page.getByRole("heading"))).toMatchObject({ y: 40 });
 
-  const button = (await page.getByRole("button", { name: "Weiter" }).boundingBox())!;
+  const button = await boxOf(page.getByRole("button", { name: "Weiter" }));
   const buttonRightEdge = button.x + button.width;
   expect(Math.round(buttonRightEdge - card.x)).toBe(553);
   expect(Math.round(button.y - card.y)).toBe(580);

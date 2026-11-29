@@ -18,9 +18,9 @@ test("the name is never visible over or left of the logo while it slides out", a
         animation.pause();
         animation.currentTime = t;
       }
-      const intro = document.querySelector('[data-testid="intro"]')!;
-      const [name, logo] = intro.querySelectorAll("svg");
-      const strip = name!.parentElement!;
+      const [name, logo] = document.querySelectorAll('[data-testid="intro"] svg');
+      const strip = name?.parentElement;
+      if (!name || !logo || !strip) throw new Error("the intro misses its name or its logo");
       const stripBox = strip.getBoundingClientRect();
       const leftClip = /inset\(\S+ \S+ \S+ ([\d.]+)(%|px)\)/.exec(getComputedStyle(strip).clipPath);
       const leftClipPx = leftClip
@@ -30,8 +30,8 @@ test("the name is never visible over or left of the logo while it slides out", a
         : 0;
       return {
         visibleLeft: stripBox.left + leftClipPx,
-        nameRight: name!.getBoundingClientRect().right,
-        logoRight: logo!.getBoundingClientRect().right,
+        nameRight: name.getBoundingClientRect().right,
+        logoRight: logo.getBoundingClientRect().right,
       };
     }, time);
 
@@ -65,15 +65,20 @@ for (const viewport of [
           const { x, y, width, height } = el.getBoundingClientRect();
           return { x, y, width, height, centerY: y + height / 2 };
         };
-        const intro = document.querySelector("[data-intro]")!;
-        const [introName, introLogo] = intro.querySelectorAll("svg");
-        const header = document.querySelector("[data-intro-target]")!;
+        const intro = document.querySelector("[data-intro]");
+        const [introName, introLogo] = document.querySelectorAll("[data-intro] svg");
+        const header = document.querySelector("[data-intro-target]");
+        const headerLogo = header?.querySelector('[data-brand="logo"]');
+        const headerName = header?.querySelector('[data-brand="name"]');
+        if (!intro || !introName || !introLogo || !header || !headerLogo || !headerName) {
+          throw new Error("the intro or the header misses its logo or its name");
+        }
         return {
-          introLogo: box(introLogo!),
-          introName: box(introName!),
-          nameColor: getComputedStyle(introName!).color,
-          headerLogo: box(header.querySelector('[data-brand="logo"]')!),
-          headerName: box(header.querySelector('[data-brand="name"]')!),
+          introLogo: box(introLogo),
+          introName: box(introName),
+          nameColor: getComputedStyle(introName).color,
+          headerLogo: box(headerLogo),
+          headerName: box(headerName),
           headerVisible: getComputedStyle(header).visibility === "visible",
           introVisible: getComputedStyle(intro).visibility === "visible",
         };

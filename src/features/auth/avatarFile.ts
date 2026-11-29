@@ -23,7 +23,8 @@ export function checkAvatarFile(file: File): string | undefined {
 }
 
 function hasAllowedExtension(fileName: string): boolean {
-  return (EXTENSIONS_THE_BACKEND_ACCEPTS as readonly string[]).includes(extensionOf(fileName));
+  const extension = extensionOf(fileName);
+  return EXTENSIONS_THE_BACKEND_ACCEPTS.some((accepted) => accepted === extension);
 }
 
 function extensionOf(fileName: string): string {

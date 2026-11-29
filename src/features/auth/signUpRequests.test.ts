@@ -25,6 +25,12 @@ function apiAnswering(response: () => Response) {
   return { api, requests };
 }
 
+function firstRequestOf(requests: Request[]): Request {
+  const [request] = requests;
+  if (request === undefined) throw new Error("the api was never called");
+  return request;
+}
+
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -132,7 +138,7 @@ describe("createAccount", () => {
       ok: true,
       confirmationSentTo: "frederik@beispiel.de",
     });
-    const request = requests[0]!;
+    const request = firstRequestOf(requests);
     expect(request.method).toBe("POST");
     expect(request.url).toBe("http://api.test/api/v1/auth/register/");
     expect(request.headers.get("Content-Type")).toMatch(/^multipart\/form-data; boundary=/);
@@ -152,10 +158,10 @@ describe("createAccount", () => {
 
     await createAccount(api, details, { avatar: picture });
 
-    const body = await requests[0]!.formData();
+    const body = await firstRequestOf(requests).formData();
     const sent = body.get("avatar");
     expect(sent).toBeInstanceOf(File);
-    expect((sent as File).name).toBe("ich.png");
+    expect(sent).toHaveProperty("name", "ich.png");
     expect(body.has("default_avatar")).toBe(false);
   });
 
@@ -193,6 +199,11 @@ describe("createAccount", () => {
   it.each([
     ["a server error", () => Promise.resolve(new Response("oops", { status: 500 }))],
     ["an empty 400", () => Promise.resolve(json({}, 400))],
+    [
+      "a 201 without the new user",
+      () =>
+        Promise.resolve(new Response(null, { status: 201, headers: { "Content-Length": "0" } })),
+    ],
     ["no connection", () => Promise.reject(new TypeError("Failed to fetch"))],
   ])("falls back to a generic message on %s", async (_, answer) => {
     const api = createApi({ baseUrl: "http://api.test", getCookies: () => "", fetch: answer });

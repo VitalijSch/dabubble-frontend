@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
     "lint": "eslint . --max-warnings 0",
+    "check:comments": "node scripts/check-no-comments.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -14,7 +15,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "api:generate": "node scripts/generate-api-types.mjs && prettier --write src/lib/api/schema.d.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm check:comments && pnpm format:check && pnpm test"
   },
   "dependencies": {
     "next": "16.4.6",

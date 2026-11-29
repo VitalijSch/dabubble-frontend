@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { boxOf, positionInside } from "./boxes";
 import { mockRegister, reachAvatarStep } from "./signUpSteps";
 
 test("the avatar step shows the name entered on the sign-up card", async ({ page }) => {
@@ -95,28 +96,23 @@ test("the card matches the Figma positions at 1920 × 1080", async ({ page }) =>
   await page.setViewportSize({ width: 1920, height: 1080 });
   await reachAvatarStep(page);
 
-  const card = (await page.getByRole("region", { name: "Wähle deinen Avatar" }).boundingBox())!;
+  const card = await boxOf(page.getByRole("region", { name: "Wähle deinen Avatar" }));
   expect(card.width).toBe(606);
   expect(card.height).toBeCloseTo(669, 0);
 
-  const inCard = async (box: Promise<{ x: number; y: number } | null>) => {
-    const { x, y } = (await box)!;
-    return { x: Math.round(x - card.x), y: Math.round(y - card.y) };
-  };
-
-  expect(await inCard(page.getByRole("link", { name: "Zurück" }).boundingBox())).toEqual({
+  expect(await positionInside(card, page.getByRole("link", { name: "Zurück" }))).toEqual({
     x: 32,
     y: 45,
   });
-  expect(await inCard(page.getByRole("heading").boundingBox())).toMatchObject({ y: 40 });
+  expect(await positionInside(card, page.getByRole("heading"))).toMatchObject({ y: 40 });
   expect(
-    await inCard(page.getByRole("img", { name: "Noch kein Avatar gewählt" }).boundingBox()),
+    await positionInside(card, page.getByRole("img", { name: "Noch kein Avatar gewählt" })),
   ).toEqual({ x: 219, y: 151 });
   expect(
-    await inCard(page.getByRole("radio", { name: "Avatar 1" }).locator("..").boundingBox()),
+    await positionInside(card, page.getByRole("radio", { name: "Avatar 1" }).locator("..")),
   ).toEqual({ x: 67, y: 446 });
 
-  const button = (await page.getByRole("button", { name: "Weiter" }).boundingBox())!;
+  const button = await boxOf(page.getByRole("button", { name: "Weiter" }));
   expect(Math.round(button.x + button.width - card.x)).toBe(553);
   expect(Math.round(button.y - card.y)).toBe(580);
 });
@@ -246,14 +242,16 @@ test("Weiter creates the account, says to confirm the email, then goes to login"
   ])
     expect(requests[0]).toMatch(new RegExp(`name="${name}"\\r\\n\\r\\n${value}\\r\\n`));
 
-  const slideFrom = await box.evaluate(
-    (el) => (el.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!.transform,
-  );
-  const card = (await main.getByRole("region").boundingBox())!;
+  const slideFrom = await box.evaluate((element) => {
+    const slideIn = element.getAnimations()[0]?.effect;
+    if (!(slideIn instanceof KeyframeEffect)) throw new Error("the box does not slide in");
+    return slideIn.getKeyframes()[0]?.transform;
+  });
+  const card = await boxOf(main.getByRole("region"));
   await expect
     .poll(() =>
-      page.evaluate(() => {
-        const rect = document.querySelector('[role="status"]')!.getBoundingClientRect();
+      box.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
         return {
           centre: Math.round(rect.left + rect.width / 2),
           bottom: Math.round(innerHeight - rect.bottom),
@@ -261,7 +259,7 @@ test("Weiter creates the account, says to confirm the email, then goes to login"
       }),
     )
     .toEqual({ centre: Math.round((card.x + card.width + 1920) / 2), bottom: 50 });
-  const { x } = (await box.boundingBox())!;
+  const { x } = await boxOf(box);
   expect(slideFrom).toBe(`translateX(${1920 - x}px)`);
   await expect(page).toHaveURL(/\/register\/avatar$/);
 
