@@ -211,6 +211,7 @@ describe("createAccount", () => {
   it.each([
     ["a server error", () => Promise.resolve(new Response("oops", { status: 500 }))],
     ["an empty 400", () => Promise.resolve(json({}, 400))],
+    ["a 400 with only a detail", () => Promise.resolve(json({ detail: "Nein." }, 400))],
     [
       "a 201 without the new user",
       () =>

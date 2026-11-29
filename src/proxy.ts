@@ -4,7 +4,7 @@ import { SESSION_COOKIE, getAuthRedirect } from "@/features/auth";
 
 export function proxy(request: NextRequest) {
   const hasSessionCookie = request.cookies.has(SESSION_COOKIE);
-  const redirectTo = getAuthRedirect(request.nextUrl.pathname, hasSessionCookie);
+  const redirectTo = getAuthRedirect(request.nextUrl, hasSessionCookie);
   if (!redirectTo) return NextResponse.next();
   return NextResponse.redirect(new URL(redirectTo, request.url));
 }

@@ -6,6 +6,7 @@ const TOO_MANY_REQUESTS = 429;
 export type BackendAnswer<Data, Errors> =
   | { kind: "accepted"; data: Data | undefined }
   | { kind: "invalid"; errors: Errors }
+  | { kind: "refused"; message: string }
   | { kind: "failed"; message: string };
 
 type ErrorDetail = Schema<"ErrorDetail">;
@@ -42,6 +43,9 @@ function answerFor<Data, Errors>(
   if (response.ok) return { kind: "accepted", data };
   if (response.status === BAD_REQUEST && isFieldErrors(error)) {
     return { kind: "invalid", errors: error };
+  }
+  if (response.status === BAD_REQUEST && isErrorDetail(error)) {
+    return { kind: "refused", message: error.detail };
   }
   if (response.status === TOO_MANY_REQUESTS && isErrorDetail(error)) {
     return { kind: "failed", message: error.detail };

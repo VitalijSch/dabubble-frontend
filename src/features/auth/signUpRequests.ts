@@ -27,6 +27,8 @@ export async function checkDetailsWithBackend(
       return { ok: true };
     case "invalid":
       return explainInvalidDetails(answer.errors);
+    case "refused":
+      return { ok: false, fieldErrors: {}, formError: SIGN_UP_FAILED };
     case "failed":
       return { ok: false, fieldErrors: {}, formError: answer.message };
   }
@@ -59,6 +61,8 @@ export async function createAccount(
       return resultForCreatedUser(answer.data);
     case "invalid":
       return explainRefusedAccount(answer.errors);
+    case "refused":
+      return { ok: false, formError: SIGN_UP_FAILED };
     case "failed":
       return { ok: false, formError: answer.message };
   }
