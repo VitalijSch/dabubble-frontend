@@ -47,6 +47,15 @@ export function mockSignUp(page: Page, answer: MockedAnswer) {
   );
 }
 
+export function mockVerifyEmail(page: Page, answer: MockedAnswer) {
+  return answerLikeDjango(
+    page,
+    "/api/v1/auth/verify-email/",
+    (request): unknown => request.postDataJSON(),
+    answer,
+  );
+}
+
 async function answerLikeDjango<Recorded>(
   page: Page,
   path: string,
