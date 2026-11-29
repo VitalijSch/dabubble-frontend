@@ -12,4 +12,4 @@ export const AVATARS = [
 export type AvatarId = (typeof AVATARS)[number]["id"];
 
 export type AvatarChoice =
-  { kind: "built-in"; id: AvatarId } | { kind: "upload"; file: File; previewUrl: string } | null;
+  { kind: "built-in"; id: AvatarId } | { kind: "upload"; file: File; previewUrl: string };

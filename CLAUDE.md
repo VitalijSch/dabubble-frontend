@@ -34,7 +34,7 @@ The rules are in `docs/CLEAN_CODE.md` and `docs/CLEAN_CODE_TYPESCRIPT.md`, impor
 - `pnpm check:comments` fails on any comment in code, CSS, YAML, `Dockerfile`, ignore files and `.env.example`, except the tool directives and generated files.
 - Boundaries: the backend only through `api` from `@/lib/api`, config only through `@/env`, browser APIs through small named functions (`prefersReducedMotion()`).
 - Domain words from the product: sign-up, avatar, channel, thread, direct message.
-- E2E helpers live in `e2e/` (`boxOf`, `positionInside`, `logIn`, the sign-up steps); reuse them instead of repeating setup.
+- E2E helpers live in `e2e/` (`boxOf`, `positionInside`, `logIn`, `DESKTOP`/`PHONE` and `expectNoHorizontalScroll` in `viewports.ts`, the sign-up steps and locators in `signUpSteps.ts`); reuse them instead of repeating setup.
 
 ## Gotchas
 

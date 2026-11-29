@@ -23,8 +23,8 @@ export function AvatarUpload({
     const file = event.target.files?.[0];
     allowPickingTheSameFileAgain(event.target);
     if (!file) return;
-    const problem = checkAvatarFile(file);
-    if (problem) onError(problem);
+    const fileError = checkAvatarFile(file);
+    if (fileError) onError(fileError);
     else onFile(file);
   }
 

@@ -16,8 +16,6 @@ export function PasswordField({ onChange, ...props }: PasswordFieldProps) {
     onChange?.(event);
   }
 
-  const Eye = showsPassword ? VisibilityOffIcon : VisibilityIcon;
-
   return (
     <TextField
       {...props}
@@ -29,18 +27,34 @@ export function PasswordField({ onChange, ...props }: PasswordFieldProps) {
       spellCheck={false}
       iconAction={
         hasPassword && (
-          <button
-            type="button"
-            aria-label={showsPassword ? "Passwort verbergen" : "Passwort anzeigen"}
-            onMouseDown={keepFocusInPasswordField}
-            onClick={() => setShowsPassword((shows) => !shows)}
-            className="text-muted hover:text-purple-1 hover:bg-line/30 active:bg-line/40 focus-visible:outline-purple-1 flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-2"
-          >
-            <Eye className="size-6" />
-          </button>
+          <ShowPasswordButton
+            showsPassword={showsPassword}
+            onToggle={() => setShowsPassword((shows) => !shows)}
+          />
         )
       }
     />
+  );
+}
+
+function ShowPasswordButton({
+  showsPassword,
+  onToggle,
+}: {
+  showsPassword: boolean;
+  onToggle: () => void;
+}) {
+  const Eye = showsPassword ? VisibilityOffIcon : VisibilityIcon;
+  return (
+    <button
+      type="button"
+      aria-label={showsPassword ? "Passwort verbergen" : "Passwort anzeigen"}
+      onMouseDown={keepFocusInPasswordField}
+      onClick={onToggle}
+      className="text-muted hover:text-purple-1 hover:bg-line/30 active:bg-line/40 focus-visible:outline-purple-1 flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-2"
+    >
+      <Eye className="size-6" />
+    </button>
   );
 }
 

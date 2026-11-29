@@ -1,6 +1,6 @@
 // GENERATED from dabubble-backend/openapi.yaml by `pnpm api:generate`. Do not edit by hand.
 export interface paths {
-  "/api/v1/auth/register/": {
+  "/api/v1/auth/sign-up/": {
     parameters: {
       query?: never;
       header?: never;
@@ -9,15 +9,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Create an account. The user must confirm their email before they can log in. */
-    post: operations["auth_register_create"];
+    /** @description Create an account. The user must verify their email before they can log in. */
+    post: operations["auth_sign_up_create"];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/api/v1/auth/register/validate/": {
+  "/api/v1/auth/sign-up/check/": {
     parameters: {
       query?: never;
       header?: never;
@@ -30,9 +30,9 @@ export interface paths {
      * @description Check the first sign-up step (name, email, password, privacy policy) without saving.
      *
      *     The frontend calls this on "Weiter", before the avatar step, so the user sees problems like
-     *     "email already in use" right away. `register` checks everything again: this is only a preview.
+     *     "email already in use" right away. `sign-up` checks everything again: this is only a preview.
      */
-    post: operations["auth_register_validate_create"];
+    post: operations["auth_sign_up_check_create"];
     delete?: never;
     options?: never;
     head?: never;
@@ -48,7 +48,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Confirm the email address with the `uid` and `token` from the email link. */
+    /** @description Verify the email address with the `uid` and `token` from the email link. */
     post: operations["auth_verify_email_create"];
     delete?: never;
     options?: never;
@@ -80,7 +80,8 @@ export interface components {
     /** @enum {unknown} */
     BlankEnum: "";
     /**
-     * @description * `avatar_1` - Avatar 1
+     * @description * `avatar_0` - Avatar 0
+     *     * `avatar_1` - Avatar 1
      *     * `avatar_2` - Avatar 2
      *     * `avatar_3` - Avatar 3
      *     * `avatar_4` - Avatar 4
@@ -88,7 +89,8 @@ export interface components {
      *     * `avatar_6` - Avatar 6
      * @enum {string}
      */
-    DefaultAvatarEnum: "avatar_1" | "avatar_2" | "avatar_3" | "avatar_4" | "avatar_5" | "avatar_6";
+    DefaultAvatarEnum:
+      "avatar_0" | "avatar_1" | "avatar_2" | "avatar_3" | "avatar_4" | "avatar_5" | "avatar_6";
     /** @description A single error message, e.g. "not logged in" or "too many requests". */
     ErrorDetail: {
       detail: string;
@@ -97,9 +99,9 @@ export interface components {
      * @description The first sign-up step: name, email, password and privacy policy. No avatar yet.
      *
      *     Used on its own to check the first step before the user picks an avatar, and as the base of
-     *     `RegisterSerializer`, so both steps follow exactly the same rules.
+     *     `SignUpSerializer`, so both steps follow exactly the same rules.
      */
-    RegisterDetailsRequest: {
+    SignUpDetailsRequest: {
       full_name: string;
       /** Format: email */
       email: string;
@@ -107,8 +109,8 @@ export interface components {
       /** @description Must be `true`: the user has read the privacy policy. */
       accept_privacy_policy: boolean;
     };
-    /** @description Field errors: one or more German messages per invalid field (RegisterDetails). */
-    RegisterDetailsValidationError: {
+    /** @description Field errors: one or more German messages per invalid field (SignUpDetails). */
+    SignUpDetailsValidationError: {
       full_name?: string[];
       email?: string[];
       password?: string[];
@@ -116,7 +118,7 @@ export interface components {
       non_field_errors?: string[];
     };
     /** @description Sign-up data. Send `avatar` (an image file) or `default_avatar`, not both. */
-    RegisterRequest: {
+    SignUpRequest: {
       full_name: string;
       /** Format: email */
       email: string;
@@ -127,8 +129,8 @@ export interface components {
       avatar?: Blob;
       default_avatar?: components["schemas"]["DefaultAvatarEnum"];
     };
-    /** @description Field errors: one or more German messages per invalid field (Register). */
-    RegisterValidationError: {
+    /** @description Field errors: one or more German messages per invalid field (SignUp). */
+    SignUpValidationError: {
       full_name?: string[];
       email?: string[];
       password?: string[];
@@ -176,7 +178,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  auth_register_create: {
+  auth_sign_up_create: {
     parameters: {
       query?: never;
       header?: never;
@@ -185,13 +187,13 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["RegisterRequest"];
-        "application/x-www-form-urlencoded": components["schemas"]["RegisterRequest"];
-        "multipart/form-data": components["schemas"]["RegisterRequest"];
+        "application/json": components["schemas"]["SignUpRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["SignUpRequest"];
+        "multipart/form-data": components["schemas"]["SignUpRequest"];
       };
     };
     responses: {
-      /** @description Account created; a confirmation email is on its way. */
+      /** @description Account created; a verification email is on its way. */
       201: {
         headers: {
           [name: string]: unknown;
@@ -206,7 +208,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["RegisterValidationError"];
+          "application/json": components["schemas"]["SignUpValidationError"];
         };
       };
       /** @description Too many requests. Try again later. */
@@ -220,7 +222,7 @@ export interface operations {
       };
     };
   };
-  auth_register_validate_create: {
+  auth_sign_up_check_create: {
     parameters: {
       query?: never;
       header?: never;
@@ -229,9 +231,9 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["RegisterDetailsRequest"];
-        "application/x-www-form-urlencoded": components["schemas"]["RegisterDetailsRequest"];
-        "multipart/form-data": components["schemas"]["RegisterDetailsRequest"];
+        "application/json": components["schemas"]["SignUpDetailsRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["SignUpDetailsRequest"];
+        "multipart/form-data": components["schemas"]["SignUpDetailsRequest"];
       };
     };
     responses: {
@@ -248,7 +250,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["RegisterDetailsValidationError"];
+          "application/json": components["schemas"]["SignUpDetailsValidationError"];
         };
       };
       /** @description Too many requests. Try again later. */
@@ -277,7 +279,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Email confirmed; the account is active. */
+      /** @description Email verified; the account is active. */
       204: {
         headers: {
           [name: string]: unknown;

@@ -40,7 +40,7 @@ describe("createApi", () => {
     );
     const api = createApi({ baseUrl: "http://api.test", fetch, getCookies: () => "" });
 
-    await api.POST("/api/v1/auth/register/validate/", {
+    await api.POST("/api/v1/auth/sign-up/check/", {
       body: {
         full_name: "Ada Lovelace",
         email: "ada@example.com",
@@ -49,7 +49,7 @@ describe("createApi", () => {
       },
     });
 
-    expect(requests[0]?.url).toBe("http://api.test/api/v1/auth/register/validate/");
+    expect(requests[0]?.url).toBe("http://api.test/api/v1/auth/sign-up/check/");
     expect(requests[0]?.credentials).toBe("include");
   });
 
@@ -83,7 +83,7 @@ describe("createApi", () => {
     );
     const api = createApi({ baseUrl: "http://api.test", fetch, getCookies: () => "" });
 
-    const { error, response } = await api.POST("/api/v1/auth/register/validate/", {
+    const { error, response } = await api.POST("/api/v1/auth/sign-up/check/", {
       body: {
         full_name: "Ada Lovelace",
         email: "ada@example.com",
@@ -106,7 +106,7 @@ describe("createApi", () => {
   });
 
   it("asks for every field the backend requires in a request body", () => {
-    type SignUpDetails = Schema<"RegisterDetailsRequest">;
+    type SignUpDetails = Schema<"SignUpDetailsRequest">;
     const details = { full_name: "Ada", email: "ada@example.com", password: "secret" };
 
     expectTypeOf({ ...details, accept_privacy_policy: true }).toExtend<SignUpDetails>();

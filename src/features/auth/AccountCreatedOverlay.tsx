@@ -2,12 +2,14 @@
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 const BACKGROUND_FADE_MS = 300;
 const SLIDE_IN_MS = 1000;
 const READING_TIME_MS = 2700;
 const EASE_OUT_CUBIC = "cubic-bezier(0.33, 1, 0.68, 1)";
 
-export const CONFIRMATION_BOX_VISIBLE_MS = BACKGROUND_FADE_MS + SLIDE_IN_MS + READING_TIME_MS;
+export const ACCOUNT_CREATED_NOTICE_VISIBLE_MS = BACKGROUND_FADE_MS + SLIDE_IN_MS + READING_TIME_MS;
 
 const SLIDE_IN_AFTER_BACKGROUND_FADE: KeyframeAnimationOptions = {
   delay: BACKGROUND_FADE_MS,
@@ -26,7 +28,10 @@ export function AccountCreatedOverlay({ email }: { email: string }) {
   useSlideInFromBeyondRightEdge(boxRef);
 
   return (
-    <div className="bg-surface/60 motion-safe:animate-overlay-fade fixed inset-0 z-50 overflow-hidden">
+    <div
+      style={{ animationDuration: `${BACKGROUND_FADE_MS}ms` }}
+      className="bg-surface/60 motion-safe:animate-overlay-fade fixed inset-0 z-50 overflow-hidden"
+    >
       <div
         ref={boxRef}
         role="status"
@@ -53,8 +58,4 @@ function useSlideInFromBeyondRightEdge(boxRef: RefObject<HTMLElement | null>) {
     );
     return () => slide.cancel();
   }, [boxRef]);
-}
-
-function prefersReducedMotion(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

@@ -4,7 +4,7 @@ import { AuthCard, LOGIN_PATH, SignUpForm } from "@/features/auth";
 
 export const metadata: Metadata = { title: "Konto erstellen · DABubble" };
 
-export default function RegisterPage() {
+export default function SignUpPage() {
   return (
     <AuthCard
       title="Konto erstellen"

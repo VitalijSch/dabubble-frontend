@@ -4,7 +4,7 @@ import {
   hideIntroIfAlreadyPlayedScript,
   INTRO_PLAYED_ATTRIBUTE,
   INTRO_PLAYED_KEY,
-  rememberIntroStarted,
+  rememberIntroStartedIfStorageAllows,
 } from "./played";
 
 function runHideIntroScriptWith(storage: Record<string, string> | "blocked") {
@@ -39,7 +39,7 @@ describe("hideIntroIfAlreadyPlayedScript", () => {
   });
 });
 
-describe("rememberIntroStarted", () => {
+describe("rememberIntroStartedIfStorageAllows", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -51,6 +51,6 @@ describe("rememberIntroStarted", () => {
       },
     });
 
-    expect(() => rememberIntroStarted()).not.toThrow();
+    expect(() => rememberIntroStartedIfStorageAllows()).not.toThrow();
   });
 });

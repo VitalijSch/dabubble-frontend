@@ -6,24 +6,25 @@ import { api } from "@/lib/api";
 
 import { AvatarList } from "./AvatarList";
 import { AvatarPreview } from "./AvatarPreview";
-import type { AvatarChoice } from "./avatars";
+import type { AvatarChoice, AvatarId } from "./avatars";
 import { AvatarUpload } from "./AvatarUpload";
-import { primaryButton } from "./buttons";
-import type { RegisterDetails } from "./signUpChecks";
-import { type AvatarPick, createAccount } from "./signUpRequests";
+import { FormMessage } from "./FormMessage";
+import { NextStepButton } from "./NextStepButton";
+import type { SignUpDetails } from "./signUpChecks";
+import { type AvatarFields, type CreateAccountResult, createAccount } from "./signUpRequests";
 
 export function AvatarPicker({
   details,
   onCreated,
 }: {
-  details: RegisterDetails;
-  onCreated: (confirmationSentTo: string) => void;
+  details: SignUpDetails;
+  onCreated: (verificationEmailSentTo: string) => void;
 }) {
-  const [choice, setChoice] = useState<AvatarChoice>(null);
+  const [choice, setChoice] = useState<AvatarChoice>();
   const [uploadError, setUploadError] = useState<string>();
   const [formError, setFormError] = useState<string>();
   const [isCreatingAccount, startTransition] = useTransition();
-  useReleasePreviewMemoryWhenReplaced(choice?.kind === "upload" ? choice.previewUrl : undefined);
+  useReleasePreviewMemoryWhenReplaced(previewUrlOf(choice));
 
   function choose(next: AvatarChoice) {
     setUploadError(undefined);
@@ -31,31 +32,33 @@ export function AvatarPicker({
     setChoice(next);
   }
 
+  function chooseUpload(file: File) {
+    choose({ kind: "upload", file, previewUrl: URL.createObjectURL(file) });
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!choice || isCreatingAccount) return;
-    const avatar = toAvatarPick(choice);
+    const avatar = toAvatarFields(choice);
     startTransition(async () => {
       const result = await createAccount(api, details, avatar);
-      startTransition(() => {
-        if (result.ok) {
-          onCreated(result.confirmationSentTo);
-        } else {
-          setUploadError(result.avatarError);
-          setFormError(result.formError);
-        }
-      });
+      startTransition(() => showOutcome(result));
     });
+  }
+
+  function showOutcome(result: CreateAccountResult) {
+    if (result.ok) {
+      onCreated(result.verificationEmailSentTo);
+      return;
+    }
+    setUploadError(result.avatarError);
+    setFormError(result.formError);
   }
 
   return (
     <form noValidate onSubmit={handleSubmit}>
       <div className="mx-auto mt-14 flex max-w-[472px] flex-col items-center gap-8">
-        <AvatarUpload
-          error={uploadError}
-          onError={setUploadError}
-          onFile={(file) => choose({ kind: "upload", file, previewUrl: URL.createObjectURL(file) })}
-        >
+        <AvatarUpload error={uploadError} onError={setUploadError} onFile={chooseUpload}>
           <AvatarPreview choice={choice} />
         </AvatarUpload>
 
@@ -64,29 +67,28 @@ export function AvatarPicker({
             {details.full_name}
           </p>
           <AvatarList
-            chosenId={choice?.kind === "built-in" ? choice.id : undefined}
+            chosenId={chosenAvatarIdOf(choice)}
             onChoose={(id) => choose({ kind: "built-in", id })}
           />
         </div>
       </div>
 
-      <p
-        role="alert"
-        className="text-error my-[11px] flex min-h-10 items-center text-sm leading-[19px]"
-      >
-        {formError}
-      </p>
+      <FormMessage spacing="my-[11px]">{formError}</FormMessage>
 
-      <div className="flex justify-end">
-        <button type="submit" disabled={!choice || isCreatingAccount} className={primaryButton}>
-          Weiter
-        </button>
-      </div>
+      <NextStepButton isDisabled={!choice || isCreatingAccount} />
     </form>
   );
 }
 
-function toAvatarPick(choice: NonNullable<AvatarChoice>): AvatarPick {
+function previewUrlOf(choice: AvatarChoice | undefined): string | undefined {
+  return choice?.kind === "upload" ? choice.previewUrl : undefined;
+}
+
+function chosenAvatarIdOf(choice: AvatarChoice | undefined): AvatarId | undefined {
+  return choice?.kind === "built-in" ? choice.id : undefined;
+}
+
+function toAvatarFields(choice: AvatarChoice): AvatarFields {
   return choice.kind === "upload" ? { avatar: choice.file } : { default_avatar: choice.id };
 }
 

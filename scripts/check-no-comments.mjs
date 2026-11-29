@@ -8,7 +8,7 @@ const GENERATED_FILES = new Set(["src/lib/api/schema.d.ts", "next-env.d.ts"]);
 const commentsFound = projectFiles().filter(isHandWritten).flatMap(commentsIn);
 
 if (commentsFound.length > 0) {
-  console.error(commentsFound.map(describe).join("\n"));
+  console.error(commentsFound.map(locationAndFirstLine).join("\n"));
   console.error(`\n${commentsFound.length} comment(s) found. See docs/CLEAN_CODE.md: no comments.`);
   process.exitCode = 1;
 }
@@ -28,6 +28,6 @@ function commentsIn(file) {
   return findComments(file, readFileSync(file, "utf8")).map((comment) => ({ file, ...comment }));
 }
 
-function describe(comment) {
+function locationAndFirstLine(comment) {
   return `${comment.file}:${comment.line}  ${comment.text.split("\n")[0]}`;
 }

@@ -2,28 +2,33 @@
 
 import { createContext, type ReactNode, use, useCallback, useState } from "react";
 
-import type { RegisterDetails } from "./signUpChecks";
+import type { SignUpDetails } from "./signUpChecks";
 
 type SignUpState = {
-  details: RegisterDetails | null;
-  setDetails: (details: RegisterDetails | null) => void;
+  details: SignUpDetails | undefined;
+  rememberCheckedDetails: (details: SignUpDetails) => void;
+  forgetCheckedDetails: () => void;
   signUpRun: number;
   finishSignUp: () => void;
 };
 
-const SignUpContext = createContext<SignUpState | null>(null);
+const SignUpContext = createContext<SignUpState | undefined>(undefined);
 
 export function SignUpProvider({ children }: { children: ReactNode }) {
-  const [details, setDetails] = useState<RegisterDetails | null>(null);
+  const [details, rememberCheckedDetails] = useState<SignUpDetails>();
   const [signUpRun, setSignUpRun] = useState(0);
 
+  const forgetCheckedDetails = useCallback(() => rememberCheckedDetails(undefined), []);
+
   const finishSignUp = useCallback(() => {
-    setDetails(null);
+    forgetCheckedDetails();
     setSignUpRun((run) => run + 1);
-  }, []);
+  }, [forgetCheckedDetails]);
 
   return (
-    <SignUpContext value={{ details, setDetails, signUpRun, finishSignUp }}>
+    <SignUpContext
+      value={{ details, rememberCheckedDetails, forgetCheckedDetails, signUpRun, finishSignUp }}
+    >
       {children}
     </SignUpContext>
   );
@@ -32,6 +37,6 @@ export function SignUpProvider({ children }: { children: ReactNode }) {
 export function useSignUp(): SignUpState {
   const state = use(SignUpContext);
   if (!state)
-    throw new Error("useSignUp needs a <SignUpProvider> (src/app/(auth)/register/layout.tsx).");
+    throw new Error("useSignUp needs a <SignUpProvider> (src/app/(auth)/sign-up/layout.tsx).");
   return state;
 }

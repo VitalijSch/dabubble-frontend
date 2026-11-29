@@ -7,7 +7,7 @@ export function hasIntroPlayed(): boolean {
   return document.documentElement.hasAttribute(INTRO_PLAYED_ATTRIBUTE);
 }
 
-export function rememberIntroStarted(): void {
+export function rememberIntroStartedIfStorageAllows(): void {
   try {
     sessionStorage.setItem(INTRO_PLAYED_KEY, "1");
   } catch {

@@ -64,7 +64,7 @@ bodies are type-checked:
 ```ts
 import { api, type Schema } from "@/lib/api";
 
-const { data, error, response } = await api.POST("/api/v1/auth/register/validate/", {
+const { data, error, response } = await api.POST("/api/v1/auth/sign-up/check/", {
   body: { full_name, email, password, accept_privacy_policy: true },
 });
 const isRefused = response.status === 400;

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { createApi } from "@/lib/api";
 
-import type { RegisterDetails } from "./signUpChecks";
-import { createAccount, SIGN_UP_FAILED, validateSignUp } from "./signUpRequests";
+import type { SignUpDetails } from "./signUpChecks";
+import { createAccount, SIGN_UP_FAILED, checkDetailsWithBackend } from "./signUpRequests";
 
-const details: RegisterDetails = {
+const details: SignUpDetails = {
   full_name: "Frederik Beck",
   email: "frederik@beispiel.de",
   password: "geheim123",
@@ -34,13 +34,13 @@ function firstRequestOf(requests: Request[]): Request {
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-describe("validateSignUp", () => {
-  it("posts the details to the validate endpoint and succeeds on 204", async () => {
+describe("checkDetailsWithBackend", () => {
+  it("posts the details to the sign-up check endpoint and succeeds on 204", async () => {
     const { api, requests } = apiAnswering(() => new Response(null, { status: 204 }));
 
-    expect(await validateSignUp(api, details)).toEqual({ ok: true });
+    expect(await checkDetailsWithBackend(api, details)).toEqual({ ok: true });
     expect(requests[0]?.method).toBe("POST");
-    expect(requests[0]?.url).toBe("http://api.test/api/v1/auth/register/validate/");
+    expect(requests[0]?.url).toBe("http://api.test/api/v1/auth/sign-up/check/");
     expect(await requests[0]?.json()).toEqual(details);
   });
 
@@ -55,7 +55,7 @@ describe("validateSignUp", () => {
       ),
     );
 
-    expect(await validateSignUp(api, details)).toEqual({
+    expect(await checkDetailsWithBackend(api, details)).toEqual({
       ok: false,
       fieldErrors: {
         email: "Diese E-Mail-Adresse wird bereits verwendet.",
@@ -77,7 +77,7 @@ describe("validateSignUp", () => {
       ),
     );
 
-    expect(await validateSignUp(api, details)).toEqual({
+    expect(await checkDetailsWithBackend(api, details)).toEqual({
       ok: false,
       fieldErrors: {
         accept_privacy_policy: "Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.",
@@ -89,31 +89,23 @@ describe("validateSignUp", () => {
   it("shows the backend's detail when there were too many attempts", async () => {
     const { api } = apiAnswering(() => json({ detail: "Zu viele Anfragen." }, 429));
 
-    expect(await validateSignUp(api, details)).toEqual({
+    expect(await checkDetailsWithBackend(api, details)).toEqual({
       ok: false,
       fieldErrors: {},
       formError: "Zu viele Anfragen.",
     });
   });
 
-  it("falls back to a generic message on a server error", async () => {
-    const { api } = apiAnswering(() => new Response("Internal Server Error", { status: 500 }));
+  it.each([
+    ["a server error", () => Promise.resolve(new Response("oops", { status: 500 }))],
+    ["an empty 400", () => Promise.resolve(json({}, 400))],
+    ["a 400 with only a detail", () => Promise.resolve(json({ detail: "Nein." }, 400))],
+    ["a 429 without a detail", () => Promise.resolve(json({}, 429))],
+    ["no connection", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("falls back to a generic message on %s", async (_, answer) => {
+    const api = createApi({ baseUrl: "http://api.test", getCookies: () => "", fetch: answer });
 
-    expect(await validateSignUp(api, details)).toEqual({
-      ok: false,
-      fieldErrors: {},
-      formError: SIGN_UP_FAILED,
-    });
-  });
-
-  it("falls back to a generic message when the backend can't be reached", async () => {
-    const api = createApi({
-      baseUrl: "http://api.test",
-      getCookies: () => "",
-      fetch: () => Promise.reject(new TypeError("Failed to fetch")),
-    });
-
-    expect(await validateSignUp(api, details)).toEqual({
+    expect(await checkDetailsWithBackend(api, details)).toEqual({
       ok: false,
       fieldErrors: {},
       formError: SIGN_UP_FAILED,
@@ -136,11 +128,11 @@ describe("createAccount", () => {
 
     expect(await createAccount(api, details, { default_avatar: "avatar_2" })).toEqual({
       ok: true,
-      confirmationSentTo: "frederik@beispiel.de",
+      verificationEmailSentTo: "frederik@beispiel.de",
     });
     const request = firstRequestOf(requests);
     expect(request.method).toBe("POST");
-    expect(request.url).toBe("http://api.test/api/v1/auth/register/");
+    expect(request.url).toBe("http://api.test/api/v1/auth/sign-up/");
     expect(request.headers.get("Content-Type")).toMatch(/^multipart\/form-data; boundary=/);
     const body = await request.formData();
     expect(Object.fromEntries(body)).toEqual({
@@ -173,6 +165,26 @@ describe("createAccount", () => {
     expect(await createAccount(api, details, { default_avatar: "avatar_1" })).toEqual({
       ok: false,
       avatarError: "Die hochgeladene Datei ist kein Bild.",
+    });
+  });
+
+  it("returns the default avatar's message for the preview", async () => {
+    const { api } = apiAnswering(() =>
+      json({ default_avatar: ["„avatar_9“ ist keine gültige Option."] }, 400),
+    );
+
+    expect(await createAccount(api, details, { default_avatar: "avatar_1" })).toEqual({
+      ok: false,
+      avatarError: "„avatar_9“ ist keine gültige Option.",
+    });
+  });
+
+  it("returns a message that belongs to no field for the form", async () => {
+    const { api } = apiAnswering(() => json({ non_field_errors: ["Etwas stimmt nicht."] }, 400));
+
+    expect(await createAccount(api, details, { default_avatar: "avatar_1" })).toEqual({
+      ok: false,
+      formError: "Etwas stimmt nicht.",
     });
   });
 
