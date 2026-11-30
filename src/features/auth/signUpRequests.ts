@@ -1,6 +1,6 @@
 import { type Api, askBackend, type Schema } from "@/lib/api";
 
-import { hasErrors } from "./fieldChecks";
+import { explainFieldMessages, firstMessage, firstMessageOfEachField } from "./backendMessages";
 import { type FieldErrors, type SignUpDetails, SIGN_UP_FIELDS } from "./signUpChecks";
 
 export const SIGN_UP_FAILED =
@@ -36,12 +36,7 @@ export async function checkDetailsWithBackend(
 }
 
 function explainInvalidDetails(errors: Schema<"SignUpDetailsValidationError">): DetailsCheckResult {
-  const fieldErrors = firstMessageOfEachField(errors);
-  const formError = firstMessage(errors.non_field_errors);
-  if (formError) return { ok: false, fieldErrors, formError };
-  const isRejectedWithoutReason = !hasErrors(fieldErrors);
-  if (isRejectedWithoutReason) return { ok: false, fieldErrors, formError: SIGN_UP_FAILED };
-  return { ok: false, fieldErrors };
+  return { ok: false, ...explainFieldMessages(errors, SIGN_UP_FIELDS, SIGN_UP_FAILED) };
 }
 
 export async function createAccount(
@@ -85,22 +80,9 @@ function toMultipart(body: Schema<"SignUpRequest">): FormData {
 function explainRefusedAccount(errors: Schema<"SignUpValidationError">): CreateAccountResult {
   const avatarError = firstMessage(errors.avatar) ?? firstMessage(errors.default_avatar);
   if (avatarError) return { ok: false, avatarError };
-  const detailsError = Object.values(firstMessageOfEachField(errors))[0];
+  const detailsError = Object.values(firstMessageOfEachField(errors, SIGN_UP_FIELDS))[0];
   return {
     ok: false,
     formError: detailsError ?? firstMessage(errors.non_field_errors) ?? SIGN_UP_FAILED,
   };
-}
-
-function firstMessage(messages: string[] | undefined): string | undefined {
-  return messages?.[0];
-}
-
-function firstMessageOfEachField(errors: Partial<Record<string, string[]>>): FieldErrors {
-  const firstMessages: FieldErrors = {};
-  for (const field of SIGN_UP_FIELDS) {
-    const message = firstMessage(errors[field]);
-    if (message) firstMessages[field] = message;
-  }
-  return firstMessages;
 }

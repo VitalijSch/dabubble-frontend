@@ -56,7 +56,7 @@ export function mockVerifyEmail(page: Page, answer: MockedAnswer) {
   );
 }
 
-async function answerLikeDjango<Recorded>(
+export async function answerLikeDjango<Recorded>(
   page: Page,
   path: string,
   record: (request: Request) => Recorded,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createApi } from "@/lib/api";
+import { createApi, type Schema } from "@/lib/api";
 
 import type { SignUpDetails } from "./signUpChecks";
 import { createAccount, SIGN_UP_FAILED, checkDetailsWithBackend } from "./signUpRequests";
@@ -114,13 +114,14 @@ describe("checkDetailsWithBackend", () => {
 });
 
 describe("createAccount", () => {
-  const user = {
+  const user: Schema<"User"> = {
     id: 1,
     email: "frederik@beispiel.de",
     full_name: "Frederik Beck",
     avatar: null,
     default_avatar: "avatar_2",
     date_joined: "2026-11-28T10:00:00Z",
+    is_guest: false,
   };
 
   it("posts the details with a built-in avatar as multipart and returns the email on 201", async () => {
