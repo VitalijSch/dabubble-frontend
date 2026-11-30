@@ -1,6 +1,7 @@
 import { type Api, askBackend, type Schema } from "@/lib/api";
 
-import { type FieldErrors, hasErrors, type SignUpDetails, SIGN_UP_FIELDS } from "./signUpChecks";
+import { hasErrors } from "./fieldChecks";
+import { type FieldErrors, type SignUpDetails, SIGN_UP_FIELDS } from "./signUpChecks";
 
 export const SIGN_UP_FAILED =
   "Das hat leider nicht geklappt. Bitte versuche es in einem Moment noch einmal.";

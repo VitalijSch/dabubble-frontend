@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_INVALID, type SignUpDetails } from "./signUpChecks";
+import { EMAIL_INVALID } from "./fieldChecks";
+import type { SignUpDetails } from "./signUpChecks";
 import { errorsAfterEdit, NO_ERRORS, withFieldError } from "./signUpFormErrors";
 
 const details: SignUpDetails = {
