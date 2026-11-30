@@ -86,9 +86,12 @@ function corsHeadersFor(request: Request) {
 }
 
 export const weiterButton = (page: Page) => page.getByRole("button", { name: "Weiter" });
-export const nameInput = (page: Page) => page.getByLabel("Name und Nachname");
-export const emailInput = (page: Page) => page.getByLabel("E-Mail-Adresse");
-export const passwordInput = (page: Page) => page.getByLabel("Passwort", { exact: true });
+export const nameInput = (page: Page) =>
+  page.getByLabel("Name und Nachname").filter({ visible: true });
+export const emailInput = (page: Page) =>
+  page.getByLabel("E-Mail-Adresse").filter({ visible: true });
+export const passwordInput = (page: Page) =>
+  page.getByLabel("Passwort", { exact: true }).filter({ visible: true });
 export const privacyCheckbox = (page: Page) =>
   page.getByRole("checkbox", { name: "Ich stimme der Datenschutzerklärung zu." });
 export const privacyBox = (page: Page) => page.getByTestId("privacy-box");
