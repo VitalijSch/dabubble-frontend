@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApi, type Schema } from "@/lib/api";
 
 import type { LoginDetails } from "./loginChecks";
-import { LOGIN_FAILED, logIn } from "./loginRequests";
+import { GUEST_LOGIN_FAILED, LOGIN_FAILED, logIn, logInAsGuest } from "./loginRequests";
 
 const details: LoginDetails = { email: "frederik@beispiel.de", password: "geheim123" };
 
@@ -15,6 +15,14 @@ const user: Schema<"User"> = {
   default_avatar: "avatar_2",
   date_joined: "2026-11-28T10:00:00Z",
   is_guest: false,
+};
+
+const guest: Schema<"User"> = {
+  ...user,
+  id: 2,
+  email: "gast-7f3a@guest.invalid",
+  full_name: "Gast",
+  is_guest: true,
 };
 
 const json = (body: unknown, status: number) =>
@@ -133,5 +141,58 @@ describe("logIn", () => {
       fieldErrors: {},
       formError: LOGIN_FAILED,
     });
+  });
+});
+
+describe("logInAsGuest", () => {
+  it("fetches the CSRF cookie first, then posts the guest login with the token and no body", async () => {
+    const { api, requests } = apiAnswering(() => json(guest, 200));
+
+    expect(await logInAsGuest(api)).toEqual({ ok: true });
+    const [csrf, guestLogin] = requests;
+    expect(csrf?.method).toBe("GET");
+    expect(csrf?.url).toBe("http://api.test/api/v1/auth/csrf/");
+    expect(guestLogin?.method).toBe("POST");
+    expect(guestLogin?.url).toBe("http://api.test/api/v1/auth/guest-login/");
+    expect(guestLogin?.headers.get("X-CSRFToken")).toBe("token-von-django");
+    expect(await guestLogin?.text()).toBe("");
+  });
+
+  it("shows the backend's detail when there were too many guest logins", async () => {
+    const { api } = apiAnswering(() => json({ detail: "Zu viele Anfragen." }, 429));
+
+    expect(await logInAsGuest(api)).toEqual({ ok: false, message: "Zu viele Anfragen." });
+  });
+
+  it("does not try the guest login when the CSRF cookie could not be fetched", async () => {
+    const { api, requests } = apiAnswering(
+      () => json(guest, 200),
+      () => new Response("oops", { status: 500 }),
+    );
+
+    expect(await logInAsGuest(api)).toEqual({ ok: false, message: GUEST_LOGIN_FAILED });
+    expect(requests).toHaveLength(1);
+  });
+
+  it.each([
+    ["a server error", () => new Response("oops", { status: 500 })],
+    ["a 400 with field messages", () => json({ email: ["Etwas stimmt nicht."] }, 400)],
+    ["a 400 with a detail", () => json({ detail: "Etwas stimmt nicht." }, 400)],
+    ["a failed CSRF check", () => json({ detail: "CSRF-Prüfung fehlgeschlagen." }, 403)],
+    ["a 429 without a detail", () => json({}, 429)],
+  ])("falls back to a generic message on %s", async (_, answerGuestLogin) => {
+    const { api } = apiAnswering(answerGuestLogin);
+
+    expect(await logInAsGuest(api)).toEqual({ ok: false, message: GUEST_LOGIN_FAILED });
+  });
+
+  it("falls back to a generic message without a connection", async () => {
+    const api = createApi({
+      baseUrl: "http://api.test",
+      getCookies: () => "",
+      fetch: () => Promise.reject(new TypeError("Failed to fetch")),
+    });
+
+    expect(await logInAsGuest(api)).toEqual({ ok: false, message: GUEST_LOGIN_FAILED });
   });
 });
