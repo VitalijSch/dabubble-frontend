@@ -5,6 +5,7 @@ import { type FocusEvent, type FormEvent, useId, useState, useTransition } from 
 
 import { api } from "@/lib/api";
 
+import { focusInput, hasErrors } from "./fieldChecks";
 import { FormMessage } from "./FormMessage";
 import { MailIcon, PersonIcon } from "./icons";
 import { NextStepButton } from "./NextStepButton";
@@ -17,7 +18,6 @@ import {
   checkSignUpField,
   type FieldErrors,
   fieldOfInputName,
-  hasErrors,
   INPUT_NAME_OF_FIELD,
   isTextSignUpField,
   type SignUpDetails,
@@ -144,7 +144,5 @@ function fieldOf(target: EventTarget): SignUpField | undefined {
 
 function focusFirstFieldWithError(form: HTMLFormElement, fieldErrors: FieldErrors) {
   const field = SIGN_UP_FIELDS.find((field) => fieldErrors[field]);
-  if (!field) return;
-  const input = form.elements.namedItem(INPUT_NAME_OF_FIELD[field]);
-  if (input instanceof HTMLInputElement) input.focus();
+  if (field) focusInput(form, INPUT_NAME_OF_FIELD[field]);
 }

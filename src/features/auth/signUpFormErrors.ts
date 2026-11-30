@@ -1,3 +1,4 @@
+import { recheckAfterEdit } from "./fieldChecks";
 import {
   checkSignUpField,
   type FieldErrors,
@@ -15,8 +16,9 @@ export function errorsAfterEdit(
   field: SignUpField | undefined,
   details: SignUpDetails,
 ): SignUpFormErrors {
-  if (!field || !errors.fieldErrors[field]) return { fieldErrors: errors.fieldErrors };
-  return { fieldErrors: { ...errors.fieldErrors, [field]: recheck(field, details) } };
+  return {
+    fieldErrors: recheckAfterEdit(errors.fieldErrors, field, (field) => recheck(field, details)),
+  };
 }
 
 function recheck(field: SignUpField, details: SignUpDetails): string | undefined {

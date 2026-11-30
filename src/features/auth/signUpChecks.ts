@@ -2,11 +2,21 @@ import { z } from "zod";
 
 import type { Schema } from "@/lib/api";
 
+import {
+  checkFormat,
+  EMAIL_MISSING,
+  EMAIL_RULE,
+  type ErrorsOfFields,
+  type FormatRule,
+  PASSWORD_MISSING,
+  readText,
+} from "./fieldChecks";
+
 export type SignUpDetails = Schema<"SignUpDetailsRequest">;
 
 export type TextSignUpField = "full_name" | "email" | "password";
 export type SignUpField = TextSignUpField | "accept_privacy_policy";
-export type FieldErrors = Partial<Record<SignUpField, string>>;
+export type FieldErrors = ErrorsOfFields<SignUpField>;
 
 export const TEXT_SIGN_UP_FIELDS: TextSignUpField[] = ["full_name", "email", "password"];
 export const SIGN_UP_FIELDS: SignUpField[] = [...TEXT_SIGN_UP_FIELDS, "accept_privacy_policy"];
@@ -22,17 +32,15 @@ const BACKEND_PASSWORD_MIN_LENGTH = 8;
 
 export const PASSWORD_TOO_SHORT = `Dieses Passwort ist zu kurz. Es muss mindestens ${BACKEND_PASSWORD_MIN_LENGTH} Zeichen enthalten.`;
 
-export const EMAIL_INVALID = "Bitte gib eine gültige E-Mail-Adresse ein.";
-
 export const REQUIRED_FIELD_MESSAGES: Record<SignUpField, string> = {
   full_name: "Bitte gib deinen Namen und Nachnamen ein.",
-  email: "Bitte gib deine E-Mail-Adresse ein.",
-  password: "Bitte gib ein Passwort ein.",
+  email: EMAIL_MISSING,
+  password: PASSWORD_MISSING,
   accept_privacy_policy: "Bitte stimme der Datenschutzerklärung zu.",
 };
 
-const FORMAT_RULES: Partial<Record<TextSignUpField, z.ZodType<string>>> = {
-  email: z.email({ pattern: z.regexes.html5Email, error: EMAIL_INVALID }),
+const FORMAT_RULES: Partial<Record<TextSignUpField, FormatRule>> = {
+  email: EMAIL_RULE,
   password: z.string().min(BACKEND_PASSWORD_MIN_LENGTH, { error: PASSWORD_TOO_SHORT }),
 };
 
@@ -45,11 +53,6 @@ export function toSignUpDetails(form: FormData): SignUpDetails {
   };
 }
 
-function readText(form: FormData, inputName: string): string {
-  const typed = form.get(inputName);
-  return typeof typed === "string" ? typed : "";
-}
-
 export function fieldOfInputName(inputName: string): SignUpField | undefined {
   return SIGN_UP_FIELDS.find((field) => INPUT_NAME_OF_FIELD[field] === inputName);
 }
@@ -59,10 +62,7 @@ export function isTextSignUpField(field: SignUpField): field is TextSignUpField 
 }
 
 export function checkSignUpField(field: TextSignUpField, typed: string): string | undefined {
-  const rule = FORMAT_RULES[field];
-  const isStillEmpty = typed === "";
-  if (!rule || isStillEmpty) return undefined;
-  return rule.safeParse(typed).error?.issues[0]?.message;
+  return checkFormat(FORMAT_RULES[field], typed);
 }
 
 export function checkSignUpDetails(details: SignUpDetails): FieldErrors {
@@ -79,8 +79,4 @@ export function checkSignUpDetails(details: SignUpDetails): FieldErrors {
 
 function checkRequiredField(field: TextSignUpField, typed: string): string | undefined {
   return typed === "" ? REQUIRED_FIELD_MESSAGES[field] : checkSignUpField(field, typed);
-}
-
-export function hasErrors(errors: FieldErrors): boolean {
-  return Object.keys(errors).length > 0;
 }

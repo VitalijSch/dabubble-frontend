@@ -17,7 +17,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <SignUpPrompt linkClassName={`${PADDED_TEXT_LINK} sm:-mr-2.5`} />
       </header>
 
-      <main className="flex justify-center px-4 py-6">{children}</main>
+      <main className="flex justify-center px-4 py-6 md:py-0">{children}</main>
 
       <footer className="self-end pb-6 md:pb-12">
         <nav aria-label="Rechtliches" className="flex justify-center gap-4">

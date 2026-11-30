@@ -1,3 +1,5 @@
+"use client";
+
 import { type ChangeEvent, type MouseEvent, useState } from "react";
 
 import { LockIcon, VisibilityIcon, VisibilityOffIcon } from "./icons";

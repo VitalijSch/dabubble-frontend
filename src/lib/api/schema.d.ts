@@ -1,5 +1,83 @@
 // GENERATED from dabubble-backend/openapi.yaml by `pnpm api:generate`. Do not edit by hand.
 export interface paths {
+  "/api/v1/auth/csrf/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Set the `csrftoken` cookie. Call it once before the first `POST` (for example before logging in) and send the cookie's value as `X-CSRFToken`. */
+    get: operations["auth_csrf_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/guest-login/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Log in as a guest, without an account, and start a session (`sessionid` cookie).
+     *
+     *     Every guest gets a temporary account named "Gast" (`is_guest: true`). Calling it again while logged in as a guest keeps the same guest. The session and the guest account end 24 hours after the guest login; logging out ends the session right away.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`). Logging in changes the CSRF token, so read the cookie again for every request.
+     */
+    post: operations["auth_guest_login_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/login/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Log in with email and password and start a session (`sessionid` cookie).
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`). Logging in changes the CSRF token, so read the cookie again for every request.
+     */
+    post: operations["auth_login_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/logout/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description End the session. Succeeds even when nobody is logged in. */
+    post: operations["auth_logout_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/sign-up/": {
     parameters: {
       query?: never;
@@ -95,6 +173,19 @@ export interface components {
     ErrorDetail: {
       detail: string;
     };
+    LoginError:
+      components["schemas"]["LoginValidationError"] | components["schemas"]["ErrorDetail"];
+    LoginRequest: {
+      /** Format: email */
+      email: string;
+      password: string;
+    };
+    /** @description Field errors: one or more German messages per invalid field (Login). */
+    LoginValidationError: {
+      email?: string[];
+      password?: string[];
+      non_field_errors?: string[];
+    };
     /**
      * @description The first sign-up step: name, email, password and privacy policy. No avatar yet.
      *
@@ -156,6 +247,11 @@ export interface components {
        * Format: date-time
        */
       readonly date_joined: string;
+      /**
+       * Guest
+       * @description Temporary account from the guest login, deleted after GUEST_ACCOUNT_LIFETIME.
+       */
+      readonly is_guest: boolean;
     };
     VerifyEmailError:
       components["schemas"]["VerifyEmailValidationError"] | components["schemas"]["ErrorDetail"];
@@ -178,6 +274,142 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  auth_csrf_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The `csrftoken` cookie is set. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  auth_guest_login_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Logged in as a guest. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["User"];
+        };
+      };
+      /** @description The CSRF check failed: the `csrftoken` cookie or the `X-CSRFToken` header is missing or wrong. Fetch a new cookie from `auth/csrf/` and try again. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  auth_login_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LoginRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["LoginRequest"];
+        "multipart/form-data": components["schemas"]["LoginRequest"];
+      };
+    };
+    responses: {
+      /** @description Logged in. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["User"];
+        };
+      };
+      /** @description `email`/`password` missing or malformed (field errors), or the login failed (`detail`): wrong email or password, or the email address is not verified yet. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LoginError"];
+        };
+      };
+      /** @description The CSRF check failed: the `csrftoken` cookie or the `X-CSRFToken` header is missing or wrong. Fetch a new cookie from `auth/csrf/` and try again. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  auth_logout_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Logged out. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The CSRF check failed: the `csrftoken` cookie or the `X-CSRFToken` header is missing or wrong. Fetch a new cookie from `auth/csrf/` and try again. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
   auth_sign_up_create: {
     parameters: {
       query?: never;
