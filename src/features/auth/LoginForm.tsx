@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
+import { type FocusEvent, type FormEvent, type MouseEvent, useState, useTransition } from "react";
 
 import { api } from "@/lib/api";
 
 import { focusInput, hasErrors } from "./fieldChecks";
-import { GoogleIcon, MailIcon } from "./icons";
+import { MailIcon } from "./icons";
 import {
   checkLoginDetails,
   checkLoginField,
@@ -18,11 +18,16 @@ import {
   loginFieldOfInputName,
   toLoginDetails,
 } from "./loginChecks";
-import { rememberLoggedIn } from "./loggedInCookie";
-import { logIn } from "./loginRequests";
+import { type Account, rememberLoggedIn } from "./loggedInCookie";
+import {
+  ForgotPasswordButton,
+  GoogleLoginButton,
+  LoginButtons,
+  OrDivider,
+} from "./LoginFormButtons";
+import { logIn, logInAsGuest } from "./loginRequests";
 import { PasswordField } from "./PasswordField";
 import { HOME_PATH } from "./routing";
-import { primaryButton, secondaryButton, textLink } from "./styles";
 import { TextField } from "./TextField";
 
 export function LoginForm() {
@@ -66,14 +71,30 @@ export function LoginForm() {
     startTransition(async () => {
       const result = await logIn(api, details);
       startTransition(() => {
-        if (result.ok) openApp();
+        if (result.ok) openApp("member");
         else showErrors(form, result.fieldErrors, result.formError);
       });
     });
   }
 
-  function openApp() {
-    rememberLoggedIn();
+  function handleGuestLogin(event: MouseEvent<HTMLButtonElement>) {
+    const form = event.currentTarget.form;
+    if (isAskingBackend || !form) return;
+    logInAsGuestThenOpenApp(form);
+  }
+
+  function logInAsGuestThenOpenApp(form: HTMLFormElement) {
+    startTransition(async () => {
+      const result = await logInAsGuest(api);
+      startTransition(() => {
+        if (result.ok) openApp("guest");
+        else showErrors(form, {}, result.message);
+      });
+    });
+  }
+
+  function openApp(account: Account) {
+    rememberLoggedIn(account);
     router.replace(HOME_PATH);
   }
 
@@ -101,7 +122,7 @@ export function LoginForm() {
       <ForgotPasswordButton />
       <OrDivider />
       <GoogleLoginButton />
-      <LoginButtons isLoggingIn={isAskingBackend} />
+      <LoginButtons isLoggingIn={isAskingBackend} onGuestLogin={handleGuestLogin} />
     </form>
   );
 }
@@ -121,49 +142,4 @@ function fieldOf(target: EventTarget): LoginField | undefined {
 function focusFirstFieldWithError(form: HTMLFormElement, errors: LoginErrors) {
   const field = LOGIN_FIELDS.find((field) => errors[field]);
   if (field) focusInput(form, field);
-}
-
-function ForgotPasswordButton() {
-  return (
-    <div className="mt-[15px] flex justify-center">
-      <button type="button" className={`${textLink} cursor-pointer px-[15px] py-[5px]`}>
-        Passwort vergessen?
-      </button>
-    </div>
-  );
-}
-
-function OrDivider() {
-  return (
-    <div className="mt-[33px] flex h-[30px] items-center">
-      <span className="bg-line h-px flex-1" />
-      <span className="px-[15px] text-lg leading-[25px]">ODER</span>
-      <span className="bg-line h-px flex-1" />
-    </div>
-  );
-}
-
-function GoogleLoginButton() {
-  return (
-    <button
-      type="button"
-      className="bg-surface text-purple-1 hover:border-purple-1 focus-visible:outline-purple-1 mt-[43px] flex h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-transparent px-4 text-lg leading-[1.2] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-5 sm:px-8"
-    >
-      <GoogleIcon className="size-[38px] shrink-0" />
-      Anmelden mit Google
-    </button>
-  );
-}
-
-function LoginButtons({ isLoggingIn }: { isLoggingIn: boolean }) {
-  return (
-    <div className="mt-[43px] flex flex-wrap justify-center gap-x-[30px] gap-y-[15px]">
-      <button type="submit" disabled={isLoggingIn} className={primaryButton}>
-        Anmelden
-      </button>
-      <button type="button" className={secondaryButton}>
-        Gäste-Login
-      </button>
-    </div>
-  );
 }

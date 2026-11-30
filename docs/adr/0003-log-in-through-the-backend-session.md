@@ -24,6 +24,10 @@ app, never sees it.
   origin. It only steers the proxy's redirects; it proves nothing and grants nothing. The backend
   still checks `sessionid` on every request. It lives as long as Django's default session
   (two weeks) and is `Secure` on HTTPS.
+- The guest login (`POST /api/v1/auth/guest-login/`, backend ADR 0003) takes the same steps
+  without a body. A guest's session and account end after one day, so after a guest login
+  `dabubble_session` lives one day too; otherwise the proxy would open the app for a guest who
+  no longer exists.
 - The backend's messages are shown as they come (German, ready to show). A failed CSRF check,
   a server error or no connection shows one generic login message.
 

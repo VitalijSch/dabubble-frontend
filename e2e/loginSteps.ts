@@ -5,6 +5,7 @@ import {
   emailInput,
   type MockedAnswer,
   NEW_USER,
+  NO_CONTENT,
   passwordInput,
 } from "./signUpSteps";
 
@@ -22,10 +23,20 @@ export const LOGGED_IN_USER = {
   is_guest: false,
 };
 
+export const GUEST_USER = {
+  ...LOGGED_IN_USER,
+  id: 2,
+  email: "gast-7f3a@guest.invalid",
+  full_name: "Gast",
+  is_guest: true,
+};
+
 export const WRONG_CREDENTIALS = "E-Mail-Adresse oder Passwort ist falsch.";
 
 export const loginButton = (page: Page) =>
   page.getByRole("button", { name: "Anmelden", exact: true });
+
+export const guestLoginButton = (page: Page) => page.getByRole("button", { name: "Gäste-Login" });
 
 export async function openLoginAfterIntro(page: Page) {
   await page.goto("/login");
@@ -38,11 +49,25 @@ export async function fillLogin(page: Page) {
 }
 
 export async function mockLogin(page: Page, answer: MockedAnswer) {
-  await answerLikeDjango(page, "/api/v1/auth/csrf/", () => "csrf", { status: 204 });
+  await mockCsrf(page);
   return answerLikeDjango(
     page,
     "/api/v1/auth/login/",
     (request): unknown => request.postDataJSON(),
     answer,
   );
+}
+
+export async function mockGuestLogin(page: Page, answer: MockedAnswer) {
+  await mockCsrf(page);
+  return answerLikeDjango(
+    page,
+    "/api/v1/auth/guest-login/",
+    (request) => request.postData() ?? "",
+    answer,
+  );
+}
+
+function mockCsrf(page: Page) {
+  return answerLikeDjango(page, "/api/v1/auth/csrf/", () => "csrf", { status: NO_CONTENT });
 }
