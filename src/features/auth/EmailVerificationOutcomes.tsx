@@ -1,9 +1,6 @@
-import Link from "next/link";
-
 import { AuthCard } from "./AuthCard";
 import { FormMessage } from "./FormMessage";
-import { LOGIN_PATH } from "./routing";
-import { primaryButtonLink } from "./styles";
+import { GoToLoginLink } from "./GoToLoginLink";
 
 export function VerifyingCard() {
   return (
@@ -32,15 +29,5 @@ export function FailedCard({ message }: { message: string }) {
       <FormMessage spacing="mt-8 justify-center text-center">{message}</FormMessage>
       <GoToLoginLink />
     </AuthCard>
-  );
-}
-
-function GoToLoginLink() {
-  return (
-    <div className="flex justify-end">
-      <Link href={LOGIN_PATH} className={primaryButtonLink}>
-        Zur Anmeldung
-      </Link>
-    </div>
   );
 }

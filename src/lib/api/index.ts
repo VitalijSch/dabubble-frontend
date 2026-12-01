@@ -1,8 +1,12 @@
 import { env } from "@/env";
 
-import { createApi } from "./client";
+import { type BackendPath, backendUrlOf, createApi } from "./client";
 
 export { askBackend } from "./askBackend";
 export { type Api, createApi, type Schema } from "./client";
 
 export const api = createApi({ baseUrl: env.NEXT_PUBLIC_API_URL });
+
+export function backendUrl(path: BackendPath): string {
+  return backendUrlOf(env.NEXT_PUBLIC_API_URL, path);
+}

@@ -1,5 +1,7 @@
 import type { MouseEvent } from "react";
 
+import { backendUrl } from "@/lib/api";
+
 import { GoogleIcon } from "./icons";
 import { primaryButton, secondaryButton, textLink } from "./styles";
 
@@ -23,15 +25,17 @@ export function OrDivider() {
   );
 }
 
-export function GoogleLoginButton() {
+const GOOGLE_LOGIN_URL = backendUrl("/api/v1/auth/google/");
+
+export function GoogleLoginLink() {
   return (
-    <button
-      type="button"
+    <a
+      href={GOOGLE_LOGIN_URL}
       className="bg-surface text-purple-1 hover:border-purple-1 focus-visible:outline-purple-1 mt-[43px] flex h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-transparent px-4 text-lg leading-[1.2] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-5 sm:px-8"
     >
       <GoogleIcon className="size-[38px] shrink-0" />
       Anmelden mit Google
-    </button>
+    </a>
   );
 }
 

@@ -2,12 +2,12 @@ import { z } from "zod";
 
 import type { Schema } from "@/lib/api";
 
+import type { PageQuery } from "./pageQuery";
+
 const LONGEST_UID = 64;
 const LONGEST_TOKEN = 128;
 
 export type VerificationLink = Schema<"VerifyEmailRequest">;
-
-export type PageQuery = Record<string, string | string[] | undefined>;
 
 export type VerificationLinkReading = { isLink: true; link: VerificationLink } | { isLink: false };
 

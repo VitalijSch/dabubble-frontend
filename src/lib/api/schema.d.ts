@@ -17,6 +17,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/google/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Start logging in with Google. The frontend's Google button is a plain link here: the browser is sent to Google, and Google sends it back to `auth/google/callback/`.
+     *
+     *     Rate limited together with the callback; when the limit is reached, the browser goes back to the frontend with `error=tooManyRequests`.
+     */
+    get: operations["auth_google_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/google/callback/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Where Google sends the browser back to. Checks Google's answer, logs in (`sessionid` cookie) and sends the browser back to the frontend. Not called by the frontend itself.
+     *
+     *     A Google account is found by its Google ID. An existing account with the same email is linked only when Google verified the email; otherwise a new account is created. Logging in changes the CSRF token, so read the cookie again.
+     */
+    get: operations["auth_google_callback_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/guest-login/": {
     parameters: {
       query?: never;
@@ -285,6 +327,42 @@ export interface operations {
     responses: {
       /** @description The `csrftoken` cookie is set. */
       204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  auth_google_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description To Google's sign-in page, or back to the frontend when rate limited. */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  auth_google_callback_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Back to the frontend: `{FRONTEND_URL}/login/google?result=success` when logged in, otherwise `{FRONTEND_URL}/login/google?error=<reason>` with one of `cancelled`, `emailNotVerified`, `tooManyRequests`, `failed`. */
+      302: {
         headers: {
           [name: string]: unknown;
         };

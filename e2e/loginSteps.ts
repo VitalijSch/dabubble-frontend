@@ -38,6 +38,9 @@ export const loginButton = (page: Page) =>
 
 export const guestLoginButton = (page: Page) => page.getByRole("button", { name: "Gäste-Login" });
 
+export const googleLoginLink = (page: Page) =>
+  page.getByRole("link", { name: "Anmelden mit Google" });
+
 export async function openLoginAfterIntro(page: Page) {
   await page.goto("/login");
   await expect(page.getByTestId("intro")).toBeHidden({ timeout: INTRO_PLAYS_AT_MOST_MS });
@@ -66,6 +69,10 @@ export async function mockGuestLogin(page: Page, answer: MockedAnswer) {
     (request) => request.postData() ?? "",
     answer,
   );
+}
+
+export function mockMe(page: Page, answer: MockedAnswer) {
+  return answerLikeDjango(page, "/api/v1/me/", (request) => request.method(), answer);
 }
 
 function mockCsrf(page: Page) {
