@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useState, useTransition } from "react";
 
 import { ACCOUNT_CREATED_NOTICE_VISIBLE_MS, AccountCreatedOverlay } from "./AccountCreatedOverlay";
 import { AuthCard } from "./AuthCard";
+import { BackLink } from "./BackLink";
 import { AvatarPicker } from "./AvatarPicker";
 import { LOGIN_PATH, SIGN_UP_PATH } from "./routing";
 import { useSignUp } from "./SignUpContext";
@@ -29,7 +30,7 @@ export function AvatarStep() {
   return (
     <>
       <div inert={created !== undefined} className="contents">
-        <AuthCard title="Wähle deinen Avatar" backHref={SIGN_UP_PATH}>
+        <AuthCard title="Wähle deinen Avatar" backLink={<BackLink href={SIGN_UP_PATH} />}>
           <AvatarPicker
             details={details}
             onCreated={(verificationEmailSentTo) =>
