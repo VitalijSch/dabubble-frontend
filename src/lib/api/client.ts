@@ -20,6 +20,14 @@ export function createApi({ baseUrl, fetch, getCookies = readBrowserCookies }: A
 
 export type Api = ReturnType<typeof createApi>;
 
+export type BackendPath = keyof paths;
+
+const TRAILING_SLASH = /\/$/;
+
+export function backendUrlOf(baseUrl: string, path: BackendPath): string {
+  return `${baseUrl.replace(TRAILING_SLASH, "")}${path}`;
+}
+
 function copyCsrfCookieIntoHeader(getCookies: () => string): Middleware {
   return {
     onRequest({ request }) {

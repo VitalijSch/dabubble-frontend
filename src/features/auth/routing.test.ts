@@ -22,6 +22,11 @@ describe("getAuthRedirect", () => {
       expect(getAuthRedirect(pageAt("/sign-up/avatar"), false)).toBeUndefined();
     });
 
+    it("may come back from Google", () => {
+      expect(getAuthRedirect(pageAt("/login/google?result=success"), false)).toBeUndefined();
+      expect(getAuthRedirect(pageAt("/login/google?error=cancelled"), false)).toBeUndefined();
+    });
+
     it("may see the legal pages", () => {
       expect(getAuthRedirect(pageAt("/impressum"), false)).toBeUndefined();
       expect(getAuthRedirect(pageAt("/datenschutz"), false)).toBeUndefined();
@@ -48,6 +53,7 @@ describe("getAuthRedirect", () => {
       expect(getAuthRedirect(pageAt("/login"), true)).toBe("/");
       expect(getAuthRedirect(pageAt("/sign-up"), true)).toBe("/");
       expect(getAuthRedirect(pageAt("/sign-up/avatar"), true)).toBe("/");
+      expect(getAuthRedirect(pageAt("/login/google?result=success"), true)).toBe("/");
     });
 
     it("may see the legal pages", () => {
@@ -81,6 +87,10 @@ describe("showsSignUpPrompt", () => {
 
   it("is hidden while the email address is being verified", () => {
     expect(showsSignUpPrompt("/verify-email")).toBe(false);
+  });
+
+  it("is hidden while coming back from Google", () => {
+    expect(showsSignUpPrompt("/login/google")).toBe(false);
   });
 
   it("is shown on look-alike paths", () => {

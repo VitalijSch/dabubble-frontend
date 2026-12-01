@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { type Api, createApi, readCookie, type Schema } from "./client";
+import { type Api, backendUrlOf, createApi, readCookie, type Schema } from "./client";
 
 function fakeFetchThatRecordsRequests(response: () => Response) {
   const requests: Request[] = [];
@@ -30,6 +30,26 @@ describe("readCookie", () => {
   it("returns undefined when the cookie is missing", () => {
     expect(readCookie("sessionid=abc", "csrftoken")).toBeUndefined();
     expect(readCookie("", "csrftoken")).toBeUndefined();
+  });
+});
+
+describe("backendUrlOf", () => {
+  it("puts the path under the backend's address, for links the browser opens itself", () => {
+    expect(backendUrlOf("http://api.test", "/api/v1/auth/google/")).toBe(
+      "http://api.test/api/v1/auth/google/",
+    );
+  });
+
+  it("joins an address that ends with a slash without a double slash", () => {
+    expect(backendUrlOf("http://api.test/", "/api/v1/auth/google/")).toBe(
+      "http://api.test/api/v1/auth/google/",
+    );
+  });
+
+  it("keeps a path the backend is served under", () => {
+    expect(backendUrlOf("https://dabubble.test/backend", "/api/v1/auth/google/")).toBe(
+      "https://dabubble.test/backend/api/v1/auth/google/",
+    );
   });
 });
 

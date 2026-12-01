@@ -18,16 +18,10 @@ import {
   loginFieldOfInputName,
   toLoginDetails,
 } from "./loginChecks";
-import { type Account, rememberLoggedIn } from "./loggedInCookie";
-import {
-  ForgotPasswordButton,
-  GoogleLoginButton,
-  LoginButtons,
-  OrDivider,
-} from "./LoginFormButtons";
+import { ForgotPasswordButton, GoogleLoginLink, LoginButtons, OrDivider } from "./LoginFormButtons";
 import { logIn, logInAsGuest } from "./loginRequests";
+import { openApp } from "./openApp";
 import { PasswordField } from "./PasswordField";
-import { HOME_PATH } from "./routing";
 import { TextField } from "./TextField";
 
 export function LoginForm() {
@@ -71,7 +65,7 @@ export function LoginForm() {
     startTransition(async () => {
       const result = await logIn(api, details);
       startTransition(() => {
-        if (result.ok) openApp("member");
+        if (result.ok) openApp(router, "member");
         else showErrors(form, result.fieldErrors, result.formError);
       });
     });
@@ -87,15 +81,10 @@ export function LoginForm() {
     startTransition(async () => {
       const result = await logInAsGuest(api);
       startTransition(() => {
-        if (result.ok) openApp("guest");
+        if (result.ok) openApp(router, "guest");
         else showErrors(form, {}, result.message);
       });
     });
-  }
-
-  function openApp(account: Account) {
-    rememberLoggedIn(account);
-    router.replace(HOME_PATH);
   }
 
   return (
@@ -121,7 +110,7 @@ export function LoginForm() {
 
       <ForgotPasswordButton />
       <OrDivider />
-      <GoogleLoginButton />
+      <GoogleLoginLink />
       <LoginButtons isLoggingIn={isAskingBackend} onGuestLogin={handleGuestLogin} />
     </form>
   );

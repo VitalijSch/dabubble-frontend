@@ -9,12 +9,13 @@ export const AVATAR_PATH = `${SIGN_UP_PATH}/avatar`;
 export const IMPRINT_PATH = "/impressum";
 export const PRIVACY_POLICY_PATH = "/datenschutz";
 export const VERIFY_EMAIL_PATH = "/verify-email";
+const GOOGLE_LOGIN_PATH = `${LOGIN_PATH}/google`;
 
 const GUEST_ONLY_PATHS = [LOGIN_PATH, SIGN_UP_PATH];
 
 const PUBLIC_PATHS = [IMPRINT_PATH, PRIVACY_POLICY_PATH];
 
-const PATHS_WITHOUT_SIGN_UP_PROMPT = [SIGN_UP_PATH, VERIFY_EMAIL_PATH];
+const PATHS_WITHOUT_SIGN_UP_PROMPT = [SIGN_UP_PATH, VERIFY_EMAIL_PATH, GOOGLE_LOGIN_PATH];
 
 type Page = { pathname: string; searchParams: URLSearchParams };
 

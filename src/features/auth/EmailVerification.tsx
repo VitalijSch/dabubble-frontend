@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { EmailVerificationCard } from "./EmailVerificationCard";
 import { VerifyingCard } from "./EmailVerificationOutcomes";
 import { LOGIN_PATH } from "./routing";
-import { keyOfLink, type PageQuery, readVerificationLink } from "./verificationLink";
+import type { PageQuery } from "./pageQuery";
+import { keyOfLink, readVerificationLink } from "./verificationLink";
 
 export function EmailVerification({ query }: { query: Promise<PageQuery> }) {
   return (

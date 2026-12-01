@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { boxOf } from "./boxes";
-import { loginButton } from "./loginSteps";
+import { googleLoginLink, loginButton } from "./loginSteps";
 import { emailInput, passwordInput } from "./signUpSteps";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 
@@ -18,7 +18,7 @@ test("the login card shows the fields, the Google login and both login buttons",
   await expect(passwordInput(page)).toHaveAttribute("autocomplete", "current-password");
   await expect(page.getByRole("button", { name: "Passwort vergessen?" })).toBeVisible();
   await expect(page.getByText("ODER", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Anmelden mit Google" })).toBeVisible();
+  await expect(googleLoginLink(page)).toBeVisible();
   await expect(loginButton(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "Gäste-Login" })).toBeVisible();
 });
@@ -27,7 +27,7 @@ test("the Google login and the buttons keep the Figma spacing", async ({ page })
   await page.setViewportSize(DESKTOP);
   await page.goto("/login");
 
-  const google = await boxOf(page.getByRole("button", { name: "Anmelden mit Google" }));
+  const google = await boxOf(googleLoginLink(page));
   const anmelden = await boxOf(loginButton(page));
 
   expect(google.width).toBe(CARD_INNER_WIDTH);
