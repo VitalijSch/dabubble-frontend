@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 const LAYOUT = {
   form: { card: "max-w-[606px]", content: "" },
   longText: {
-    card: "flex max-h-[max(308px,calc(100dvh-452px))] max-w-[720px] flex-col md:max-h-[max(327px,calc(100dvh-323px))]",
-    content: "flex min-h-0 flex-col",
+    card: "flex h-[calc(100dvh-452px)] min-h-min max-w-[720px] flex-col md:h-[calc(100dvh-323px)]",
+    content: "flex basis-0 grow flex-col",
   },
 } as const;
 

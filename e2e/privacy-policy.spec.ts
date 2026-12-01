@@ -1,16 +1,20 @@
 import { expect, test } from "@playwright/test";
 
+import { boxOf } from "./boxes";
+
 import {
   DESKTOP,
   expectNoHorizontalScroll,
   expectNoVerticalScroll,
   LAPTOP,
   PHONE,
+  SMALL_PHONE,
   TALL_PHONE,
 } from "./viewports";
 
 const PRIVACY_POLICY_PATH = "/datenschutz";
 const CONTACT_EMAIL = "schwab.vitalij@gmail.com";
+const CARD_PADDING_ON_PHONES = 40;
 
 test("the privacy policy shows the heading, the controller and the date it applies from", async ({
   page,
@@ -75,9 +79,28 @@ for (const [screen, viewport] of Object.entries({ DESKTOP, LAPTOP, TALL_PHONE })
   });
 }
 
-test("the privacy policy does not overflow on a phone", async ({ page }) => {
-  await page.setViewportSize(PHONE);
-  await page.goto(PRIVACY_POLICY_PATH);
+for (const [screen, viewport] of Object.entries({ PHONE, SMALL_PHONE })) {
+  test(`the privacy policy does not overflow on the ${screen} screen`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(PRIVACY_POLICY_PATH);
 
-  await expectNoHorizontalScroll(page);
-});
+    await expectNoHorizontalScroll(page);
+  });
+}
+
+for (const [screen, viewport] of Object.entries({ PHONE, SMALL_PHONE })) {
+  test(`the privacy policy text stays inside the card's padding on the ${screen} screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(PRIVACY_POLICY_PATH);
+
+    const card = page.getByRole("region", { name: "Datenschutzerklärung" });
+    const cardBox = await boxOf(card);
+    const textBox = await boxOf(card.locator("[tabindex='0']"));
+
+    expect(textBox.y + textBox.height).toBeLessThanOrEqual(
+      cardBox.y + cardBox.height - CARD_PADDING_ON_PHONES,
+    );
+  });
+}

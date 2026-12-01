@@ -3,6 +3,7 @@ import { expect, type Page } from "@playwright/test";
 export const DESKTOP = { width: 1920, height: 1080 };
 export const LAPTOP = { width: 1440, height: 900 };
 export const PHONE = { width: 375, height: 667 };
+export const SMALL_PHONE = { width: 320, height: 568 };
 export const TALL_PHONE = { width: 375, height: 812 };
 
 export async function expectNoHorizontalScroll(page: Page) {

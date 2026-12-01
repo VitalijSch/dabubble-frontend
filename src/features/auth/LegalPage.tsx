@@ -16,7 +16,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
     >
       <div
         tabIndex={0}
-        className="focus-visible:outline-purple-1 mt-8 flex min-h-40 flex-col gap-8 overflow-y-auto rounded-md pr-2 text-lg leading-[25px] focus-visible:outline-2"
+        className="focus-visible:outline-purple-1 mt-8 flex min-h-40 grow basis-0 flex-col gap-8 overflow-y-auto rounded-md pr-2 text-lg leading-[25px] wrap-anywhere focus-visible:outline-2"
       >
         {children}
       </div>

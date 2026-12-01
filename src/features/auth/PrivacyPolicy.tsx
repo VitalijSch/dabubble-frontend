@@ -20,7 +20,7 @@ import {
   RightsSection,
 } from "./PrivacyPolicyRightsSections";
 
-const TITLE_THAT_HYPHENATES_ON_PHONES = "Datenschutz\u00ADerklärung";
+const TITLE_THAT_HYPHENATES_ON_PHONES = "Daten\u00ADschutz\u00ADerklärung";
 
 export function PrivacyPolicy() {
   return (
