@@ -3,6 +3,7 @@ export { AuthLayout } from "./AuthLayout";
 export { AvatarStep } from "./AvatarStep";
 export { EmailVerification } from "./EmailVerification";
 export { GoogleLogin } from "./GoogleLogin";
+export { Imprint } from "./Imprint";
 export { LoginForm } from "./LoginForm";
 export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./routing";
 export { SignUpProvider } from "./SignUpContext";
