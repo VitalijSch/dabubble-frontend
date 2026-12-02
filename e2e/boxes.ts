@@ -12,3 +12,10 @@ export async function positionInside(card: Box, element: Locator) {
   const { x, y } = await boxOf(element);
   return { x: Math.round(x - card.x), y: Math.round(y - card.y) };
 }
+
+export async function settledBoxOf(element: Locator): Promise<Box> {
+  await element.evaluate((node) =>
+    Promise.all(node.getAnimations().map((animation) => animation.finished)),
+  );
+  return boxOf(element);
+}

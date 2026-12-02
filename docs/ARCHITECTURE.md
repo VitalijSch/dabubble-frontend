@@ -45,6 +45,7 @@ share, named after what they hold ([ADR 0005](./adr/0005-split-a-feature-into-fl
 features/auth/
   index.ts         The only public API
   login/           Log in with email, as guest or with Google
+  log-out/         End the session from the profile menu
   sign-up/         Create an account and choose the avatar
   password-reset/  Ask for the reset email, set the new password
   verify-email/    Open the link from the verification email

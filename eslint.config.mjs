@@ -37,7 +37,7 @@ const everyTestRuns = {
 };
 
 const AUTH = "src/features/auth";
-const AUTH_FLOWS = ["login", "sign-up", "password-reset", "verify-email"];
+const AUTH_FLOWS = ["login", "log-out", "sign-up", "password-reset", "verify-email"];
 const AUTH_CARD = "card";
 const AUTH_BASICS = ["form", "session"];
 
