@@ -2,7 +2,7 @@ export { AuthCard } from "./card/AuthCard";
 export { AuthLayout } from "./card/AuthLayout";
 export { AvatarStep } from "./sign-up/AvatarStep";
 export { BackLink } from "./card/BackLink";
-export { EmailVerification } from "./EmailVerification";
+export { EmailVerification } from "./verify-email/EmailVerification";
 export { ForgotPassword } from "./password-reset/ForgotPassword";
 export { GoogleLogin } from "./login/GoogleLogin";
 export { LoginForm } from "./login/LoginForm";
