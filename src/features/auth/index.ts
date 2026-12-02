@@ -8,6 +8,7 @@ export { GoogleLogin } from "./GoogleLogin";
 export { Imprint } from "./Imprint";
 export { LoginForm } from "./LoginForm";
 export { PrivacyPolicy } from "./PrivacyPolicy";
+export { ResetPassword } from "./ResetPassword";
 export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./routing";
 export { SignUpProvider } from "./SignUpContext";
 export { SignUpForm } from "./SignUpForm";
