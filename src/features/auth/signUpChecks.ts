@@ -3,12 +3,14 @@ import { z } from "zod";
 import type { Schema } from "@/lib/api";
 
 import {
+  BACKEND_PASSWORD_MIN_LENGTH,
   checkFormat,
   EMAIL_MISSING,
   EMAIL_RULE,
   type ErrorsOfFields,
   type FormatRule,
   PASSWORD_MISSING,
+  PASSWORD_TOO_SHORT,
   readText,
 } from "./fieldChecks";
 
@@ -27,10 +29,6 @@ export const INPUT_NAME_OF_FIELD = {
   password: "password",
   accept_privacy_policy: "privacy",
 } as const satisfies Record<SignUpField, string>;
-
-const BACKEND_PASSWORD_MIN_LENGTH = 8;
-
-export const PASSWORD_TOO_SHORT = `Dieses Passwort ist zu kurz. Es muss mindestens ${BACKEND_PASSWORD_MIN_LENGTH} Zeichen enthalten.`;
 
 export const REQUIRED_FIELD_MESSAGES: Record<SignUpField, string> = {
   full_name: "Bitte gib deinen Namen und Nachnamen ein.",

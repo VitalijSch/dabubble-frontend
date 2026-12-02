@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_INVALID } from "./fieldChecks";
+import { EMAIL_INVALID, PASSWORD_TOO_SHORT } from "./fieldChecks";
 import {
   checkSignUpDetails,
   checkSignUpField,
-  PASSWORD_TOO_SHORT,
   REQUIRED_FIELD_MESSAGES,
   toSignUpDetails,
 } from "./signUpChecks";

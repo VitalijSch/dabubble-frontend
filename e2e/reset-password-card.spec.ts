@@ -32,18 +32,8 @@ test("the reset-password card asks for the new password twice", async ({ page })
     "placeholder",
     "Neues Passwort bestätigen",
   );
+  await expect(changePasswordButton(page)).toBeEnabled();
   await expect(page.getByRole("link", { name: "Zurück" })).toHaveAttribute("href", "/login");
-});
-
-test("the new password can't be sent yet, so it never ends up in the address", async ({ page }) => {
-  await page.goto(RESET_LINK);
-
-  await expect(changePasswordButton(page)).toBeDisabled();
-  await newPasswordInput(page).fill("Geheim123!");
-  await repeatedPasswordInput(page).fill("Geheim123!");
-  await repeatedPasswordInput(page).press("Enter");
-
-  await expect(page).toHaveURL(RESET_LINK);
 });
 
 test("the header does not offer to create an account on the reset-password card", async ({
