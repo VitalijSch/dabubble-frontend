@@ -147,6 +147,28 @@ test.describe("plays once per tab", () => {
     await expect(page.getByTestId("intro")).toBeHidden({ timeout: INSTANTLY_MS });
   });
 
+  test("not when the tab starts on another page and then goes to the login page", async ({
+    page,
+  }) => {
+    await page.goto("/forgot-password");
+
+    await page.getByRole("link", { name: "Zurück" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByTestId("intro")).toBeHidden({ timeout: INSTANTLY_MS });
+    await expect(page.getByRole("img", { name: "DABubble" })).toBeVisible({
+      timeout: INSTANTLY_MS,
+    });
+  });
+
+  test("not when the tab started on another page and the login page is opened later", async ({
+    page,
+  }) => {
+    await page.goto("/imprint");
+
+    await page.goto("/login");
+    await expect(page.getByTestId("intro")).toBeHidden({ timeout: INSTANTLY_MS });
+  });
+
   test("again in a new tab", async ({ page, context }) => {
     await page.goto("/login");
     await finishIntro(page);
