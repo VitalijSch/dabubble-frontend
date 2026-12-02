@@ -19,7 +19,7 @@ DABubble is a team chat app (channels, threads, direct messages) in the style of
 ```
 src/
   app/            Routes only: pages, layouts, route handlers. Thin — delegates to features.
-  features/<name> One folder per feature (e.g. chat, auth). index.ts is its public API.
+  features/<name> One folder per feature (e.g. auth, legal). index.ts is its public API.
   lib/            Small, framework-free helpers shared by several features.
   env.ts          The only place that reads process.env.
 e2e/              Playwright end-to-end tests.
@@ -35,6 +35,27 @@ app  →  features  →  lib
 - `app/` may import from `features/` and `lib/`.
 - A feature may import from `lib/` and from another feature's `index.ts` — never from its internals.
 - `lib/` imports nothing from `app/` or `features/`.
+
+## Inside a feature
+
+A feature with more than one user flow gets one folder per flow, plus folders for what the flows
+share, named after what they hold ([ADR 0005](./adr/0005-split-a-feature-into-flow-folders.md)):
+
+```
+features/auth/
+  index.ts         The only public API
+  login/           Log in with email, as guest or with Google
+  sign-up/         Create an account and choose the avatar
+  password-reset/  Ask for the reset email, set the new password
+  verify-email/    Open the link from the verification email
+  card/            Card frame, layout, back links, notices
+  form/            Fields, field checks, icons, styles
+  session/         Routes, cookies, email link
+```
+
+- Flows → `card` → `form` and `session`. A flow never imports another flow.
+- One folder level, no `index.ts` in subfolders, file names unchanged, tests next to the file.
+- `pnpm lint` checks both the direction and that features meet only through `index.ts`.
 
 ## Decisions
 
