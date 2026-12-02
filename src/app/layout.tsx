@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Figtree, Nunito, Open_Sans } from "next/font/google";
 
-import { hideIntroIfAlreadyPlayedScript } from "@/features/intro";
+import { LOGIN_PATH } from "@/features/auth";
+import { hideIntroUnlessTabStartsOn } from "@/features/intro";
 
 import "./globals.css";
 
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: hideIntroIfAlreadyPlayedScript }} />
+        <script dangerouslySetInnerHTML={{ __html: hideIntroUnlessTabStartsOn(LOGIN_PATH) }} />
       </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

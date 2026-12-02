@@ -1,7 +1,12 @@
 export const INTRO_PLAYED_KEY = "dabubble:intro-played";
 export const INTRO_PLAYED_ATTRIBUTE = "data-intro-played";
 
-export const hideIntroIfAlreadyPlayedScript = `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_PLAYED_KEY)}))document.documentElement.setAttribute(${JSON.stringify(INTRO_PLAYED_ATTRIBUTE)},"")}catch(e){}`;
+export function hideIntroUnlessTabStartsOn(introPath: string): string {
+  const key = JSON.stringify(INTRO_PLAYED_KEY);
+  const attribute = JSON.stringify(INTRO_PLAYED_ATTRIBUTE);
+  const path = JSON.stringify(introPath);
+  return `try{if(location.pathname!==${path}||sessionStorage.getItem(${key})){document.documentElement.setAttribute(${attribute},"");sessionStorage.setItem(${key},"1")}}catch(e){}`;
+}
 
 export function hasIntroPlayed(): boolean {
   return document.documentElement.hasAttribute(INTRO_PLAYED_ATTRIBUTE);
