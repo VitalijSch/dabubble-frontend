@@ -5,8 +5,8 @@ import { type FocusEvent, type FormEvent, type MouseEvent, useState, useTransiti
 
 import { api } from "@/lib/api";
 
-import { focusInput, hasErrors } from "./form/fieldChecks";
-import { MailIcon } from "./form/icons";
+import { focusInput, hasErrors } from "../form/fieldChecks";
+import { MailIcon } from "../form/icons";
 import {
   checkLoginDetails,
   checkLoginField,
@@ -20,9 +20,9 @@ import {
 } from "./loginChecks";
 import { ForgotPasswordLink, GoogleLoginLink, LoginButtons, OrDivider } from "./LoginFormButtons";
 import { logIn, logInAsGuest } from "./loginRequests";
-import { openApp } from "./session/openApp";
-import { PasswordField } from "./form/PasswordField";
-import { TextField } from "./form/TextField";
+import { openApp } from "../session/openApp";
+import { PasswordField } from "../form/PasswordField";
+import { TextField } from "../form/TextField";
 
 export function LoginForm() {
   const router = useRouter();

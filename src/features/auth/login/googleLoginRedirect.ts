@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { PageQuery } from "./session/pageQuery";
+import type { PageQuery } from "../session/pageQuery";
 
 export const GOOGLE_LOGIN_FAILED =
   "Die Anmeldung mit Google hat leider nicht geklappt. Bitte versuche es in einem Moment noch einmal.";

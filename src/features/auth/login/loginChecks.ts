@@ -7,7 +7,7 @@ import {
   PASSWORD_MISSING,
   readText,
   recheckAfterEdit,
-} from "./form/fieldChecks";
+} from "../form/fieldChecks";
 
 export type LoginDetails = { email: string; password: string };
 export type LoginField = keyof LoginDetails;

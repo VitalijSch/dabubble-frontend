@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_INVALID, EMAIL_MISSING, PASSWORD_MISSING } from "./form/fieldChecks";
+import { EMAIL_INVALID, EMAIL_MISSING, PASSWORD_MISSING } from "../form/fieldChecks";
 import {
   checkLoginDetails,
   checkLoginField,
