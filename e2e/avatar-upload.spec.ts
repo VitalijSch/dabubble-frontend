@@ -6,7 +6,7 @@ import {
   reachAvatarStep,
   uploadInput,
   uploadPicture,
-  weiterButton,
+  nextStepButton,
 } from "./signUpSteps";
 
 const ANY_TEXT = /\S/;
@@ -41,7 +41,7 @@ test("uploading a picture shows it in the preview and enables Weiter", async ({ 
     /^blob:/,
   );
   await expect(page.getByRole("radio", { name: "Avatar 3" })).not.toBeChecked();
-  await expect(weiterButton(page)).toBeEnabled();
+  await expect(nextStepButton(page)).toBeEnabled();
 });
 
 test("picking an avatar after an upload replaces the uploaded picture", async ({ page }) => {
@@ -75,7 +75,7 @@ test("a wrong file is refused with a message and changes nothing", async ({ page
   });
   await expect(message).toHaveText("Das Bild ist zu groß (max. 2 MB).");
   await expect(page.getByRole("img", { name: "Noch kein Avatar gewählt" })).toBeVisible();
-  await expect(weiterButton(page)).toBeDisabled();
+  await expect(nextStepButton(page)).toBeDisabled();
 
   await avatarPicture(page, 1).click();
   await expect(message).toHaveCount(0);

@@ -7,7 +7,7 @@ import {
   nameInput,
   passwordInput,
   reachAvatarStep,
-  weiterButton,
+  nextStepButton,
 } from "./signUpSteps";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 
@@ -44,7 +44,7 @@ test("details changed after going back must be checked again", async ({ page }) 
 
   await expect(page).toHaveURL(/\/sign-up$/);
   await expect(nameInput(page)).toHaveValue("Ada Lovelace");
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
   await expect(page.getByText("Ada Lovelace", { exact: true })).toBeVisible();
 });
 
@@ -59,7 +59,7 @@ test("the avatar card shows the empty preview, the six avatars and the way back"
   await expect(page.getByRole("img", { name: "Noch kein Avatar gewählt" })).toBeVisible();
   const avatars = page.getByRole("group", { name: "Aus der Liste wählen" }).getByRole("radio");
   await expect(avatars).toHaveCount(6);
-  await expect(weiterButton(page)).toBeDisabled();
+  await expect(nextStepButton(page)).toBeDisabled();
 });
 
 test("picking an avatar shows it in the preview and enables Weiter", async ({ page }) => {
@@ -72,7 +72,7 @@ test("picking an avatar shows it in the preview and enables Weiter", async ({ pa
     /avatar_4\.png/,
   );
   await expect(page.getByRole("img", { name: "Noch kein Avatar gewählt" })).toHaveCount(0);
-  await expect(weiterButton(page)).toBeEnabled();
+  await expect(nextStepButton(page)).toBeEnabled();
 
   await avatarPicture(page, 2).click();
   await expect(page.getByRole("radio", { name: "Avatar 4" })).not.toBeChecked();

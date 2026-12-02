@@ -13,7 +13,7 @@ import {
   PASSWORD_TOO_SHORT,
   passwordInput,
   TOO_MANY_REQUESTS,
-  weiterButton,
+  nextStepButton,
 } from "./signUpSteps";
 
 test("Weiter checks the details with the backend and goes on to the avatar step", async ({
@@ -23,7 +23,7 @@ test("Weiter checks the details with the backend and goes on to the avatar step"
   await page.goto("/sign-up");
   await fillSignUp(page);
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   await expect(page).toHaveURL(/\/sign-up\/avatar$/);
   await expect(page.getByRole("heading", { name: "Wähle deinen Avatar" })).toBeVisible();
@@ -36,9 +36,9 @@ test("Weiter is disabled while the backend checks, so it is sent only once", asy
   await page.goto("/sign-up");
   await fillSignUp(page);
 
-  await weiterButton(page).click();
-  await expect(weiterButton(page)).toBeDisabled();
-  await weiterButton(page).click({ force: true });
+  await nextStepButton(page).click();
+  await expect(nextStepButton(page)).toBeDisabled();
+  await nextStepButton(page).click({ force: true });
   answer.release();
 
   await expect(page).toHaveURL(/\/sign-up\/avatar$/);
@@ -54,7 +54,7 @@ test.describe("coming back from the avatar step", () => {
       await mockSignUpCheck(page, { status: NO_CONTENT });
       await page.goto("/sign-up");
       await fillSignUp(page);
-      await weiterButton(page).click();
+      await nextStepButton(page).click();
       await expect(page).toHaveURL(/\/sign-up\/avatar$/);
 
       await goBack(page);
@@ -62,7 +62,7 @@ test.describe("coming back from the avatar step", () => {
       await expect(page).toHaveURL(/\/sign-up$/);
       await expect(nameInput(page)).toHaveValue(NEW_USER.full_name);
       await expect(emailInput(page)).toHaveValue(NEW_USER.email);
-      await expect(weiterButton(page)).toBeEnabled();
+      await expect(nextStepButton(page)).toBeEnabled();
     });
   }
 });
@@ -84,13 +84,13 @@ test("the backend's messages show under the inputs and clear when the input is e
   await page.goto("/sign-up");
   await fillSignUp(page);
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   await expect(emailInput(page)).toHaveAccessibleDescription(EMAIL_TAKEN);
   await expect(emailInput(page)).toHaveAttribute("aria-invalid", "true");
   await expect(passwordInput(page)).toHaveAccessibleDescription(PASSWORD_TOO_SHORT);
   await expect(page).toHaveURL(/\/sign-up$/);
-  await expect(weiterButton(page)).toBeEnabled();
+  await expect(nextStepButton(page)).toBeEnabled();
 
   await emailInput(page).fill("frederik@neu.de");
   await expect(emailInput(page)).not.toHaveAttribute("aria-invalid");
@@ -105,7 +105,7 @@ test("a message for the whole form shows above Weiter", async ({ page }) => {
   await page.goto("/sign-up");
   await fillSignUp(page);
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   const card = page.getByRole("region", { name: "Konto erstellen" });
   await expect(card.getByRole("alert")).toHaveText("Zu viele Anfragen. Bitte warte kurz.");
@@ -117,7 +117,7 @@ test("submitting never puts the password in the URL", async ({ page }) => {
   await page.goto("/sign-up");
   await fillSignUp(page);
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   await expect(emailInput(page)).toHaveAttribute("aria-invalid", "true");
   expect(page.url()).not.toContain(NEW_USER.password);

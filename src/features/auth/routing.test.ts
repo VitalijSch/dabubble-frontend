@@ -30,8 +30,8 @@ describe("getAuthRedirect", () => {
     });
 
     it("may see the legal pages", () => {
-      expect(getAuthRedirect(pageAt("/impressum"), false)).toBeUndefined();
-      expect(getAuthRedirect(pageAt("/datenschutz"), false)).toBeUndefined();
+      expect(getAuthRedirect(pageAt("/imprint"), false)).toBeUndefined();
+      expect(getAuthRedirect(pageAt("/privacy-policy"), false)).toBeUndefined();
     });
 
     it("may open the verify-email page through the link from the email", () => {
@@ -61,7 +61,7 @@ describe("getAuthRedirect", () => {
     });
 
     it("may see the legal pages", () => {
-      expect(getAuthRedirect(pageAt("/impressum"), true)).toBeUndefined();
+      expect(getAuthRedirect(pageAt("/imprint"), true)).toBeUndefined();
     });
 
     it("may open the verify-email page through the link from the email", () => {

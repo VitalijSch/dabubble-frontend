@@ -17,7 +17,7 @@ import {
   reachAvatarStep,
   uploadInput,
   uploadPicture,
-  weiterButton,
+  nextStepButton,
 } from "./signUpSteps";
 import { DESKTOP } from "./viewports";
 
@@ -37,7 +37,7 @@ const BOTTOM_MARGIN = 50;
 async function createAccountWithAvatar4(page: Page) {
   await reachAvatarStep(page);
   await avatarPicture(page, 4).click();
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 }
 
 test("Weiter is disabled while the account is being created", async ({ page }) => {
@@ -50,7 +50,7 @@ test("Weiter is disabled while the account is being created", async ({ page }) =
 
   await createAccountWithAvatar4(page);
 
-  await expect(weiterButton(page)).toBeDisabled();
+  await expect(nextStepButton(page)).toBeDisabled();
   answer.release();
   await expect(accountCreatedNotice(page)).toBeVisible();
   expect(requests).toHaveLength(1);
@@ -137,7 +137,7 @@ test("an uploaded picture is sent as the avatar file", async ({ page }) => {
   await reachAvatarStep(page);
   await uploadPicture(page);
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   await expect(accountCreatedNotice(page)).toBeVisible();
   expect(requests[0]).toContain('name="avatar"; filename="ich.png"');
@@ -152,12 +152,12 @@ test("a refused avatar shows its message under the preview", async ({ page }) =>
   await reachAvatarStep(page);
   await uploadPicture(page);
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   await expect(uploadInput(page)).toHaveAccessibleDescription(
     /Die hochgeladene Datei ist kein Bild\./,
   );
-  await expect(weiterButton(page)).toBeEnabled();
+  await expect(nextStepButton(page)).toBeEnabled();
 });
 
 test("an email taken meanwhile shows the backend's message above Weiter", async ({ page }) => {
@@ -165,7 +165,7 @@ test("an email taken meanwhile shows the backend's message above Weiter", async 
   await reachAvatarStep(page);
   await avatarPicture(page, 1).click();
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(EMAIL_TAKEN);
   await expect(page).toHaveURL(/\/sign-up\/avatar$/);

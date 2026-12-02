@@ -28,10 +28,10 @@ test("the Google login and the buttons keep the Figma spacing", async ({ page })
   await page.goto("/login");
 
   const google = await boxOf(googleLoginLink(page));
-  const anmelden = await boxOf(loginButton(page));
+  const login = await boxOf(loginButton(page));
 
   expect(google.width).toBe(CARD_INNER_WIDTH);
-  expect(anmelden.y - (google.y + google.height)).toBeCloseTo(SPACE_BETWEEN_LOGIN_PARTS, 0);
+  expect(login.y - (google.y + google.height)).toBeCloseTo(SPACE_BETWEEN_LOGIN_PARTS, 0);
 });
 
 test("the login card does not overflow on a phone", async ({ page }) => {

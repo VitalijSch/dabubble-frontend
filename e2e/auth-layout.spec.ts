@@ -14,13 +14,10 @@ test("auth pages show the logo, the sign-up link and the legal links", async ({ 
   );
 
   const legal = page.getByRole("navigation", { name: "Rechtliches" });
-  await expect(legal.getByRole("link", { name: "Impressum" })).toHaveAttribute(
-    "href",
-    "/impressum",
-  );
+  await expect(legal.getByRole("link", { name: "Impressum" })).toHaveAttribute("href", "/imprint");
   await expect(legal.getByRole("link", { name: "Datenschutz" })).toHaveAttribute(
     "href",
-    "/datenschutz",
+    "/privacy-policy",
   );
 });
 

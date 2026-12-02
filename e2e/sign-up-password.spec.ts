@@ -8,7 +8,7 @@ import {
   fillSignUp,
   mockSignUpCheck,
   passwordInput,
-  weiterButton,
+  nextStepButton,
 } from "./signUpSteps";
 import { DESKTOP } from "./viewports";
 
@@ -84,7 +84,7 @@ test("a shown password stays shown when Weiter is clicked", async ({ page }) => 
   await fillSignUp(page);
   await showButton(page).click();
 
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
 
   await expect(emailInput(page)).toHaveAttribute("aria-invalid", "true");
   await expect(passwordInput(page)).toHaveAttribute("type", "text");
