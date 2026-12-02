@@ -120,6 +120,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/password-reset/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Ask for an email with a link to set a new password.
+     *
+     *     The answer is the same whether or not an account exists, so nobody can find out who has one. Show a neutral message like "If an account exists for this email, we sent a link."
+     *
+     *     What arrives depends on the account: a reset link to `{FRONTEND_URL}/reset-password?uid=…&token=…` (valid for 60 minutes, works once); the verification email again if the email is not verified yet; a "sign in with Google" hint for Google accounts without a password; nothing for unknown, guest or deactivated accounts.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    post: operations["auth_password_reset_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/password-reset/check/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Check the `uid` and `token` from the reset link without using it up.
+     *
+     *     Call it when the reset page opens, so the user sees "link expired" before typing a new password.
+     */
+    post: operations["auth_password_reset_check_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/password-reset/confirm/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Set a new password with the `uid` and `token` from the reset link.
+     *
+     *     The link works once. Every session of the user ends, this browser is not logged in, and the user gets an email that the password changed. Send the user to the login page afterwards.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    post: operations["auth_password_reset_confirm_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/sign-up/": {
     parameters: {
       query?: never;
@@ -226,6 +295,42 @@ export interface components {
     LoginValidationError: {
       email?: string[];
       password?: string[];
+      non_field_errors?: string[];
+    };
+    PasswordResetError:
+      components["schemas"]["PasswordResetValidationError"] | components["schemas"]["ErrorDetail"];
+    PasswordResetLinkError:
+      | components["schemas"]["PasswordResetLinkValidationError"]
+      | components["schemas"]["ErrorDetail"];
+    PasswordResetLinkRequest: {
+      uid: string;
+      token: string;
+    };
+    /** @description Field errors: one or more German messages per invalid field (PasswordResetLink). */
+    PasswordResetLinkValidationError: {
+      uid?: string[];
+      token?: string[];
+      non_field_errors?: string[];
+    };
+    PasswordResetRequest: {
+      uid: string;
+      token: string;
+      new_password: string;
+    };
+    PasswordResetRequestRequest: {
+      /** Format: email */
+      email: string;
+    };
+    /** @description Field errors: one or more German messages per invalid field (PasswordResetRequest). */
+    PasswordResetRequestValidationError: {
+      email?: string[];
+      non_field_errors?: string[];
+    };
+    /** @description Field errors: one or more German messages per invalid field (PasswordReset). */
+    PasswordResetValidationError: {
+      uid?: string[];
+      token?: string[];
+      new_password?: string[];
       non_field_errors?: string[];
     };
     /**
@@ -479,6 +584,150 @@ export interface operations {
       };
       /** @description The CSRF check failed: the `csrftoken` cookie or the `X-CSRFToken` header is missing or wrong. Fetch a new cookie from `auth/csrf/` and try again. */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  auth_password_reset_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasswordResetRequestRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PasswordResetRequestRequest"];
+        "multipart/form-data": components["schemas"]["PasswordResetRequestRequest"];
+      };
+    };
+    responses: {
+      /** @description Accepted; an email is on its way if it applies. */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The data is invalid. Messages per field, ready to show under the inputs. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PasswordResetRequestValidationError"];
+        };
+      };
+      /** @description The CSRF check failed: the `csrftoken` cookie or the `X-CSRFToken` header is missing or wrong. Fetch a new cookie from `auth/csrf/` and try again. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  auth_password_reset_check_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasswordResetLinkRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PasswordResetLinkRequest"];
+        "multipart/form-data": components["schemas"]["PasswordResetLinkRequest"];
+      };
+    };
+    responses: {
+      /** @description The link can be used to set a new password. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description `uid`/`token` missing (field errors) or the link is invalid, expired or already used (`detail`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PasswordResetLinkError"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  auth_password_reset_confirm_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasswordResetRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PasswordResetRequest"];
+        "multipart/form-data": components["schemas"]["PasswordResetRequest"];
+      };
+    };
+    responses: {
+      /** @description The new password is set. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Fields missing or the new password is too weak (field errors), or the link is invalid, expired or already used (`detail`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PasswordResetError"];
+        };
+      };
+      /** @description The CSRF check failed: the `csrftoken` cookie or the `X-CSRFToken` header is missing or wrong. Fetch a new cookie from `auth/csrf/` and try again. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
         headers: {
           [name: string]: unknown;
         };

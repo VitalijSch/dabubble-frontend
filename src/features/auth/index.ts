@@ -3,6 +3,7 @@ export { AuthLayout } from "./AuthLayout";
 export { AvatarStep } from "./AvatarStep";
 export { BackLink } from "./BackLink";
 export { EmailVerification } from "./EmailVerification";
+export { ForgotPassword } from "./ForgotPassword";
 export { GoogleLogin } from "./GoogleLogin";
 export { Imprint } from "./Imprint";
 export { LoginForm } from "./LoginForm";

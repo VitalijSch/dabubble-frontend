@@ -20,6 +20,7 @@ describe("getAuthRedirect", () => {
       expect(getAuthRedirect(pageAt("/login"), false)).toBeUndefined();
       expect(getAuthRedirect(pageAt("/sign-up"), false)).toBeUndefined();
       expect(getAuthRedirect(pageAt("/sign-up/avatar"), false)).toBeUndefined();
+      expect(getAuthRedirect(pageAt("/forgot-password"), false)).toBeUndefined();
     });
 
     it("may come back from Google", () => {
@@ -53,6 +54,7 @@ describe("getAuthRedirect", () => {
       expect(getAuthRedirect(pageAt("/login"), true)).toBe("/");
       expect(getAuthRedirect(pageAt("/sign-up"), true)).toBe("/");
       expect(getAuthRedirect(pageAt("/sign-up/avatar"), true)).toBe("/");
+      expect(getAuthRedirect(pageAt("/forgot-password"), true)).toBe("/");
       expect(getAuthRedirect(pageAt("/login/google?result=success"), true)).toBe("/");
     });
 
@@ -87,6 +89,10 @@ describe("showsSignUpPrompt", () => {
 
   it("is hidden while the email address is being verified", () => {
     expect(showsSignUpPrompt("/verify-email")).toBe(false);
+  });
+
+  it("is hidden while asking for a new password", () => {
+    expect(showsSignUpPrompt("/forgot-password")).toBe(false);
   });
 
   it("is hidden while coming back from Google", () => {

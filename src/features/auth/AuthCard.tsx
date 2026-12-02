@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 const LAYOUT = {
   form: { card: "max-w-[606px]", content: "" },
+  narrowForm: { card: "max-w-[698px]", content: "sm:px-[53px]" },
   longText: {
     card: "flex h-[calc(100dvh-452px)] min-h-min max-w-[720px] flex-col md:h-[calc(100dvh-323px)]",
     content: "flex basis-0 grow flex-col",

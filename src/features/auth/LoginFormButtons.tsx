@@ -1,16 +1,18 @@
+import Link from "next/link";
 import type { MouseEvent } from "react";
 
 import { backendUrl } from "@/lib/api";
 
 import { GoogleIcon } from "./icons";
+import { FORGOT_PASSWORD_PATH } from "./routing";
 import { primaryButton, secondaryButton, textLink } from "./styles";
 
-export function ForgotPasswordButton() {
+export function ForgotPasswordLink() {
   return (
     <div className="mt-[15px] flex justify-center">
-      <button type="button" className={`${textLink} cursor-pointer px-[15px] py-[5px]`}>
+      <Link href={FORGOT_PASSWORD_PATH} className={`${textLink} px-[15px] py-[5px]`}>
         Passwort vergessen?
-      </button>
+      </Link>
     </div>
   );
 }

@@ -75,6 +75,6 @@ export function mockMe(page: Page, answer: MockedAnswer) {
   return answerLikeDjango(page, "/api/v1/me/", (request) => request.method(), answer);
 }
 
-function mockCsrf(page: Page) {
+export function mockCsrf(page: Page) {
   return answerLikeDjango(page, "/api/v1/auth/csrf/", () => "csrf", { status: NO_CONTENT });
 }

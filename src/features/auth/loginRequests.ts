@@ -1,6 +1,7 @@
 import { type Api, askBackend, type Schema } from "@/lib/api";
 
 import { explainFieldMessages } from "./backendMessages";
+import { fetchCsrfCookie } from "./csrfCookie";
 import { LOGIN_FIELDS, type LoginDetails, type LoginErrors } from "./loginChecks";
 
 export const LOGIN_FAILED =
@@ -24,11 +25,6 @@ export async function logInAsGuest(api: Api): Promise<GuestLoginResult> {
   const hasCsrfCookie = await fetchCsrfCookie(api);
   if (!hasCsrfCookie) return { ok: false, message: GUEST_LOGIN_FAILED };
   return sendGuestLogin(api);
-}
-
-async function fetchCsrfCookie(api: Api): Promise<boolean> {
-  const answer = await askBackend(() => api.GET("/api/v1/auth/csrf/"), LOGIN_FAILED);
-  return answer.kind === "accepted";
 }
 
 async function sendLogin(api: Api, details: LoginDetails): Promise<LoginResult> {

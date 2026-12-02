@@ -18,7 +18,7 @@ import {
   loginFieldOfInputName,
   toLoginDetails,
 } from "./loginChecks";
-import { ForgotPasswordButton, GoogleLoginLink, LoginButtons, OrDivider } from "./LoginFormButtons";
+import { ForgotPasswordLink, GoogleLoginLink, LoginButtons, OrDivider } from "./LoginFormButtons";
 import { logIn, logInAsGuest } from "./loginRequests";
 import { openApp } from "./openApp";
 import { PasswordField } from "./PasswordField";
@@ -108,7 +108,7 @@ export function LoginForm() {
         />
       </div>
 
-      <ForgotPasswordButton />
+      <ForgotPasswordLink />
       <OrDivider />
       <GoogleLoginLink />
       <LoginButtons isLoggingIn={isAskingBackend} onGuestLogin={handleGuestLogin} />
