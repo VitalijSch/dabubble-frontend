@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
+import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { type LoggedInUserAnswer, loadLoggedInUser } from "./loggedInUserRequests";
 
@@ -10,6 +11,8 @@ const LOADING: LoggedInUserState = { kind: "loading" };
 
 export function useLoggedInUser(): LoggedInUserState {
   const [state, setState] = useState(LOADING);
+  const forgetUser = useCallback(() => setState(LOADING), []);
+  useWhenPageHidden(forgetUser);
 
   useEffect(() => {
     let isStillWanted = true;

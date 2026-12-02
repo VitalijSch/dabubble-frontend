@@ -1,9 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FocusEvent, type FormEvent, useId, useState, useTransition } from "react";
+import {
+  type FocusEvent,
+  type FormEvent,
+  useCallback,
+  useId,
+  useState,
+  useTransition,
+} from "react";
 
 import { api } from "@/lib/api";
+import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { focusInput, hasErrors } from "../form/fieldChecks";
 import { FormMessage } from "../form/FormMessage";
@@ -46,6 +54,8 @@ function SignUpFormFields() {
   const [isAskingBackend, startTransition] = useTransition();
   const [errors, setErrors] = useState<SignUpFormErrors>(NO_ERRORS);
   const privacyError = errors.fieldErrors.accept_privacy_policy;
+  const forgetErrors = useCallback(() => setErrors(NO_ERRORS), []);
+  useWhenPageHidden(forgetErrors);
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
     forgetCheckedDetails();

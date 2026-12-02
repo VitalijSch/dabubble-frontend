@@ -1,21 +1,25 @@
 import { type RefObject, useCallback, useEffect, useReducer, useRef } from "react";
 
-import { nextView, type ProfileMenuView } from "./profileMenuViews";
+import { useWhenPageHidden } from "@/lib/pageHidden";
+
+import { FIRST_VIEW, nextView, type ProfileMenuView } from "./profileMenuViews";
 
 type FocusTargets = Record<ProfileMenuView, RefObject<HTMLButtonElement | null>>;
 
 export function useProfileMenuView() {
-  const [view, dispatch] = useReducer(nextView, "closed");
+  const [view, dispatch] = useReducer(nextView, FIRST_VIEW);
   const arrowRef = useRef<HTMLButtonElement>(null);
   const profileItemRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dismiss = useCallback(() => dispatch("dismissed"), []);
+  const closeForHiddenPage = useCallback(() => dispatch("pageHidden"), []);
   useFocusOnViewChange(view, {
     closed: arrowRef,
     dropdown: profileItemRef,
     profile: closeButtonRef,
   });
   useDismissOnEscape(view !== "closed", dismiss);
+  useWhenPageHidden(closeForHiddenPage);
 
   return {
     view,
@@ -30,6 +34,10 @@ export function useProfileMenuView() {
 
 function useFocusOnViewChange(view: ProfileMenuView, focusTargets: FocusTargets) {
   const focusedView = useRef(view);
+  const forgetFocusedView = useCallback(() => {
+    focusedView.current = FIRST_VIEW;
+  }, []);
+  useWhenPageHidden(forgetFocusedView);
 
   useEffect(() => {
     if (focusedView.current === view) return;

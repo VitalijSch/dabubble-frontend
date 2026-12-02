@@ -1,9 +1,10 @@
 "use client";
 
-import { type FormEvent, useEffect, useState, useTransition } from "react";
+import { type FormEvent, useCallback, useEffect, useState, useTransition } from "react";
 
 import { api } from "@/lib/api";
 import type { AvatarId } from "@/lib/avatars";
+import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { AvatarList } from "./AvatarList";
 import { AvatarPreview } from "./AvatarPreview";
@@ -26,6 +27,11 @@ export function AvatarPicker({
   const [formError, setFormError] = useState<string>();
   const [isCreatingAccount, startTransition] = useTransition();
   useReleasePreviewMemoryWhenReplaced(previewUrlOf(choice));
+  const forgetMessages = useCallback(() => {
+    setUploadError(undefined);
+    setFormError(undefined);
+  }, []);
+  useWhenPageHidden(forgetMessages);
 
   function choose(next: AvatarChoice) {
     setUploadError(undefined);
