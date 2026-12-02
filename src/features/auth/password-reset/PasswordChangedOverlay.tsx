@@ -1,5 +1,5 @@
-import { NoticeOverlay } from "./card/NoticeOverlay";
-import { PASSWORD_CHANGED_TIMING, visibleMsOf } from "./card/noticeTimings";
+import { NoticeOverlay } from "../card/NoticeOverlay";
+import { PASSWORD_CHANGED_TIMING, visibleMsOf } from "../card/noticeTimings";
 
 export const PASSWORD_CHANGED_NOTICE_VISIBLE_MS = visibleMsOf(PASSWORD_CHANGED_TIMING);
 

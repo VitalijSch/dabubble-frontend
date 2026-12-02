@@ -7,7 +7,7 @@ import {
   PASSWORD_TOO_SHORT,
   readText,
   recheckAfterEdit,
-} from "./form/fieldChecks";
+} from "../form/fieldChecks";
 
 export type NewPasswordDetails = { newPassword: string; repeatedPassword: string };
 export type NewPasswordField = keyof NewPasswordDetails;

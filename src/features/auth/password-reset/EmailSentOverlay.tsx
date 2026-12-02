@@ -1,6 +1,6 @@
-import { SendIcon } from "./form/icons";
-import { NoticeOverlay } from "./card/NoticeOverlay";
-import { EMAIL_SENT_TIMING, visibleMsOf } from "./card/noticeTimings";
+import { SendIcon } from "../form/icons";
+import { NoticeOverlay } from "../card/NoticeOverlay";
+import { EMAIL_SENT_TIMING, visibleMsOf } from "../card/noticeTimings";
 
 export const EMAIL_SENT_NOTICE_VISIBLE_MS = visibleMsOf(EMAIL_SENT_TIMING);
 

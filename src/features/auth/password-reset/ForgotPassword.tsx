@@ -2,12 +2,12 @@
 
 import { useLayoutEffect, useReducer, useState } from "react";
 
-import { AuthCard } from "./card/AuthCard";
-import { BackLink } from "./card/BackLink";
+import { AuthCard } from "../card/AuthCard";
+import { BackLink } from "../card/BackLink";
 import { EMAIL_SENT_NOTICE_VISIBLE_MS, EmailSentOverlay } from "./EmailSentOverlay";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
-import { LOGIN_PATH } from "./session/routing";
-import { useGoToLoginAfterNotice } from "./card/useGoToLoginAfterNotice";
+import { LOGIN_PATH } from "../session/routing";
+import { useGoToLoginAfterNotice } from "../card/useGoToLoginAfterNotice";
 
 export function ForgotPassword() {
   const { isEmailSent, showEmailSent, emptyFormKey } = useEmailSentUntilLeaving();

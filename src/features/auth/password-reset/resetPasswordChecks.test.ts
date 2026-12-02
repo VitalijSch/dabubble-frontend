@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PASSWORD_MISSING, PASSWORD_TOO_SHORT } from "./form/fieldChecks";
+import { PASSWORD_MISSING, PASSWORD_TOO_SHORT } from "../form/fieldChecks";
 import {
   checkNewPassword,
   checkNewPasswordField,

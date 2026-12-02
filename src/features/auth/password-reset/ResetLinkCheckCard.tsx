@@ -1,6 +1,6 @@
 "use client";
 
-import type { EmailLink } from "./session/emailLink";
+import type { EmailLink } from "../session/emailLink";
 import { CheckFailedCard, CheckingLinkCard, UnusableLinkCard } from "./ResetPasswordOutcomes";
 import { SetNewPassword } from "./SetNewPassword";
 import { useResetLinkCheck } from "./useResetLinkCheck";

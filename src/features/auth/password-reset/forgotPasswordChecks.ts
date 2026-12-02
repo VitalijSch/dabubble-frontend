@@ -1,4 +1,4 @@
-import { checkFormat, EMAIL_MISSING, EMAIL_RULE, readText } from "./form/fieldChecks";
+import { checkFormat, EMAIL_MISSING, EMAIL_RULE, readText } from "../form/fieldChecks";
 
 export const RESET_EMAIL_INPUT_NAME = "email";
 

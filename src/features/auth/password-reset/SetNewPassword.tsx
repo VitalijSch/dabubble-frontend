@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 
-import type { EmailLink } from "./session/emailLink";
+import type { EmailLink } from "../session/emailLink";
 import {
   PASSWORD_CHANGED_NOTICE_VISIBLE_MS,
   PasswordChangedOverlay,
 } from "./PasswordChangedOverlay";
 import { ResetPasswordCard } from "./ResetPasswordOutcomes";
-import { useGoToLoginAfterNotice } from "./card/useGoToLoginAfterNotice";
+import { useGoToLoginAfterNotice } from "../card/useGoToLoginAfterNotice";
 
 export function SetNewPassword({
   link,
