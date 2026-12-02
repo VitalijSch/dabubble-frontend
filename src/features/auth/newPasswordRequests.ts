@@ -1,6 +1,6 @@
 import { type Api, askBackend, type Schema } from "@/lib/api";
 
-import { explainFieldMessages } from "./backendMessages";
+import { explainFieldMessages } from "./form/backendMessages";
 import { fetchCsrfCookie } from "./csrfCookie";
 import type { EmailLink } from "./emailLink";
 import type { NewPasswordErrors } from "./resetPasswordChecks";

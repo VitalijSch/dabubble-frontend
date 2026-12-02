@@ -1,6 +1,10 @@
 import { type Api, askBackend, type Schema } from "@/lib/api";
 
-import { explainFieldMessages, firstMessage, firstMessageOfEachField } from "./backendMessages";
+import {
+  explainFieldMessages,
+  firstMessage,
+  firstMessageOfEachField,
+} from "./form/backendMessages";
 import { type FieldErrors, type SignUpDetails, SIGN_UP_FIELDS } from "./signUpChecks";
 
 export const SIGN_UP_FAILED =

@@ -4,7 +4,7 @@ import { type FocusEvent, type FormEvent, useState, useTransition } from "react"
 
 import { api } from "@/lib/api";
 
-import { focusInput } from "./fieldChecks";
+import { focusInput } from "./form/fieldChecks";
 import {
   checkResetEmail,
   checkTypedResetEmail,
@@ -12,10 +12,10 @@ import {
   RESET_EMAIL_INPUT_NAME,
   resetEmailErrorAfterEdit,
 } from "./forgotPasswordChecks";
-import { MailIcon } from "./icons";
+import { MailIcon } from "./form/icons";
 import { askForPasswordResetEmail } from "./passwordResetRequests";
-import { primaryButton } from "./styles";
-import { TextField } from "./TextField";
+import { primaryButton } from "./form/styles";
+import { TextField } from "./form/TextField";
 
 export function ForgotPasswordForm({ onEmailSent }: { onEmailSent: () => void }) {
   const [isAskingBackend, startTransition] = useTransition();

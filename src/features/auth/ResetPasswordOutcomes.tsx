@@ -3,10 +3,10 @@ import Link from "next/link";
 import { AuthCard } from "./AuthCard";
 import { BackLink } from "./BackLink";
 import type { EmailLink } from "./emailLink";
-import { FormMessage } from "./FormMessage";
+import { FormMessage } from "./form/FormMessage";
 import { type NewPasswordOutcomes, ResetPasswordForm } from "./ResetPasswordForm";
 import { FORGOT_PASSWORD_PATH, LOGIN_PATH } from "./routing";
-import { primaryButton, primaryButtonLink } from "./styles";
+import { primaryButton, primaryButtonLink } from "./form/styles";
 
 const TITLE = "Passwort zurücksetzen";
 

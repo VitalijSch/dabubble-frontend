@@ -10,4 +10,4 @@ export { ResetPassword } from "./ResetPassword";
 export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./routing";
 export { SignUpProvider } from "./SignUpContext";
 export { SignUpForm } from "./SignUpForm";
-export { textLink } from "./styles";
+export { textLink } from "./form/styles";

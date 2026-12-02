@@ -12,7 +12,7 @@ import {
   PASSWORD_MISSING,
   PASSWORD_TOO_SHORT,
   readText,
-} from "./fieldChecks";
+} from "./form/fieldChecks";
 
 export type SignUpDetails = Schema<"SignUpDetailsRequest">;
 

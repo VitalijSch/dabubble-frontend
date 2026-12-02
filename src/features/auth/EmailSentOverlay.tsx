@@ -1,4 +1,4 @@
-import { SendIcon } from "./icons";
+import { SendIcon } from "./form/icons";
 import { NoticeOverlay } from "./NoticeOverlay";
 import { EMAIL_SENT_TIMING, visibleMsOf } from "./noticeTimings";
 

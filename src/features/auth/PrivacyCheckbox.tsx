@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-import { CheckBoxBlankIcon, CheckBoxIcon } from "./icons";
+import { CheckBoxBlankIcon, CheckBoxIcon } from "./form/icons";
 import { PRIVACY_POLICY_PATH } from "./routing";
 import { INPUT_NAME_OF_FIELD } from "./signUpChecks";
-import { textLink } from "./styles";
+import { textLink } from "./form/styles";
 
 const SQUARE = "relative size-6 transition-colors";
 const PURPLE_SQUARE = `${SQUARE} text-purple-2 group-hover:text-purple-1 group-has-[a:hover]:text-purple-2`;

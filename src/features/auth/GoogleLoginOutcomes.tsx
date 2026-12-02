@@ -1,5 +1,5 @@
 import { AuthCard } from "./AuthCard";
-import { FormMessage } from "./FormMessage";
+import { FormMessage } from "./form/FormMessage";
 import { GoToLoginLink } from "./GoToLoginLink";
 
 export function LoggingInWithGoogleCard() {

@@ -5,9 +5,9 @@ import { type FocusEvent, type FormEvent, useState, useTransition } from "react"
 import { api } from "@/lib/api";
 
 import type { EmailLink } from "./emailLink";
-import { focusInput, hasErrors } from "./fieldChecks";
+import { focusInput, hasErrors } from "./form/fieldChecks";
 import { setNewPassword } from "./newPasswordRequests";
-import { PasswordField } from "./PasswordField";
+import { PasswordField } from "./form/PasswordField";
 import {
   checkNewPassword,
   checkNewPasswordField,
@@ -19,7 +19,7 @@ import {
   newPasswordFieldOfInputName,
   toNewPasswordDetails,
 } from "./resetPasswordChecks";
-import { primaryButton } from "./styles";
+import { primaryButton } from "./form/styles";
 
 export type NewPasswordOutcomes = {
   onPasswordChanged: () => void;
