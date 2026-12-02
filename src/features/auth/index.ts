@@ -6,6 +6,7 @@ export { EmailVerification } from "./verify-email/EmailVerification";
 export { ForgotPassword } from "./password-reset/ForgotPassword";
 export { GoogleLogin } from "./login/GoogleLogin";
 export { LoginForm } from "./login/LoginForm";
+export { leaveApp } from "./session/openApp";
 export { ResetPassword } from "./password-reset/ResetPassword";
 export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./session/routing";
 export { SignUpProvider } from "./sign-up/SignUpContext";

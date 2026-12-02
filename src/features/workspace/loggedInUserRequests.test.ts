@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+
+import { createApi, type Schema } from "@/lib/api";
+import { PLACEHOLDER_AVATAR_SRC } from "@/lib/avatars";
+
+import { loadLoggedInUser, PROFILE_NOT_LOADED } from "./loggedInUserRequests";
+
+const FREDERIK: Schema<"User"> = {
+  id: 1,
+  email: "frederik@gmail.com",
+  full_name: "Frederik Beck",
+  avatar: null,
+  default_avatar: "avatar_2",
+  date_joined: "2026-11-30T10:00:00Z",
+  is_guest: false,
+};
+
+const UPLOADED_PICTURE = "http://api.test/media/avatars/frederik.png";
+
+const json = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+function apiAnswering(answer: () => Promise<Response>) {
+  const requests: Request[] = [];
+  const api = createApi({
+    baseUrl: "http://api.test",
+    getCookies: () => "",
+    fetch: async (request) => {
+      requests.push(request);
+      return answer();
+    },
+  });
+  return { api, requests };
+}
+
+const apiKnowing = (user: Schema<"User">) => apiAnswering(async () => json(user, 200)).api;
+
+describe("loadLoggedInUser", () => {
+  it("asks the backend who is logged in, with the session cookie", async () => {
+    const { api, requests } = apiAnswering(async () => json(FREDERIK, 200));
+
+    await loadLoggedInUser(api);
+
+    const [me] = requests;
+    expect(me?.method).toBe("GET");
+    expect(me?.url).toBe("http://api.test/api/v1/me/");
+    expect(me?.credentials).toBe("include");
+  });
+
+  it("shows the user's full name and chosen avatar", async () => {
+    expect(await loadLoggedInUser(apiKnowing(FREDERIK))).toEqual({
+      kind: "loaded",
+      user: {
+        fullName: "Frederik Beck",
+        picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
+      },
+    });
+  });
+
+  it("shows the uploaded picture instead of the chosen avatar", async () => {
+    const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, avatar: UPLOADED_PICTURE }));
+
+    expect(answer).toMatchObject({
+      kind: "loaded",
+      user: { picture: { kind: "uploaded", url: UPLOADED_PICTURE } },
+    });
+  });
+
+  it("shows the placeholder when the user has no avatar yet", async () => {
+    const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, default_avatar: "" }));
+
+    expect(answer).toMatchObject({
+      kind: "loaded",
+      user: { picture: { kind: "placeholder", src: PLACEHOLDER_AVATAR_SRC } },
+    });
+  });
+
+  it("shows the placeholder for the backend's placeholder avatar", async () => {
+    const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, default_avatar: "avatar_0" }));
+
+    expect(answer).toMatchObject({
+      kind: "loaded",
+      user: { picture: { kind: "placeholder", src: PLACEHOLDER_AVATAR_SRC } },
+    });
+  });
+
+  it("reports the user as logged out when the backend session has ended", async () => {
+    const { api } = apiAnswering(async () =>
+      json({ detail: "Anmeldedaten fehlen oder sind ungültig." }, 403),
+    );
+
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "loggedOut" });
+  });
+
+  it("fails with a message on a server error", async () => {
+    const { api } = apiAnswering(async () => new Response("oops", { status: 500 }));
+
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "failed", message: PROFILE_NOT_LOADED });
+  });
+
+  it("fails with a message without a connection", async () => {
+    const { api } = apiAnswering(() => Promise.reject(new TypeError("Failed to fetch")));
+
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "failed", message: PROFILE_NOT_LOADED });
+  });
+});

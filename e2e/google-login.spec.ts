@@ -41,7 +41,8 @@ test("coming back from Google logged in opens the app for a member's two weeks",
   await page.goto(BACK_FROM_GOOGLE);
 
   await expect(page).toHaveURL(/\/$/);
-  expect(requests).toEqual(["GET"]);
+  await expect(page.getByText(LOGGED_IN_USER.full_name)).toBeVisible();
+  expect(requests[0]).toBe("GET");
   const session = (await context.cookies()).find((cookie) => cookie.name === SESSION_COOKIE);
   const secondsLeft = (session?.expires ?? 0) - Date.now() / 1000;
   expect(secondsLeft).toBeGreaterThan(MEMBER_SESSION_SECONDS - CLOCK_SLACK_SECONDS);
