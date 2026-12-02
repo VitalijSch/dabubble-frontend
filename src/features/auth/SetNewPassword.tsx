@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import type { EmailLink } from "./emailLink";
+import type { EmailLink } from "./session/emailLink";
 import {
   PASSWORD_CHANGED_NOTICE_VISIBLE_MS,
   PasswordChangedOverlay,

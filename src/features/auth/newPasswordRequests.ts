@@ -1,8 +1,8 @@
 import { type Api, askBackend, type Schema } from "@/lib/api";
 
 import { explainFieldMessages } from "./form/backendMessages";
-import { fetchCsrfCookie } from "./csrfCookie";
-import type { EmailLink } from "./emailLink";
+import { fetchCsrfCookie } from "./session/csrfCookie";
+import type { EmailLink } from "./session/emailLink";
 import type { NewPasswordErrors } from "./resetPasswordChecks";
 
 export const NEW_PASSWORD_NOT_SET =

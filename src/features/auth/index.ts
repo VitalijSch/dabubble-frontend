@@ -7,7 +7,7 @@ export { ForgotPassword } from "./ForgotPassword";
 export { GoogleLogin } from "./GoogleLogin";
 export { LoginForm } from "./LoginForm";
 export { ResetPassword } from "./ResetPassword";
-export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./routing";
+export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./session/routing";
 export { SignUpProvider } from "./SignUpContext";
 export { SignUpForm } from "./SignUpForm";
 export { textLink } from "./form/styles";

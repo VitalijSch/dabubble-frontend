@@ -20,7 +20,7 @@ import {
 } from "./loginChecks";
 import { ForgotPasswordLink, GoogleLoginLink, LoginButtons, OrDivider } from "./LoginFormButtons";
 import { logIn, logInAsGuest } from "./loginRequests";
-import { openApp } from "./openApp";
+import { openApp } from "./session/openApp";
 import { PasswordField } from "./form/PasswordField";
 import { TextField } from "./form/TextField";
 

@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useTransition } from "react";
 
-import { LOGIN_PATH } from "./routing";
+import { LOGIN_PATH } from "./session/routing";
 
 type NoticeBeforeLogin = {
   isShowingTheNotice: boolean;

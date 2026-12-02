@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useReducer, useState } from "react";
 
 import { api } from "@/lib/api";
 
-import type { EmailLink } from "./emailLink";
+import type { EmailLink } from "./session/emailLink";
 import { checkResetLink, type ResetLinkCheck } from "./passwordResetRequests";
 
 export type ResetLinkCheckProgress = { kind: "checking" } | ResetLinkCheck;

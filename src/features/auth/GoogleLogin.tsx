@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { readGoogleLoginRedirect } from "./googleLoginRedirect";
 import { GoogleLoginFailedCard, LoggingInWithGoogleCard } from "./GoogleLoginOutcomes";
 import { OpenAppAfterGoogleLogin } from "./OpenAppAfterGoogleLogin";
-import type { PageQuery } from "./pageQuery";
-import { LOGIN_PATH } from "./routing";
+import type { PageQuery } from "./session/pageQuery";
+import { LOGIN_PATH } from "./session/routing";
 
 export function GoogleLogin({ query }: { query: Promise<PageQuery> }) {
   return (

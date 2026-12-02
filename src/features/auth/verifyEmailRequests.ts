@@ -1,6 +1,6 @@
 import { type Api, askBackend } from "@/lib/api";
 
-import { keyOfLink, type EmailLink } from "./emailLink";
+import { keyOfLink, type EmailLink } from "./session/emailLink";
 
 export const VERIFY_EMAIL_FAILED =
   "Deine E-Mail-Adresse konnte gerade nicht bestätigt werden. Bitte versuche es in einem Moment noch einmal.";

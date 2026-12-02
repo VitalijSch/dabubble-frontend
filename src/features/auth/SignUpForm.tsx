@@ -11,7 +11,7 @@ import { MailIcon, PersonIcon } from "./form/icons";
 import { NextStepButton } from "./form/NextStepButton";
 import { PasswordField } from "./form/PasswordField";
 import { PrivacyCheckbox } from "./PrivacyCheckbox";
-import { AVATAR_PATH } from "./routing";
+import { AVATAR_PATH } from "./session/routing";
 import { useSignUp } from "./SignUpContext";
 import {
   checkSignUpDetails,

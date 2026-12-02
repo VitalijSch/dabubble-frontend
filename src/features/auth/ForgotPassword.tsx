@@ -6,7 +6,7 @@ import { AuthCard } from "./AuthCard";
 import { BackLink } from "./BackLink";
 import { EMAIL_SENT_NOTICE_VISIBLE_MS, EmailSentOverlay } from "./EmailSentOverlay";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
-import { LOGIN_PATH } from "./routing";
+import { LOGIN_PATH } from "./session/routing";
 import { useGoToLoginAfterNotice } from "./useGoToLoginAfterNotice";
 
 export function ForgotPassword() {

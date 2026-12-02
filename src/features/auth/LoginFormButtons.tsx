@@ -4,7 +4,7 @@ import type { MouseEvent } from "react";
 import { backendUrl } from "@/lib/api";
 
 import { GoogleIcon } from "./form/icons";
-import { FORGOT_PASSWORD_PATH } from "./routing";
+import { FORGOT_PASSWORD_PATH } from "./session/routing";
 import { primaryButton, secondaryButton, textLink } from "./form/styles";
 
 export function ForgotPasswordLink() {

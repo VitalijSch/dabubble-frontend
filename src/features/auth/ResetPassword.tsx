@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
-import { keyOfLink, readEmailLink } from "./emailLink";
-import type { PageQuery } from "./pageQuery";
+import { keyOfLink, readEmailLink } from "./session/emailLink";
+import type { PageQuery } from "./session/pageQuery";
 import { ResetLinkCheckCard } from "./ResetLinkCheckCard";
 import { CheckingLinkCard, UnusableLinkCard } from "./ResetPasswordOutcomes";
 

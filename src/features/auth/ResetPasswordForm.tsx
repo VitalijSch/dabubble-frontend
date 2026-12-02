@@ -4,7 +4,7 @@ import { type FocusEvent, type FormEvent, useState, useTransition } from "react"
 
 import { api } from "@/lib/api";
 
-import type { EmailLink } from "./emailLink";
+import type { EmailLink } from "./session/emailLink";
 import { focusInput, hasErrors } from "./form/fieldChecks";
 import { setNewPassword } from "./newPasswordRequests";
 import { PasswordField } from "./form/PasswordField";

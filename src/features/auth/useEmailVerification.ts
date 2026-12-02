@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
 
-import type { EmailLink } from "./emailLink";
+import type { EmailLink } from "./session/emailLink";
 import { type VerifyEmailResult, verifyEmailOncePerLink } from "./verifyEmailRequests";
 
 export type EmailVerification =

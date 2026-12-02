@@ -2,7 +2,7 @@
 
 import { FailedCard, VerifiedCard, VerifyingCard } from "./EmailVerificationOutcomes";
 import { useEmailVerification } from "./useEmailVerification";
-import type { EmailLink } from "./emailLink";
+import type { EmailLink } from "./session/emailLink";
 
 export function EmailVerificationCard({ link }: { link: EmailLink }) {
   const verification = useEmailVerification(link);

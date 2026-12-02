@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
 import { confirmGoogleLogin } from "./googleLoginRequests";
-import { openApp } from "./openApp";
+import { openApp } from "./session/openApp";
 
 export type OpeningApp = { kind: "opening" } | { kind: "failed"; message: string };
 

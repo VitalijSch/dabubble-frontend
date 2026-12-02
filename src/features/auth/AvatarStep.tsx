@@ -7,7 +7,7 @@ import { ACCOUNT_CREATED_NOTICE_VISIBLE_MS, AccountCreatedOverlay } from "./Acco
 import { AuthCard } from "./AuthCard";
 import { BackLink } from "./BackLink";
 import { AvatarPicker } from "./AvatarPicker";
-import { SIGN_UP_PATH } from "./routing";
+import { SIGN_UP_PATH } from "./session/routing";
 import { useSignUp } from "./SignUpContext";
 import type { SignUpDetails } from "./signUpChecks";
 import { useGoToLoginAfterNotice } from "./useGoToLoginAfterNotice";

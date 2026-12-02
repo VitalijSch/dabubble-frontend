@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { SIGN_UP_PATH, showsSignUpPrompt } from "./routing";
+import { SIGN_UP_PATH, showsSignUpPrompt } from "./session/routing";
 
 export function SignUpPrompt({ linkClassName }: { linkClassName: string }) {
   if (!showsSignUpPrompt(usePathname())) return null;
