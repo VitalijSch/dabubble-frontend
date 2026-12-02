@@ -16,3 +16,6 @@ export async function mockPasswordReset(page: Page, answer: MockedAnswer) {
     answer,
   );
 }
+
+export const emailSentNotice = (page: Page) =>
+  page.getByRole("status").filter({ hasText: "E-Mail gesendet" });

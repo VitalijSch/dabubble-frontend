@@ -17,7 +17,7 @@ import { askForPasswordResetEmail } from "./passwordResetRequests";
 import { primaryButton } from "./styles";
 import { TextField } from "./TextField";
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ onEmailSent }: { onEmailSent: () => void }) {
   const [isAskingBackend, startTransition] = useTransition();
   const [emailError, setEmailError] = useState<string>();
 
@@ -51,7 +51,8 @@ export function ForgotPasswordForm() {
     startTransition(async () => {
       const result = await askForPasswordResetEmail(api, email);
       startTransition(() => {
-        if (!result.ok) showEmailError(form, result.message);
+        if (result.ok) onEmailSent();
+        else showEmailError(form, result.message);
       });
     });
   }

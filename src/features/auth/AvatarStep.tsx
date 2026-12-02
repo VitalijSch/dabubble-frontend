@@ -1,15 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 import { ACCOUNT_CREATED_NOTICE_VISIBLE_MS, AccountCreatedOverlay } from "./AccountCreatedOverlay";
 import { AuthCard } from "./AuthCard";
 import { BackLink } from "./BackLink";
 import { AvatarPicker } from "./AvatarPicker";
-import { LOGIN_PATH, SIGN_UP_PATH } from "./routing";
+import { SIGN_UP_PATH } from "./routing";
 import { useSignUp } from "./SignUpContext";
 import type { SignUpDetails } from "./signUpChecks";
+import { useGoToLoginAfterNotice } from "./useGoToLoginAfterNotice";
 
 type CreatedAccount = { details: SignUpDetails; verificationEmailSentTo: string };
 
@@ -20,9 +21,13 @@ export function AvatarStep() {
   if (signsUpAgain) setCreated(undefined);
 
   useSendBackToFirstStep(!details && !created);
-  useGoToLoginAfterTheNotice(created !== undefined, () => {
-    finishSignUp();
-    setCreated(undefined);
+  useGoToLoginAfterNotice({
+    isShowingTheNotice: created !== undefined,
+    visibleMs: ACCOUNT_CREATED_NOTICE_VISIBLE_MS,
+    onLeave: () => {
+      finishSignUp();
+      setCreated(undefined);
+    },
   });
 
   if (!details) return null;
@@ -49,21 +54,4 @@ function useSendBackToFirstStep(hasNoDetails: boolean) {
   useEffect(() => {
     if (hasNoDetails) router.replace(SIGN_UP_PATH);
   }, [hasNoDetails, router]);
-}
-
-function useGoToLoginAfterTheNotice(isShowingTheNotice: boolean, forgetSignUp: () => void) {
-  const router = useRouter();
-  const [, startTransition] = useTransition();
-  const leaveForLoginWhileForgettingSignUp = useEffectEvent(() =>
-    startTransition(() => {
-      router.replace(LOGIN_PATH);
-      forgetSignUp();
-    }),
-  );
-
-  useEffect(() => {
-    if (!isShowingTheNotice) return;
-    const timer = setTimeout(leaveForLoginWhileForgettingSignUp, ACCOUNT_CREATED_NOTICE_VISIBLE_MS);
-    return () => clearTimeout(timer);
-  }, [isShowingTheNotice]);
 }
