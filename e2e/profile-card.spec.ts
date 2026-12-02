@@ -1,0 +1,163 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { boxOf, settledBoxOf } from "./boxes";
+import { LOGGED_IN_USER, mockMe } from "./loginSteps";
+import { logIn } from "./session";
+import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
+import {
+  dimmedPage,
+  dropdown,
+  dropdownButton,
+  openDropdown,
+  profileItem,
+  profileMenu,
+} from "./workspaceSteps";
+
+const CARD_WIDTH = 500;
+const CARD_HEIGHT = 600;
+const AVATAR_SIZE = 200;
+const GAP_BELOW_PROFILE_MENU = 16;
+const OVERHANG_RIGHT_OF_PROFILE_MENU = 15;
+const SPOT_BESIDE_THE_CARD = { x: 100, y: 500 };
+const SERVER_ERROR = 500;
+const EMAIL_BLUE = "rgb(19, 129, 255)";
+const PURPLE_3 = "rgb(83, 90, 241)";
+const ONLINE_GREEN = "rgb(146, 200, 62)";
+const PURPLE_1 = "rgb(68, 77, 242)";
+
+const profileCard = (page: Page) => page.getByRole("dialog", { name: "Profil" });
+const closeButton = (page: Page) => profileCard(page).getByRole("button", { name: "Schließen" });
+
+async function openProfileCard(page: Page) {
+  await openDropdown(page);
+  await profileItem(page).click();
+  await expect(profileCard(page)).toBeVisible();
+}
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await logIn(context, baseURL);
+});
+
+test("choosing Profil shows the profile card instead of the dropdown", async ({ page }) => {
+  await openProfileCard(page);
+
+  await expect(dropdown(page)).toBeHidden();
+  await expect(dimmedPage(page)).toBeVisible();
+});
+
+test("the profile card shows the user's name, status, email and avatar", async ({ page }) => {
+  await openProfileCard(page);
+
+  const card = profileCard(page);
+  await expect(card.getByText(LOGGED_IN_USER.full_name)).toBeVisible();
+  await expect(card.getByText("Online")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Bearbeiten" })).toBeVisible();
+  await expect(card.getByText(LOGGED_IN_USER.email)).toBeVisible();
+  await expect(card.getByRole("img", { name: "Profilbild" })).toHaveAttribute(
+    "src",
+    /avatar_2\.png/,
+  );
+});
+
+test("the profile card shows Bearbeiten, the status and the email in their colors", async ({
+  page,
+}) => {
+  await openProfileCard(page);
+
+  const card = profileCard(page);
+  await expect(card.getByRole("button", { name: "Bearbeiten" })).toHaveCSS("color", PURPLE_3);
+  await expect(card.getByText("Online")).toHaveCSS("color", ONLINE_GREEN);
+  await expect(card.getByText(LOGGED_IN_USER.email)).toHaveCSS("color", EMAIL_BLUE);
+});
+
+test("the user's own email is plain text, not a link to write to themselves", async ({ page }) => {
+  await openProfileCard(page);
+
+  await expect(profileCard(page).getByRole("link")).toHaveCount(0);
+  await expect(profileCard(page).getByText(LOGGED_IN_USER.email)).toHaveCSS("cursor", "auto");
+});
+
+test("hovering Bearbeiten turns it purple behind a light pill", async ({ page }) => {
+  await openProfileCard(page);
+  const editButton = profileCard(page).getByRole("button", { name: "Bearbeiten" });
+
+  await editButton.hover();
+
+  await expect(editButton).toHaveCSS("color", PURPLE_1);
+  await expect
+    .poll(() => editButton.evaluate((button) => getComputedStyle(button, "::before").opacity))
+    .toBe("1");
+});
+
+test("the profile card puts the focus on its close button", async ({ page }) => {
+  await openProfileCard(page);
+
+  await expect(closeButton(page)).toBeFocused();
+});
+
+test("the close button goes back to the dropdown", async ({ page }) => {
+  await openProfileCard(page);
+
+  await closeButton(page).click();
+
+  await expect(profileCard(page)).toBeHidden();
+  await expect(dropdown(page)).toBeVisible();
+  await expect(profileItem(page)).toBeFocused();
+});
+
+test("clicking beside the profile card goes back to the dropdown", async ({ page }) => {
+  await openProfileCard(page);
+
+  await page.mouse.click(SPOT_BESIDE_THE_CARD.x, SPOT_BESIDE_THE_CARD.y);
+
+  await expect(profileCard(page)).toBeHidden();
+  await expect(dropdown(page)).toBeVisible();
+  await expect(dimmedPage(page)).toBeVisible();
+});
+
+test("Escape goes back to the dropdown, and Escape again closes it", async ({ page }) => {
+  await openProfileCard(page);
+
+  await page.keyboard.press("Escape");
+  await expect(profileCard(page)).toBeHidden();
+  await expect(dropdown(page)).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dropdown(page)).toBeHidden();
+  await expect(dropdownButton(page)).toBeFocused();
+});
+
+test("Profil cannot be chosen while the profile could not be loaded", async ({ page }) => {
+  await mockMe(page, { status: SERVER_ERROR });
+  await page.goto("/");
+  await dropdownButton(page).click();
+
+  await expect(profileItem(page)).toBeDisabled();
+});
+
+test("the profile card matches the design below the profile menu at 1920 × 1080", async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await openProfileCard(page);
+
+  const menu = await boxOf(profileMenu(page));
+  const box = await settledBoxOf(profileCard(page));
+  expect(box.width).toBeCloseTo(CARD_WIDTH, 0);
+  expect(box.height).toBeCloseTo(CARD_HEIGHT, 0);
+  expect(box.y).toBeCloseTo(menu.y + menu.height + GAP_BELOW_PROFILE_MENU, 0);
+  expect(box.x + box.width).toBeCloseTo(menu.x + menu.width + OVERHANG_RIGHT_OF_PROFILE_MENU, 0);
+  const avatar = await boxOf(profileCard(page).getByRole("img", { name: "Profilbild" }));
+  expect(avatar.x + avatar.width / 2).toBeCloseTo(box.x + box.width / 2, 0);
+  expect(avatar.width).toBeGreaterThanOrEqual(AVATAR_SIZE);
+});
+
+test("the open profile card fits on a phone", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openProfileCard(page);
+
+  const box = await settledBoxOf(profileCard(page));
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
+  await expectNoHorizontalScroll(page);
+});

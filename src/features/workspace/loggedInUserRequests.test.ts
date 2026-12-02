@@ -47,11 +47,12 @@ describe("loadLoggedInUser", () => {
     expect(me?.credentials).toBe("include");
   });
 
-  it("shows the user's full name and chosen avatar", async () => {
+  it("shows the user's full name, email and chosen avatar", async () => {
     expect(await loadLoggedInUser(apiKnowing(FREDERIK))).toEqual({
       kind: "loaded",
       user: {
         fullName: "Frederik Beck",
+        email: "frederik@gmail.com",
         picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
       },
     });

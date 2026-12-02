@@ -7,26 +7,54 @@ import { useLogOut } from "@/features/auth";
 import { DimmedPage } from "./DimmedPage";
 import { PLACEHOLDER_PICTURE } from "./loggedInUserRequests";
 import { ProfileAvatar } from "./ProfileAvatar";
+import { ProfileCard } from "./ProfileCard";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { ProfileMenuButton } from "./ProfileMenuButton";
 import { ProfileSkeleton } from "./ProfileSkeleton";
 import { useLeaveAppWhenLoggedOut } from "./useLeaveAppWhenLoggedOut";
 import { type LoggedInUserState, useLoggedInUser } from "./useLoggedInUser";
-import { useProfileDropdown } from "./useProfileDropdown";
+import { useProfileMenuView } from "./useProfileMenuView";
 
 export function ProfileMenu() {
   const state = useLoggedInUser();
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
-  const { isOpen, buttonRef, toggle, close } = useProfileDropdown();
+  const { view, arrowRef, profileItemRef, closeButtonRef, clickArrow, chooseProfile, dismiss } =
+    useProfileMenuView();
   const dropdownId = useId();
   const logOut = useLogOut();
+  const isAnythingOpen = view !== "closed";
+  const profileItem = {
+    isAvailable: state.kind === "loaded",
+    onClick: chooseProfile,
+  };
 
   return (
-    <div data-testid="profile-menu" className="relative flex items-center gap-5">
-      <Profile state={state} />
-      <ProfileMenuButton ref={buttonRef} isOpen={isOpen} dropdownId={dropdownId} onClick={toggle} />
-      <DimmedPage isShown={isOpen} onClick={close} />
-      <ProfileDropdown id={dropdownId} isOpen={isOpen} logOut={logOut} />
+    <div className="relative">
+      <div data-testid="profile-menu" className="flex items-center gap-5">
+        <Profile state={state} />
+        <ProfileMenuButton
+          ref={arrowRef}
+          isOpen={isAnythingOpen}
+          dropdownId={dropdownId}
+          onClick={clickArrow}
+        />
+      </div>
+      <DimmedPage isShown={isAnythingOpen} onClick={dismiss} />
+      <ProfileDropdown
+        id={dropdownId}
+        isOpen={view === "dropdown"}
+        profileItemRef={profileItemRef}
+        profileItem={profileItem}
+        logOut={logOut}
+      />
+      {state.kind === "loaded" && (
+        <ProfileCard
+          isShown={view === "profile"}
+          user={state.user}
+          closeButtonRef={closeButtonRef}
+          onClose={dismiss}
+        />
+      )}
     </div>
   );
 }
