@@ -1,22 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { readVerificationLink } from "./verificationLink";
+import type { Schema } from "@/lib/api";
+
+import { type EmailLink, readEmailLink } from "./emailLink";
 
 const UID = "MQ";
 const TOKEN = "cz8k1x-0f3b5c7d9e1a2b4c6d8e0f1a2b3c4d5e";
 const LONGEST_UID = "u".repeat(64);
 const LONGEST_TOKEN = "t".repeat(128);
 
-describe("readVerificationLink", () => {
+describe("readEmailLink", () => {
   it("reads the uid and the token of the link from the email", () => {
-    expect(readVerificationLink({ uid: UID, token: TOKEN })).toEqual({
+    expect(readEmailLink({ uid: UID, token: TOKEN })).toEqual({
       isLink: true,
       link: { uid: UID, token: TOKEN },
     });
   });
 
   it("accepts the longest uid and token the backend allows", () => {
-    expect(readVerificationLink({ uid: LONGEST_UID, token: LONGEST_TOKEN }).isLink).toBe(true);
+    expect(readEmailLink({ uid: LONGEST_UID, token: LONGEST_TOKEN }).isLink).toBe(true);
   });
 
   it.each([
@@ -29,6 +31,13 @@ describe("readVerificationLink", () => {
     ["a uid one character too long", { uid: `${LONGEST_UID}u`, token: TOKEN }],
     ["a token one character too long", { uid: UID, token: `${LONGEST_TOKEN}t` }],
   ])("is not a link with %s", (_, query) => {
-    expect(readVerificationLink(query)).toEqual({ isLink: false });
+    expect(readEmailLink(query)).toEqual({ isLink: false });
+  });
+});
+
+describe("EmailLink", () => {
+  it("fits both the email verification and the password reset link the backend expects", () => {
+    expectTypeOf<EmailLink>().toEqualTypeOf<Schema<"VerifyEmailRequest">>();
+    expectTypeOf<EmailLink>().toEqualTypeOf<Schema<"PasswordResetLinkRequest">>();
   });
 });

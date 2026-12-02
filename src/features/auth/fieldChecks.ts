@@ -7,6 +7,9 @@ export const EMAIL_MISSING = "Bitte gib deine E-Mail-Adresse ein.";
 export const PASSWORD_MISSING = "Bitte gib ein Passwort ein.";
 export const EMAIL_INVALID = "Bitte gib eine gültige E-Mail-Adresse ein.";
 
+export const BACKEND_PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_TOO_SHORT = `Dieses Passwort ist zu kurz. Es muss mindestens ${BACKEND_PASSWORD_MIN_LENGTH} Zeichen enthalten.`;
+
 export const EMAIL_RULE: FormatRule = z.email({
   pattern: z.regexes.html5Email,
   error: EMAIL_INVALID,

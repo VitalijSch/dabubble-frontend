@@ -1,4 +1,4 @@
-import { readVerificationLink } from "./verificationLink";
+import { readEmailLink } from "./emailLink";
 
 export const SESSION_COOKIE = "dabubble_session";
 
@@ -10,9 +10,10 @@ export const IMPRINT_PATH = "/impressum";
 export const PRIVACY_POLICY_PATH = "/datenschutz";
 export const VERIFY_EMAIL_PATH = "/verify-email";
 export const FORGOT_PASSWORD_PATH = "/forgot-password";
+export const RESET_PASSWORD_PATH = "/reset-password";
 const GOOGLE_LOGIN_PATH = `${LOGIN_PATH}/google`;
 
-const GUEST_ONLY_PATHS = [LOGIN_PATH, SIGN_UP_PATH, FORGOT_PASSWORD_PATH];
+const GUEST_ONLY_PATHS = [LOGIN_PATH, SIGN_UP_PATH, FORGOT_PASSWORD_PATH, RESET_PASSWORD_PATH];
 
 const PUBLIC_PATHS = [IMPRINT_PATH, PRIVACY_POLICY_PATH];
 
@@ -21,6 +22,7 @@ const PATHS_WITHOUT_SIGN_UP_PROMPT = [
   VERIFY_EMAIL_PATH,
   GOOGLE_LOGIN_PATH,
   FORGOT_PASSWORD_PATH,
+  RESET_PASSWORD_PATH,
 ];
 
 type Page = { pathname: string; searchParams: URLSearchParams };
@@ -40,7 +42,7 @@ export function getAuthRedirect(
 }
 
 function redirectWithoutEmailLink(searchParams: URLSearchParams, isLoggedIn: boolean) {
-  const isOpenedThroughEmailLink = readVerificationLink(Object.fromEntries(searchParams)).isLink;
+  const isOpenedThroughEmailLink = readEmailLink(Object.fromEntries(searchParams)).isLink;
   if (isOpenedThroughEmailLink) return undefined;
   return isLoggedIn ? HOME_PATH : LOGIN_PATH;
 }
