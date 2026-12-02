@@ -12,6 +12,8 @@ export const EMAIL_SENT_TIMING: NoticeTiming = {
   readingTimeMs: 1600,
 };
 
+export const PASSWORD_CHANGED_TIMING: NoticeTiming = EMAIL_SENT_TIMING;
+
 export function visibleMsOf({ backgroundFadeMs, slideInMs, readingTimeMs }: NoticeTiming): number {
   return backgroundFadeMs + slideInMs + readingTimeMs;
 }

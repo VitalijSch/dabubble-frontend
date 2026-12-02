@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useState } from "react";
 
 import { api } from "@/lib/api";
 
@@ -13,6 +13,8 @@ const UNUSABLE: ResetLinkCheckProgress = { kind: "unusable" };
 export function useResetLinkCheck({ uid, token }: EmailLink) {
   const [check, setCheck] = useState(CHECKING);
   const [attempt, countAttempt] = useReducer(nextAttempt, 0);
+
+  useForgetCheckWhenLeaving(setCheck);
 
   useEffect(() => {
     let isStillWanted = true;
@@ -34,6 +36,12 @@ export function useResetLinkCheck({ uid, token }: EmailLink) {
   }
 
   return { check, checkAgain, showLinkUnusable };
+}
+
+function useForgetCheckWhenLeaving(setCheck: (check: ResetLinkCheckProgress) => void) {
+  useLayoutEffect(() => {
+    return () => setCheck(CHECKING);
+  }, [setCheck]);
 }
 
 function nextAttempt(attempt: number): number {

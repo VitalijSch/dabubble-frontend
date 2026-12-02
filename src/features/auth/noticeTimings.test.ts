@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { ACCOUNT_CREATED_TIMING, EMAIL_SENT_TIMING, visibleMsOf } from "./noticeTimings";
+import {
+  ACCOUNT_CREATED_TIMING,
+  EMAIL_SENT_TIMING,
+  PASSWORD_CHANGED_TIMING,
+  visibleMsOf,
+} from "./noticeTimings";
 
 describe("visibleMsOf", () => {
   it("keeps a notice visible while the background fades, the box slides in and it is read", () => {
@@ -19,5 +24,9 @@ describe("notice timings", () => {
 
   it("leaves for the login sooner after the email-sent notice, because it is shorter to read", () => {
     expect(visibleMsOf(EMAIL_SENT_TIMING)).toBeLessThan(visibleMsOf(ACCOUNT_CREATED_TIMING));
+  });
+
+  it("plays the password-changed notice like the email-sent notice", () => {
+    expect(PASSWORD_CHANGED_TIMING).toEqual(EMAIL_SENT_TIMING);
   });
 });

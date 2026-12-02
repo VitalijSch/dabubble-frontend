@@ -47,3 +47,6 @@ export async function fillNewPassword(page: Page, newPassword: string) {
   await newPasswordInput(page).fill(newPassword);
   await repeatedPasswordInput(page).fill(newPassword);
 }
+
+export const passwordChangedNotice = (page: Page) =>
+  page.getByRole("status").filter({ hasText: "Anmelden" });
