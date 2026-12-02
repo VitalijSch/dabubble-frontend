@@ -1,20 +1,29 @@
 "use client";
 
-import { ArrowDownIcon } from "./ArrowDownIcon";
+import { useId } from "react";
+
+import { DimmedPage } from "./DimmedPage";
 import { PLACEHOLDER_PICTURE } from "./loggedInUserRequests";
 import { ProfileAvatar } from "./ProfileAvatar";
+import { ProfileDropdown } from "./ProfileDropdown";
+import { ProfileMenuButton } from "./ProfileMenuButton";
 import { ProfileSkeleton } from "./ProfileSkeleton";
 import { useLeaveAppWhenLoggedOut } from "./useLeaveAppWhenLoggedOut";
 import { type LoggedInUserState, useLoggedInUser } from "./useLoggedInUser";
+import { useProfileDropdown } from "./useProfileDropdown";
 
 export function ProfileMenu() {
   const state = useLoggedInUser();
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
+  const { isOpen, buttonRef, toggle, close } = useProfileDropdown();
+  const dropdownId = useId();
 
   return (
-    <div data-testid="profile-menu" className="flex items-center gap-5">
+    <div data-testid="profile-menu" className="relative flex items-center gap-5">
       <Profile state={state} />
-      <ArrowDownIcon className="size-[30px] shrink-0 text-black" />
+      <ProfileMenuButton ref={buttonRef} isOpen={isOpen} dropdownId={dropdownId} onClick={toggle} />
+      <DimmedPage isShown={isOpen} onClick={close} />
+      <ProfileDropdown id={dropdownId} isOpen={isOpen} />
     </div>
   );
 }
