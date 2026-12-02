@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
-import { AuthCard } from "./AuthCard";
+import { AuthCard, LOGIN_PATH, textLink } from "@/features/auth";
+
 import { BackToPreviousPageLink } from "./BackToPreviousPageLink";
-import { LOGIN_PATH } from "./routing";
-import { textLink } from "./styles";
 
 const CONTACT_EMAIL = "schwab.vitalij@gmail.com";
 
