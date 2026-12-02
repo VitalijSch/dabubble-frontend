@@ -35,4 +35,11 @@ describe("nextView", () => {
     expect(nextView("closed", "dismissed")).toBe("closed");
     expect(nextView("closed", "profileChosen")).toBe("closed");
   });
+
+  it.each(["closed", "dropdown", "profile"] as const)(
+    "closes the %s view when the page is hidden, so it starts closed when shown again",
+    (view) => {
+      expect(nextView(view, "pageHidden")).toBe("closed");
+    },
+  );
 });
