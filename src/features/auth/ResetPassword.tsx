@@ -1,16 +1,20 @@
-import { AuthCard } from "./AuthCard";
-import { BackLink } from "./BackLink";
-import { ResetPasswordForm } from "./ResetPasswordForm";
-import { LOGIN_PATH } from "./routing";
+import { Suspense } from "react";
 
-export function ResetPassword() {
+import { keyOfLink, readEmailLink } from "./emailLink";
+import type { PageQuery } from "./pageQuery";
+import { ResetLinkCheckCard } from "./ResetLinkCheckCard";
+import { CheckingLinkCard, UnusableLinkCard } from "./ResetPasswordOutcomes";
+
+export function ResetPassword({ query }: { query: Promise<PageQuery> }) {
   return (
-    <AuthCard
-      title="Passwort zurücksetzen"
-      layout="slimForm"
-      backLink={<BackLink href={LOGIN_PATH} />}
-    >
-      <ResetPasswordForm />
-    </AuthCard>
+    <Suspense fallback={<CheckingLinkCard />}>
+      <ResetPasswordOfLink query={query} />
+    </Suspense>
   );
+}
+
+async function ResetPasswordOfLink({ query }: { query: Promise<PageQuery> }) {
+  const reading = readEmailLink(await query);
+  if (!reading.isLink) return <UnusableLinkCard />;
+  return <ResetLinkCheckCard key={keyOfLink(reading.link)} link={reading.link} />;
 }

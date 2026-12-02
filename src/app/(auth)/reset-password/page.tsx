@@ -7,6 +7,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ResetPasswordPage() {
-  return <ResetPassword />;
+export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
+  return <ResetPassword query={searchParams} />;
 }

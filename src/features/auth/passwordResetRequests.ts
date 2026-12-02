@@ -2,11 +2,18 @@ import { type Api, askBackend, type Schema } from "@/lib/api";
 
 import { firstMessage } from "./backendMessages";
 import { fetchCsrfCookie } from "./csrfCookie";
+import type { EmailLink } from "./emailLink";
 
 export const PASSWORD_RESET_FAILED =
   "Die E-Mail konnte leider nicht gesendet werden. Bitte versuche es in einem Moment noch einmal.";
 
+export const RESET_LINK_CHECK_FAILED =
+  "Dein Link konnte gerade nicht geprüft werden. Bitte versuche es in einem Moment noch einmal.";
+
 export type PasswordResetEmailResult = { ok: true } | { ok: false; message: string };
+
+export type ResetLinkCheck =
+  { kind: "usable" } | { kind: "unusable" } | { kind: "failed"; message: string };
 
 export async function askForPasswordResetEmail(
   api: Api,
@@ -41,4 +48,20 @@ function explainInvalidEmail(errors: Schema<"PasswordResetRequestValidationError
   return (
     firstMessage(errors.email) ?? firstMessage(errors.non_field_errors) ?? PASSWORD_RESET_FAILED
   );
+}
+
+export async function checkResetLink(api: Api, link: EmailLink): Promise<ResetLinkCheck> {
+  const answer = await askBackend(
+    () => api.POST("/api/v1/auth/password-reset/check/", { body: link }),
+    RESET_LINK_CHECK_FAILED,
+  );
+  switch (answer.kind) {
+    case "accepted":
+      return { kind: "usable" };
+    case "invalid":
+    case "refused":
+      return { kind: "unusable" };
+    case "failed":
+      return { kind: "failed", message: answer.message };
+  }
 }

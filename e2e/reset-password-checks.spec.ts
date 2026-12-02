@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   changePasswordButton,
   newPasswordInput,
+  openUsableResetLink,
   repeatedPasswordInput,
   RESET_LINK,
 } from "./resetPasswordSteps";
@@ -16,7 +17,7 @@ const NEW_PASSWORD = "Geheim123!";
 test("Passwort ändern on an empty form says what's missing and focuses the new password", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
 
   await changePasswordButton(page).click();
 
@@ -28,7 +29,7 @@ test("Passwort ändern on an empty form says what's missing and focuses the new 
 });
 
 test("a message disappears once its field is filled in", async ({ page }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
   await changePasswordButton(page).click();
 
   await newPasswordInput(page).pressSequentially(NEW_PASSWORD);
@@ -40,7 +41,7 @@ test("a message disappears once its field is filled in", async ({ page }) => {
 test("after the missing message, the repeated password says it differs until it matches", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
   await newPasswordInput(page).fill(NEW_PASSWORD);
   await changePasswordButton(page).click();
 
@@ -54,7 +55,7 @@ test("after the missing message, the repeated password says it differs until it 
 test("the repeated password is checked when leaving the field, not while typing it", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
   await newPasswordInput(page).fill(NEW_PASSWORD);
 
   await repeatedPasswordInput(page).pressSequentially("Geheim");
@@ -68,7 +69,7 @@ test("the repeated password is checked when leaving the field, not while typing 
 test("fixing the new password to match clears the mismatch on the repeated one", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
   await newPasswordInput(page).fill(`${NEW_PASSWORD}x`);
   await repeatedPasswordInput(page).fill(NEW_PASSWORD);
   await repeatedPasswordInput(page).blur();
@@ -83,7 +84,7 @@ test("fixing the new password to match clears the mismatch on the repeated one",
 test("a new password under 8 characters is called too short when leaving the field", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
 
   await newPasswordInput(page).pressSequentially("Geheim1");
   await expect(newPasswordInput(page)).not.toHaveAttribute("aria-invalid");
@@ -98,7 +99,7 @@ test("a new password under 8 characters is called too short when leaving the fie
 test("pressing Enter with a short new password shows it, focuses it and stays on the page", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
   await newPasswordInput(page).fill("kurz");
   await repeatedPasswordInput(page).fill("kurz");
 
@@ -113,7 +114,7 @@ test("pressing Enter with a short new password shows it, focuses it and stays on
 test("pressing Enter with different passwords shows the mismatch and stays on the page", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
   await newPasswordInput(page).fill(NEW_PASSWORD);
   await repeatedPasswordInput(page).fill("Geheim");
 
@@ -125,7 +126,7 @@ test("pressing Enter with different passwords shows the mismatch and stays on th
 });
 
 test("matching passwords are never put into the address bar", async ({ page }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
   await newPasswordInput(page).fill(NEW_PASSWORD);
   await repeatedPasswordInput(page).fill(NEW_PASSWORD);
 

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { createApi } from "@/lib/api";
 
-import type { VerificationLink } from "./verificationLink";
+import type { EmailLink } from "./emailLink";
 import { VERIFY_EMAIL_FAILED, verifyEmail, verifyEmailOncePerLink } from "./verifyEmailRequests";
 
-const link: VerificationLink = { uid: "MQ", token: "cz8k1x-0f3b5c7d9e1a2b4c6d8e" };
+const link: EmailLink = { uid: "MQ", token: "cz8k1x-0f3b5c7d9e1a2b4c6d8e" };
 const LINK_UNUSABLE = "Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet.";
 
 function apiAnswering(response: () => Response) {

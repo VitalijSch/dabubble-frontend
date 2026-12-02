@@ -1,4 +1,4 @@
-import { readVerificationLink } from "./verificationLink";
+import { readEmailLink } from "./emailLink";
 
 export const SESSION_COOKIE = "dabubble_session";
 
@@ -42,7 +42,7 @@ export function getAuthRedirect(
 }
 
 function redirectWithoutEmailLink(searchParams: URLSearchParams, isLoggedIn: boolean) {
-  const isOpenedThroughEmailLink = readVerificationLink(Object.fromEntries(searchParams)).isLink;
+  const isOpenedThroughEmailLink = readEmailLink(Object.fromEntries(searchParams)).isLink;
   if (isOpenedThroughEmailLink) return undefined;
   return isLoggedIn ? HOME_PATH : LOGIN_PATH;
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
 
-import type { VerificationLink } from "./verificationLink";
+import type { EmailLink } from "./emailLink";
 import { type VerifyEmailResult, verifyEmailOncePerLink } from "./verifyEmailRequests";
 
 export type EmailVerification =
@@ -12,7 +12,7 @@ const VERIFYING: EmailVerification = { kind: "verifying" };
 
 const verifyEmailOnce = verifyEmailOncePerLink(api);
 
-export function useEmailVerification({ uid, token }: VerificationLink): EmailVerification {
+export function useEmailVerification({ uid, token }: EmailLink): EmailVerification {
   const [verification, setVerification] = useState(VERIFYING);
 
   useEffect(() => {

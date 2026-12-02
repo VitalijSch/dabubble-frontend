@@ -5,7 +5,7 @@ import {
   changePasswordButton,
   newPasswordInput,
   repeatedPasswordInput,
-  RESET_LINK,
+  openUsableResetLink,
 } from "./resetPasswordSteps";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 
@@ -19,7 +19,7 @@ const resetPasswordCard = (page: Page) =>
 const boxAround = (input: Locator) => input.page().locator("label").filter({ has: input });
 
 test("the reset-password card asks for the new password twice", async ({ page }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
 
   await expect(page).toHaveTitle("Passwort zurücksetzen · DABubble");
   await expect(page.getByRole("heading", { name: "Passwort zurücksetzen" })).toBeVisible();
@@ -39,21 +39,21 @@ test("the reset-password card asks for the new password twice", async ({ page })
 test("the header does not offer to create an account on the reset-password card", async ({
   page,
 }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
 
   await expect(page.getByRole("img", { name: "DABubble" })).toBeVisible();
   await expect(page.getByText("Neu bei DABubble?")).toHaveCount(0);
 });
 
 test("search engines do not index the reset link", async ({ page }) => {
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
 });
 
 test("the card matches the Figma positions at 1920 × 1080", async ({ page }) => {
   await page.setViewportSize(DESKTOP);
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
 
   const card = await boxOf(resetPasswordCard(page));
   const newPasswordBox = await boxOf(boxAround(newPasswordInput(page)));
@@ -79,7 +79,7 @@ test("the card matches the Figma positions at 1920 × 1080", async ({ page }) =>
 
 test("the card does not overflow on a phone", async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await page.goto(RESET_LINK);
+  await openUsableResetLink(page);
 
   await expectNoHorizontalScroll(page);
 });
