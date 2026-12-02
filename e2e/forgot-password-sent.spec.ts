@@ -44,6 +44,23 @@ test("after the notice the login page opens without it", async ({ page }) => {
   await expect(emailSentNotice(page)).toHaveCount(0);
 });
 
+test("coming back after the notice shows an empty card that stays", async ({ page }) => {
+  await page.clock.install();
+  await mockPasswordReset(page, { status: ACCEPTED });
+  await sendResetEmail(page);
+  await expect(emailSentNotice(page)).toBeVisible();
+  await page.clock.runFor(NOTICE_STAYS_AT_MOST_MS);
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.getByRole("link", { name: "Passwort vergessen?" }).click();
+  await expect(page.getByRole("heading", { name: "Passwort zurücksetzen" })).toBeVisible();
+  await page.clock.runFor(NOTICE_STAYS_AT_MOST_MS);
+
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  await expect(emailInput(page)).toHaveValue("");
+  await expect(emailSentNotice(page)).toHaveCount(0);
+});
+
 test("a failed request shows no notice and stays on the card", async ({ page }) => {
   await mockPasswordReset(page, {
     status: TOO_MANY_REQUESTS,

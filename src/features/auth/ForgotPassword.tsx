@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useReducer, useState } from "react";
 
 import { AuthCard } from "./AuthCard";
 import { BackLink } from "./BackLink";
@@ -10,7 +10,7 @@ import { LOGIN_PATH } from "./routing";
 import { useGoToLoginAfterNotice } from "./useGoToLoginAfterNotice";
 
 export function ForgotPassword() {
-  const [isEmailSent, setIsEmailSent] = useState(false);
+  const { isEmailSent, showEmailSent, emptyFormKey } = useEmailSentUntilLeaving();
   useGoToLoginAfterNotice({
     isShowingTheNotice: isEmailSent,
     visibleMs: EMAIL_SENT_NOTICE_VISIBLE_MS,
@@ -25,10 +25,29 @@ export function ForgotPassword() {
           description="Bitte geben Sie Ihre E-Mail-Adresse ein."
           backLink={<BackLink href={LOGIN_PATH} />}
         >
-          <ForgotPasswordForm onEmailSent={() => setIsEmailSent(true)} />
+          <ForgotPasswordForm key={emptyFormKey} onEmailSent={showEmailSent} />
         </AuthCard>
       </div>
       {isEmailSent && <EmailSentOverlay />}
     </>
   );
+}
+
+function useEmailSentUntilLeaving() {
+  const [isEmailSent, setIsEmailSent] = useState(false);
+  const [emptyFormKey, startWithEmptyForm] = useReducer(nextKey, 0);
+
+  useLayoutEffect(() => {
+    if (!isEmailSent) return;
+    return () => {
+      setIsEmailSent(false);
+      startWithEmptyForm();
+    };
+  }, [isEmailSent]);
+
+  return { isEmailSent, showEmailSent: () => setIsEmailSent(true), emptyFormKey };
+}
+
+function nextKey(key: number): number {
+  return key + 1;
 }
