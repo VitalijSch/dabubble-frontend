@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { type AvatarId, AVATARS } from "./avatars";
+import { type AvatarId, AVATARS } from "@/lib/avatars";
 
 const AVATAR_SIZE = 72;
 

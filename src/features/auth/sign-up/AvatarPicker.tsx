@@ -3,10 +3,11 @@
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 
 import { api } from "@/lib/api";
+import type { AvatarId } from "@/lib/avatars";
 
 import { AvatarList } from "./AvatarList";
 import { AvatarPreview } from "./AvatarPreview";
-import type { AvatarChoice, AvatarId } from "./avatars";
+import type { AvatarChoice } from "./avatars";
 import { AvatarUpload } from "./AvatarUpload";
 import { FormMessage } from "../form/FormMessage";
 import { NextStepButton } from "../form/NextStepButton";
