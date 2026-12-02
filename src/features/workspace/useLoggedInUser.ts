@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
+import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { type LoggedInUserAnswer, loadLoggedInUser } from "./loggedInUserRequests";
-import { useWhenPageHidden } from "./useWhenPageHidden";
 
 export type LoggedInUserState = { kind: "loading" } | LoggedInUserAnswer;
 

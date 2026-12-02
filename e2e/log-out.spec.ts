@@ -4,25 +4,24 @@ import {
   GUEST_USER,
   guestLoginButton,
   LOGGED_IN_USER,
-  mockCsrf,
   mockGuestLogin,
   mockMe,
   OK,
 } from "./loginSteps";
 import { logIn, SESSION_COOKIE } from "./session";
-import { answerLikeDjango, heldAnswer, type MockedAnswer, NO_CONTENT } from "./signUpSteps";
-import { dropdown, dropdownButton, openAppAs, profileMenu } from "./workspaceSteps";
+import { heldAnswer, type MockedAnswer, NO_CONTENT } from "./signUpSteps";
+import {
+  dropdown,
+  dropdownButton,
+  logOutItem,
+  mockLogOut,
+  openAppAs,
+  profileMenu,
+} from "./workspaceSteps";
 
 const SERVER_ERROR = 500;
 const LOG_OUT_FAILED =
   "Das Abmelden hat leider nicht geklappt. Bitte versuche es in einem Moment noch einmal.";
-
-const logOutItem = (page: Page) => page.getByRole("button", { name: "Log out" });
-
-async function mockLogOut(page: Page, answer: MockedAnswer) {
-  await mockCsrf(page);
-  return answerLikeDjango(page, "/api/v1/auth/logout/", (request) => request.method(), answer);
-}
 
 async function clickLogOut(page: Page) {
   await openAppAs(page, LOGGED_IN_USER);

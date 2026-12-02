@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FocusEvent, type FormEvent, type MouseEvent, useState, useTransition } from "react";
 
 import { api } from "@/lib/api";
+import { useFreshKeyWhenPageHidden } from "@/lib/pageHidden";
 
 import { focusInput, hasErrors } from "../form/fieldChecks";
 import { MailIcon } from "../form/icons";
@@ -25,6 +26,11 @@ import { PasswordField } from "../form/PasswordField";
 import { TextField } from "../form/TextField";
 
 export function LoginForm() {
+  const freshFormKey = useFreshKeyWhenPageHidden();
+  return <LoginFormFields key={freshFormKey} />;
+}
+
+function LoginFormFields() {
   const router = useRouter();
   const [isAskingBackend, startTransition] = useTransition();
   const [errors, setErrors] = useState<LoginErrors>({});

@@ -1,7 +1,8 @@
 import { type RefObject, useCallback, useEffect, useReducer, useRef } from "react";
 
+import { useWhenPageHidden } from "@/lib/pageHidden";
+
 import { FIRST_VIEW, nextView, type ProfileMenuView } from "./profileMenuViews";
-import { useWhenPageHidden } from "./useWhenPageHidden";
 
 type FocusTargets = Record<ProfileMenuView, RefObject<HTMLButtonElement | null>>;
 

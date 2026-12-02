@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { api } from "@/lib/api";
+import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { leaveApp } from "../session/openApp";
 import { logOut } from "./logOutRequests";
@@ -19,10 +20,8 @@ const PENDING: LogOutState = { kind: "pending" };
 export function useLogOut(): LogOut {
   const router = useRouter();
   const [state, setState] = useState(IDLE);
-  useLayoutEffect(() => {
-    const startOverWhenPageHidden = () => setState(IDLE);
-    return startOverWhenPageHidden;
-  }, []);
+  const startOver = useCallback(() => setState(IDLE), []);
+  useWhenPageHidden(startOver);
 
   const logOutAndLeaveApp = async () => {
     setState(PENDING);
