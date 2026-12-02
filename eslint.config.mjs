@@ -36,6 +36,54 @@ const everyTestRuns = {
   },
 };
 
+const AUTH = "src/features/auth";
+const AUTH_FLOWS = ["login", "sign-up", "password-reset", "verify-email"];
+const AUTH_CARD = "card";
+const AUTH_BASICS = ["form", "session"];
+
+const anotherFeatureOnlyThroughItsIndex = {
+  regex: "^@/features/[^/]+/",
+  message: "Import another feature only through its index.ts.",
+};
+
+function forbidImportsFrom(folders, message) {
+  return { regex: `^\\.\\./(${folders.join("|")})/`, message };
+}
+
+function restrictImports(folders, patterns) {
+  return {
+    files: folders.map((folder) => `${folder}/**/*.{ts,tsx}`),
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [anotherFeatureOnlyThroughItsIndex, ...patterns] },
+      ],
+    },
+  };
+}
+
+const insideAuth = (folders) => folders.map((folder) => `${AUTH}/${folder}`);
+
+const featuresMeetOnlyThroughTheirIndex = restrictImports(["src", "e2e"], []);
+
+const authFlowsStayApart = restrictImports(insideAuth(AUTH_FLOWS), [
+  forbidImportsFrom(
+    AUTH_FLOWS,
+    "An auth flow never imports another flow. Move what both need into form, session or card.",
+  ),
+]);
+
+const authCardServesEveryFlow = restrictImports(insideAuth([AUTH_CARD]), [
+  forbidImportsFrom(AUTH_FLOWS, "The auth card is shared by every flow and imports none of them."),
+]);
+
+const authBasicsServeEveryFlow = restrictImports(insideAuth(AUTH_BASICS), [
+  forbidImportsFrom(
+    [...AUTH_FLOWS, AUTH_CARD],
+    "form and session are shared by every auth flow and import neither a flow nor the card.",
+  ),
+]);
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -49,6 +97,10 @@ const eslintConfig = defineConfig([
   },
   safetyChecksStayOn,
   everyTestRuns,
+  featuresMeetOnlyThroughTheirIndex,
+  authFlowsStayApart,
+  authCardServesEveryFlow,
+  authBasicsServeEveryFlow,
   globalIgnores([...NEXT_BUILD_OUTPUT, ...TEST_REPORTS]),
   prettierMustComeLast,
 ]);

@@ -19,7 +19,7 @@ Next.js 16.4 (App Router, Cache Components), React 19.3, TypeScript 5.9 (strict)
 
 - Read env vars only via `import { env } from "@/env"`. New var → `src/env.ts` AND `.env.example`.
 - Server Components by default; `"use client"` only for interactivity, as deep in the tree as possible.
-- Feature code lives in `src/features/<name>/`; import other features only via their `index.ts`, which exposes as little as possible.
+- Feature code lives in `src/features/<name>/`, split into one folder per user flow plus shared folders as in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); import other features only via their `index.ts`, which exposes as little as possible.
 - Tests live next to the code.
 - Ask before adding a new dependency.
 - Call the backend only through `api` from `@/lib/api` (typed from the backend's `openapi.yaml`). Never hand-write API types; use `Schema<"Name">`. `src/lib/api/schema.d.ts` is generated: after a backend API change run `pnpm api:generate`, never edit it.
