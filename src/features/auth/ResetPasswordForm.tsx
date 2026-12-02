@@ -1,8 +1,12 @@
 "use client";
 
-import { type FocusEvent, type FormEvent, useState } from "react";
+import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
 
+import { api } from "@/lib/api";
+
+import type { EmailLink } from "./emailLink";
 import { focusInput, hasErrors } from "./fieldChecks";
+import { setNewPassword } from "./newPasswordRequests";
 import { PasswordField } from "./PasswordField";
 import {
   checkNewPassword,
@@ -17,10 +21,23 @@ import {
 } from "./resetPasswordChecks";
 import { primaryButton } from "./styles";
 
-export function ResetPasswordForm() {
+export type NewPasswordOutcomes = {
+  onPasswordChanged: () => void;
+  onLinkUnusable: () => void;
+};
+
+export function ResetPasswordForm({
+  link,
+  onPasswordChanged,
+  onLinkUnusable,
+}: { link: EmailLink } & NewPasswordOutcomes) {
+  const [isAskingBackend, startTransition] = useTransition();
   const [errors, setErrors] = useState<NewPasswordErrors>({});
+  const [formError, setFormError] = useState<string>();
+  const shownErrors = errorsShownOnFields(errors, formError);
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
+    setFormError(undefined);
     const field = fieldOf(event.target);
     const details = readForm(event.currentTarget);
     setErrors((errors) => newPasswordErrorsAfterEdit(errors, field, details));
@@ -35,14 +52,34 @@ export function ResetPasswordForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isAskingBackend) return;
     const form = event.currentTarget;
-    const errorsBeforeReset = checkNewPassword(readForm(form));
+    const details = readForm(form);
+    const errorsBeforeReset = checkNewPassword(details);
     if (hasErrors(errorsBeforeReset)) showErrors(form, errorsBeforeReset);
+    else sendNewPassword(form, details.newPassword);
   }
 
-  function showErrors(form: HTMLFormElement, fieldErrors: NewPasswordErrors) {
+  function showErrors(form: HTMLFormElement, fieldErrors: NewPasswordErrors, message?: string) {
     setErrors(fieldErrors);
-    focusFirstFieldWithError(form, fieldErrors);
+    setFormError(message);
+    focusFirstFieldWithError(form, errorsShownOnFields(fieldErrors, message));
+  }
+
+  function sendNewPassword(form: HTMLFormElement, newPassword: string) {
+    startTransition(async () => {
+      const result = await setNewPassword(api, link, newPassword);
+      startTransition(() => {
+        switch (result.kind) {
+          case "changed":
+            return onPasswordChanged();
+          case "linkUnusable":
+            return onLinkUnusable();
+          case "notChanged":
+            return showErrors(form, result.fieldErrors, result.formError);
+        }
+      });
+    });
   }
 
   return (
@@ -58,7 +95,7 @@ export function ResetPasswordForm() {
         name="newPassword"
         autoComplete="new-password"
         placeholder="Neues Passwort"
-        error={errors.newPassword}
+        error={shownErrors.newPassword}
       />
       <div className="mt-[15px]">
         <PasswordField
@@ -66,16 +103,23 @@ export function ResetPasswordForm() {
           name="repeatedPassword"
           autoComplete="new-password"
           placeholder="Neues Passwort bestätigen"
-          error={errors.repeatedPassword}
+          error={shownErrors.repeatedPassword}
         />
       </div>
       <div className="mt-[15px] flex justify-end">
-        <button type="submit" className={primaryButton}>
+        <button type="submit" disabled={isAskingBackend} className={primaryButton}>
           Passwort ändern
         </button>
       </div>
     </form>
   );
+}
+
+function errorsShownOnFields(
+  errors: NewPasswordErrors,
+  formError: string | undefined,
+): NewPasswordErrors {
+  return { ...errors, repeatedPassword: errors.repeatedPassword ?? formError };
 }
 
 function readForm(form: HTMLFormElement): NewPasswordDetails {

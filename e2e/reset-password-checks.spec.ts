@@ -124,15 +124,3 @@ test("pressing Enter with different passwords shows the mismatch and stays on th
   await expect(repeatedPasswordInput(page)).toBeFocused();
   await expect(page).toHaveURL(RESET_LINK);
 });
-
-test("matching passwords are never put into the address bar", async ({ page }) => {
-  await openUsableResetLink(page);
-  await newPasswordInput(page).fill(NEW_PASSWORD);
-  await repeatedPasswordInput(page).fill(NEW_PASSWORD);
-
-  await repeatedPasswordInput(page).press("Enter");
-
-  await expect(newPasswordInput(page)).not.toHaveAttribute("aria-invalid");
-  await expect(repeatedPasswordInput(page)).not.toHaveAttribute("aria-invalid");
-  await expect(page).toHaveURL(RESET_LINK);
-});

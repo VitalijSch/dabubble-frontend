@@ -2,17 +2,18 @@ import Link from "next/link";
 
 import { AuthCard } from "./AuthCard";
 import { BackLink } from "./BackLink";
+import type { EmailLink } from "./emailLink";
 import { FormMessage } from "./FormMessage";
-import { ResetPasswordForm } from "./ResetPasswordForm";
+import { type NewPasswordOutcomes, ResetPasswordForm } from "./ResetPasswordForm";
 import { FORGOT_PASSWORD_PATH, LOGIN_PATH } from "./routing";
 import { primaryButton, primaryButtonLink } from "./styles";
 
 const TITLE = "Passwort zurücksetzen";
 
-export function ResetPasswordCard() {
+export function ResetPasswordCard(props: { link: EmailLink } & NewPasswordOutcomes) {
   return (
     <AuthCard title={TITLE} layout="slimForm" backLink={<BackToLogin />}>
-      <ResetPasswordForm />
+      <ResetPasswordForm {...props} />
     </AuthCard>
   );
 }
