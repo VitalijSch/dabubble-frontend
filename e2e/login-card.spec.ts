@@ -16,7 +16,7 @@ test("the login card shows the fields, the Google login and both login buttons",
   await expect(page.getByRole("heading", { name: "Anmeldung" })).toBeVisible();
   await expect(emailInput(page)).toHaveAttribute("type", "email");
   await expect(passwordInput(page)).toHaveAttribute("autocomplete", "current-password");
-  await expect(page.getByRole("button", { name: "Passwort vergessen?" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Passwort vergessen?" })).toBeVisible();
   await expect(page.getByText("ODER", { exact: true })).toBeVisible();
   await expect(googleLoginLink(page)).toBeVisible();
   await expect(loginButton(page)).toBeVisible();
