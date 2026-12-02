@@ -5,6 +5,7 @@ import { LOGGED_IN_USER, mockMe, OK } from "./loginSteps";
 import { logIn, SESSION_COOKIE } from "./session";
 import { heldAnswer } from "./signUpSteps";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
+import { openAppAs, profileMenu } from "./workspaceSteps";
 
 const FORBIDDEN = 403;
 const SERVER_ERROR = 500;
@@ -13,7 +14,6 @@ const PROFILE_LOADING = "Profil wird geladen";
 const PICTURE_LOADING = "Profilbild wird geladen";
 const NOT_FOUND = 404;
 
-const profileMenu = (page: Page) => page.getByTestId("profile-menu");
 const profilePicture = (page: Page) => profileMenu(page).getByRole("img", { name: "Profilbild" });
 
 const isPictureOf = (avatarFile: string) => (url: URL) =>
@@ -26,11 +26,6 @@ async function holdPicture(page: Page, avatarFile: string) {
     await route.fallback();
   });
   return answer;
-}
-
-async function openAppAs(page: Page, user: typeof LOGGED_IN_USER) {
-  await mockMe(page, { status: OK, body: user });
-  await page.goto("/");
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
