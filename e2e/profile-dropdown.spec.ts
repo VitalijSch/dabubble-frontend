@@ -4,7 +4,15 @@ import { boxOf, settledBoxOf } from "./boxes";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
-import { openAppAs, profileMenu } from "./workspaceSteps";
+import {
+  dimmedPage,
+  dropdown,
+  dropdownButton,
+  openAppAs,
+  openDropdown,
+  profileItem,
+  profileMenu,
+} from "./workspaceSteps";
 
 const DROPDOWN_WIDTH = 282;
 const DROPDOWN_HEIGHT = 181;
@@ -12,17 +20,7 @@ const GAP_BELOW_PROFILE_MENU = 16;
 const OVERHANG_RIGHT_OF_PROFILE_MENU = 15;
 const SPOT_BESIDE_THE_DROPDOWN = { x: 100, y: 500 };
 
-const dropdownButton = (page: Page) => page.getByRole("button", { name: "Profilmenü" });
-const dropdown = (page: Page) => page.getByTestId("profile-dropdown");
-const dimmedPage = (page: Page) => page.getByTestId("dimmed-page");
-const profileItem = (page: Page) => page.getByRole("button", { name: "Profil", exact: true });
 const logOutItem = (page: Page) => page.getByRole("button", { name: "Log out" });
-
-async function openDropdown(page: Page) {
-  await openAppAs(page, LOGGED_IN_USER);
-  await dropdownButton(page).click();
-  await expect(dropdown(page)).toBeVisible();
-}
 
 test.beforeEach(async ({ context, baseURL }) => {
   await logIn(context, baseURL);

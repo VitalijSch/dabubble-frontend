@@ -9,7 +9,12 @@ export type ProfilePicture =
   | { kind: "built-in"; src: string }
   | { kind: "placeholder"; src: string };
 
-export type LoggedInUser = { fullName: string; picture: ProfilePicture };
+export type LoggedInUser = {
+  fullName: string;
+  email: string;
+  picture: ProfilePicture;
+  isGuest: boolean;
+};
 
 export type LoggedInUserAnswer =
   | { kind: "loaded"; user: LoggedInUser }
@@ -43,7 +48,12 @@ async function askWhoIsLoggedIn(api: Api) {
 }
 
 function loggedInUserOf(user: User): LoggedInUser {
-  return { fullName: user.full_name, picture: profilePictureOf(user) };
+  return {
+    fullName: user.full_name,
+    email: user.email,
+    picture: profilePictureOf(user),
+    isGuest: user.is_guest,
+  };
 }
 
 function profilePictureOf({ avatar, default_avatar }: User): ProfilePicture {

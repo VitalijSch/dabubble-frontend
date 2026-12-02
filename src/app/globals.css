@@ -19,11 +19,13 @@
   --color-surface: #eceefe;
   --color-purple-1: #444df2;
   --color-purple-2: #797ef3;
+  --color-purple-3: #535af1;
   --color-line: #adb0d9;
   --color-muted: #686868;
   --color-menu: #42526e;
   --color-error: #ed1e79;
   --color-online: #92c83e;
+  --color-link: #1381ff;
 
   --animate-overlay-fade: overlay-fade ease-out both;
   @keyframes overlay-fade {

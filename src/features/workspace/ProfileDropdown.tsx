@@ -1,26 +1,52 @@
+import type { Ref } from "react";
+
 import type { LogOut } from "@/features/auth";
 
-const SHOWN = "visible translate-y-0 scale-100 opacity-100";
-const HIDDEN = "invisible -translate-y-2 scale-95 opacity-0";
+import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
+
 const MENU_ITEM =
   "hover:bg-surface hover:text-purple-1 focus-visible:outline-purple-1 flex h-[53px] w-full cursor-pointer items-center justify-center rounded-full text-2xl leading-[33px] font-semibold text-black transition-colors focus-visible:outline-2 disabled:cursor-wait disabled:opacity-50";
 
-type ProfileDropdownProps = { id: string; isOpen: boolean; logOut: LogOut };
+type ProfileItem = { isAvailable: boolean; onClick: () => void };
 
-export function ProfileDropdown({ id, isOpen, logOut }: ProfileDropdownProps) {
-  const visibility = isOpen ? SHOWN : HIDDEN;
+type ProfileDropdownProps = {
+  id: string;
+  isOpen: boolean;
+  profileItemRef: Ref<HTMLButtonElement>;
+  profileItem: ProfileItem;
+  logOut: LogOut;
+};
 
+export function ProfileDropdown({
+  id,
+  isOpen,
+  profileItemRef,
+  profileItem,
+  logOut,
+}: ProfileDropdownProps) {
   return (
     <div
       id={id}
       data-testid="profile-dropdown"
-      className={`absolute top-[calc(100%+16px)] right-0 z-50 flex w-[282px] origin-top-right flex-col gap-[15px] rounded-[30px_0_30px_30px] bg-white p-[30px] shadow-[0_6px_10px_rgba(0,0,0,0.2)] transition-[opacity,scale,translate,visibility] duration-200 ease-out motion-reduce:transition-none md:-right-[15px] ${visibility}`}
+      className={`${POPUP_BELOW_PROFILE_MENU} flex w-[282px] flex-col gap-[15px] p-[30px] ${popupVisibility(isOpen)}`}
     >
-      <button type="button" className={MENU_ITEM}>
-        Profil
-      </button>
+      <ProfileMenuItem ref={profileItemRef} item={profileItem} />
       <LogOutItem logOut={logOut} />
     </div>
+  );
+}
+
+function ProfileMenuItem({ ref, item }: { ref: Ref<HTMLButtonElement>; item: ProfileItem }) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      disabled={!item.isAvailable}
+      onClick={item.onClick}
+      className={MENU_ITEM}
+    >
+      Profil
+    </button>
   );
 }
 

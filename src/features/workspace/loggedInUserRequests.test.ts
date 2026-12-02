@@ -47,14 +47,22 @@ describe("loadLoggedInUser", () => {
     expect(me?.credentials).toBe("include");
   });
 
-  it("shows the user's full name and chosen avatar", async () => {
+  it("shows the user's full name, email and chosen avatar", async () => {
     expect(await loadLoggedInUser(apiKnowing(FREDERIK))).toEqual({
       kind: "loaded",
       user: {
         fullName: "Frederik Beck",
+        email: "frederik@gmail.com",
         picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
+        isGuest: false,
       },
     });
+  });
+
+  it("tells that the user is a guest", async () => {
+    const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, is_guest: true }));
+
+    expect(answer).toMatchObject({ kind: "loaded", user: { isGuest: true } });
   });
 
   it("shows the uploaded picture instead of the chosen avatar", async () => {

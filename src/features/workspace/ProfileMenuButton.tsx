@@ -1,9 +1,7 @@
 import type { Ref } from "react";
 
-import { ArrowDownIcon } from "./ArrowDownIcon";
-
-const GROWING_HOVER_CIRCLE =
-  "before:bg-purple-1/10 before:absolute before:-inset-[7px] before:scale-50 before:rounded-full before:opacity-0 before:transition before:duration-200 hover:before:scale-100 hover:before:opacity-100 active:before:bg-purple-1/20";
+import { GROWING_HOVER_CIRCLE } from "./hoverBackgrounds";
+import { ArrowDownIcon } from "./icons";
 
 export function ProfileMenuButton({
   ref,
