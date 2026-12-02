@@ -4,7 +4,7 @@ import {
   explainFieldMessages,
   firstMessage,
   firstMessageOfEachField,
-} from "./form/backendMessages";
+} from "../form/backendMessages";
 import { type FieldErrors, type SignUpDetails, SIGN_UP_FIELDS } from "./signUpChecks";
 
 export const SIGN_UP_FAILED =

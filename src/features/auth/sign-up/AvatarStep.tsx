@@ -4,13 +4,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ACCOUNT_CREATED_NOTICE_VISIBLE_MS, AccountCreatedOverlay } from "./AccountCreatedOverlay";
-import { AuthCard } from "./card/AuthCard";
-import { BackLink } from "./card/BackLink";
+import { AuthCard } from "../card/AuthCard";
+import { BackLink } from "../card/BackLink";
 import { AvatarPicker } from "./AvatarPicker";
-import { SIGN_UP_PATH } from "./session/routing";
+import { SIGN_UP_PATH } from "../session/routing";
 import { useSignUp } from "./SignUpContext";
 import type { SignUpDetails } from "./signUpChecks";
-import { useGoToLoginAfterNotice } from "./card/useGoToLoginAfterNotice";
+import { useGoToLoginAfterNotice } from "../card/useGoToLoginAfterNotice";
 
 type CreatedAccount = { details: SignUpDetails; verificationEmailSentTo: string };
 

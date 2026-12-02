@@ -5,13 +5,13 @@ import { type FocusEvent, type FormEvent, useId, useState, useTransition } from 
 
 import { api } from "@/lib/api";
 
-import { focusInput, hasErrors } from "./form/fieldChecks";
-import { FormMessage } from "./form/FormMessage";
-import { MailIcon, PersonIcon } from "./form/icons";
-import { NextStepButton } from "./form/NextStepButton";
-import { PasswordField } from "./form/PasswordField";
+import { focusInput, hasErrors } from "../form/fieldChecks";
+import { FormMessage } from "../form/FormMessage";
+import { MailIcon, PersonIcon } from "../form/icons";
+import { NextStepButton } from "../form/NextStepButton";
+import { PasswordField } from "../form/PasswordField";
 import { PrivacyCheckbox } from "./PrivacyCheckbox";
-import { AVATAR_PATH } from "./session/routing";
+import { AVATAR_PATH } from "../session/routing";
 import { useSignUp } from "./SignUpContext";
 import {
   checkSignUpDetails,
@@ -32,7 +32,7 @@ import {
   withFieldError,
 } from "./signUpFormErrors";
 import { checkDetailsWithBackend } from "./signUpRequests";
-import { TextField } from "./form/TextField";
+import { TextField } from "../form/TextField";
 
 export function SignUpForm() {
   const { signUpRun } = useSignUp();

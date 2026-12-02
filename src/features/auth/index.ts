@@ -1,6 +1,6 @@
 export { AuthCard } from "./card/AuthCard";
 export { AuthLayout } from "./card/AuthLayout";
-export { AvatarStep } from "./AvatarStep";
+export { AvatarStep } from "./sign-up/AvatarStep";
 export { BackLink } from "./card/BackLink";
 export { EmailVerification } from "./EmailVerification";
 export { ForgotPassword } from "./ForgotPassword";
@@ -8,6 +8,6 @@ export { GoogleLogin } from "./login/GoogleLogin";
 export { LoginForm } from "./login/LoginForm";
 export { ResetPassword } from "./ResetPassword";
 export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./session/routing";
-export { SignUpProvider } from "./SignUpContext";
-export { SignUpForm } from "./SignUpForm";
+export { SignUpProvider } from "./sign-up/SignUpContext";
+export { SignUpForm } from "./sign-up/SignUpForm";
 export { textLink } from "./form/styles";

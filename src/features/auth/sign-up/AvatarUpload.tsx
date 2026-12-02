@@ -3,7 +3,7 @@
 import { type ChangeEvent, type ReactNode, useId } from "react";
 
 import { AVATAR_ACCEPT, AVATAR_MAX_MEGABYTES, checkAvatarFile } from "./avatarFile";
-import { AddPhotoIcon } from "./form/icons";
+import { AddPhotoIcon } from "../form/icons";
 
 export function AvatarUpload({
   children,

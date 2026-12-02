@@ -1,5 +1,5 @@
-import { NoticeOverlay } from "./card/NoticeOverlay";
-import { ACCOUNT_CREATED_TIMING, visibleMsOf } from "./card/noticeTimings";
+import { NoticeOverlay } from "../card/NoticeOverlay";
+import { ACCOUNT_CREATED_TIMING, visibleMsOf } from "../card/noticeTimings";
 
 export const ACCOUNT_CREATED_NOTICE_VISIBLE_MS = visibleMsOf(ACCOUNT_CREATED_TIMING);
 

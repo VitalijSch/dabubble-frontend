@@ -8,8 +8,8 @@ import { AvatarList } from "./AvatarList";
 import { AvatarPreview } from "./AvatarPreview";
 import type { AvatarChoice, AvatarId } from "./avatars";
 import { AvatarUpload } from "./AvatarUpload";
-import { FormMessage } from "./form/FormMessage";
-import { NextStepButton } from "./form/NextStepButton";
+import { FormMessage } from "../form/FormMessage";
+import { NextStepButton } from "../form/NextStepButton";
 import type { SignUpDetails } from "./signUpChecks";
 import { type AvatarFields, type CreateAccountResult, createAccount } from "./signUpRequests";
 
