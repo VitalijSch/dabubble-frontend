@@ -54,8 +54,15 @@ describe("loadLoggedInUser", () => {
         fullName: "Frederik Beck",
         email: "frederik@gmail.com",
         picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
+        isGuest: false,
       },
     });
+  });
+
+  it("tells that the user is a guest", async () => {
+    const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, is_guest: true }));
+
+    expect(answer).toMatchObject({ kind: "loaded", user: { isGuest: true } });
   });
 
   it("shows the uploaded picture instead of the chosen avatar", async () => {

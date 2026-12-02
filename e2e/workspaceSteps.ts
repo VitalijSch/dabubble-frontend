@@ -14,8 +14,8 @@ export async function openAppAs(page: Page, user: typeof LOGGED_IN_USER) {
   await page.goto("/");
 }
 
-export async function openDropdown(page: Page) {
-  await openAppAs(page, LOGGED_IN_USER);
+export async function openDropdown(page: Page, user = LOGGED_IN_USER) {
+  await openAppAs(page, user);
   await dropdownButton(page).click();
   await expect(dropdown(page)).toBeVisible();
 }

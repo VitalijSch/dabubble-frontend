@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { boxOf, settledBoxOf } from "./boxes";
-import { LOGGED_IN_USER, mockMe } from "./loginSteps";
+import { GUEST_USER, LOGGED_IN_USER, mockMe } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 import {
@@ -24,12 +24,14 @@ const EMAIL_BLUE = "rgb(19, 129, 255)";
 const PURPLE_3 = "rgb(83, 90, 241)";
 const ONLINE_GREEN = "rgb(146, 200, 62)";
 const PURPLE_1 = "rgb(68, 77, 242)";
+const MUTED_GRAY = "rgb(104, 104, 104)";
+const NO_EMAIL_FOR_GUESTS = "Gastzugang ohne E-Mail-Adresse";
 
 const profileCard = (page: Page) => page.getByRole("dialog", { name: "Profil" });
 const closeButton = (page: Page) => profileCard(page).getByRole("button", { name: "Schließen" });
 
-async function openProfileCard(page: Page) {
-  await openDropdown(page);
+async function openProfileCard(page: Page, user = LOGGED_IN_USER) {
+  await openDropdown(page, user);
   await profileItem(page).click();
   await expect(profileCard(page)).toBeVisible();
 }
@@ -87,6 +89,32 @@ test("hovering Bearbeiten turns it purple behind a light pill", async ({ page })
   await expect
     .poll(() => editButton.evaluate((button) => getComputedStyle(button, "::before").opacity))
     .toBe("1");
+});
+
+test("a guest sees their profile but cannot edit it", async ({ page }) => {
+  await openProfileCard(page, GUEST_USER);
+
+  const card = profileCard(page);
+  await expect(card.getByText(GUEST_USER.full_name, { exact: true })).toBeVisible();
+  await expect(card.getByText("Online")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Bearbeiten" })).toHaveCount(0);
+});
+
+test("a guest sees a note instead of the guest account's internal email", async ({ page }) => {
+  await openProfileCard(page, GUEST_USER);
+
+  const card = profileCard(page);
+  await expect(card.getByText(GUEST_USER.email)).toHaveCount(0);
+  await expect(card.getByText(NO_EMAIL_FOR_GUESTS)).toHaveCSS("color", MUTED_GRAY);
+});
+
+test("the guest's profile card keeps the size of the design", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openProfileCard(page, GUEST_USER);
+
+  const box = await settledBoxOf(profileCard(page));
+  expect(box.width).toBeCloseTo(CARD_WIDTH, 0);
+  expect(box.height).toBeCloseTo(CARD_HEIGHT, 0);
 });
 
 test("the profile card puts the focus on its close button", async ({ page }) => {
