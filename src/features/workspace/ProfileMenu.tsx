@@ -2,6 +2,8 @@
 
 import { useId } from "react";
 
+import { useLogOut } from "@/features/auth";
+
 import { DimmedPage } from "./DimmedPage";
 import { PLACEHOLDER_PICTURE } from "./loggedInUserRequests";
 import { ProfileAvatar } from "./ProfileAvatar";
@@ -17,13 +19,14 @@ export function ProfileMenu() {
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
   const { isOpen, buttonRef, toggle, close } = useProfileDropdown();
   const dropdownId = useId();
+  const logOut = useLogOut();
 
   return (
     <div data-testid="profile-menu" className="relative flex items-center gap-5">
       <Profile state={state} />
       <ProfileMenuButton ref={buttonRef} isOpen={isOpen} dropdownId={dropdownId} onClick={toggle} />
       <DimmedPage isShown={isOpen} onClick={close} />
-      <ProfileDropdown id={dropdownId} isOpen={isOpen} />
+      <ProfileDropdown id={dropdownId} isOpen={isOpen} logOut={logOut} />
     </div>
   );
 }
