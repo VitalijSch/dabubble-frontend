@@ -1,6 +1,8 @@
 "use client";
 
-import { type FocusEvent, type FormEvent, useState } from "react";
+import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
+
+import { api } from "@/lib/api";
 
 import { focusInput } from "./fieldChecks";
 import {
@@ -11,10 +13,12 @@ import {
   resetEmailErrorAfterEdit,
 } from "./forgotPasswordChecks";
 import { MailIcon } from "./icons";
+import { askForPasswordResetEmail } from "./passwordResetRequests";
 import { primaryButton } from "./styles";
 import { TextField } from "./TextField";
 
 export function ForgotPasswordForm() {
+  const [isAskingBackend, startTransition] = useTransition();
   const [emailError, setEmailError] = useState<string>();
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
@@ -30,14 +34,26 @@ export function ForgotPasswordForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isAskingBackend) return;
     const form = event.currentTarget;
-    const error = checkResetEmail(readEmail(form));
+    const email = readEmail(form);
+    const error = checkResetEmail(email);
     if (error) showEmailError(form, error);
+    else askForResetEmail(form, email);
   }
 
   function showEmailError(form: HTMLFormElement, error: string) {
     setEmailError(error);
     focusInput(form, RESET_EMAIL_INPUT_NAME);
+  }
+
+  function askForResetEmail(form: HTMLFormElement, email: string) {
+    startTransition(async () => {
+      const result = await askForPasswordResetEmail(api, email);
+      startTransition(() => {
+        if (!result.ok) showEmailError(form, result.message);
+      });
+    });
   }
 
   return (
@@ -55,7 +71,7 @@ export function ForgotPasswordForm() {
         Wir senden Ihnen eine E-Mail, über die Sie Ihr Passwort ändern können.
       </p>
       <div className="mt-10 flex justify-end">
-        <button type="submit" className={primaryButton}>
+        <button type="submit" disabled={isAskingBackend} className={primaryButton}>
           E-Mail senden
         </button>
       </div>

@@ -1,11 +1,10 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
+import { sendEmailButton } from "./forgotPasswordSteps";
 import { emailInput, NEW_USER } from "./signUpSteps";
 
 const EMAIL_INVALID = "Bitte gib eine gültige E-Mail-Adresse ein.";
 const EMAIL_MISSING = "Bitte gib deine E-Mail-Adresse ein.";
-
-const sendEmailButton = (page: Page) => page.getByRole("button", { name: "E-Mail senden" });
 
 test("E-Mail senden on an empty field asks for the email and focuses it", async ({ page }) => {
   await page.goto("/forgot-password");
