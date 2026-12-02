@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 
 import { LogoLockup } from "@/features/brand";
 
-import { IMPRINT_PATH, PRIVACY_POLICY_PATH } from "./session/routing";
+import { IMPRINT_PATH, PRIVACY_POLICY_PATH } from "../session/routing";
 import { SignUpPrompt } from "./SignUpPrompt";
-import { textLink } from "./form/styles";
+import { textLink } from "../form/styles";
 
 const PADDED_TEXT_LINK = `${textLink} px-[15px] py-2.5`;
 

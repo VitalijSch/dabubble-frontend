@@ -1,7 +1,7 @@
-export { AuthCard } from "./AuthCard";
-export { AuthLayout } from "./AuthLayout";
+export { AuthCard } from "./card/AuthCard";
+export { AuthLayout } from "./card/AuthLayout";
 export { AvatarStep } from "./AvatarStep";
-export { BackLink } from "./BackLink";
+export { BackLink } from "./card/BackLink";
 export { EmailVerification } from "./EmailVerification";
 export { ForgotPassword } from "./ForgotPassword";
 export { GoogleLogin } from "./GoogleLogin";

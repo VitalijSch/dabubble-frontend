@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { AuthCard } from "./AuthCard";
-import { BackLink } from "./BackLink";
+import { AuthCard } from "./card/AuthCard";
+import { BackLink } from "./card/BackLink";
 import type { EmailLink } from "./session/emailLink";
 import { FormMessage } from "./form/FormMessage";
 import { type NewPasswordOutcomes, ResetPasswordForm } from "./ResetPasswordForm";

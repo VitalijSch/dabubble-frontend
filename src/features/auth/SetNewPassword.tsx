@@ -8,7 +8,7 @@ import {
   PasswordChangedOverlay,
 } from "./PasswordChangedOverlay";
 import { ResetPasswordCard } from "./ResetPasswordOutcomes";
-import { useGoToLoginAfterNotice } from "./useGoToLoginAfterNotice";
+import { useGoToLoginAfterNotice } from "./card/useGoToLoginAfterNotice";
 
 export function SetNewPassword({
   link,
