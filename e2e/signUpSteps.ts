@@ -85,7 +85,7 @@ function corsHeadersFor(request: Request) {
   };
 }
 
-export const weiterButton = (page: Page) => page.getByRole("button", { name: "Weiter" });
+export const nextStepButton = (page: Page) => page.getByRole("button", { name: "Weiter" });
 export const nameInput = (page: Page) =>
   page.getByLabel("Name und Nachname").filter({ visible: true });
 export const emailInput = (page: Page) =>
@@ -112,7 +112,7 @@ export async function reachAvatarStep(page: Page, name = NEW_USER.full_name) {
   await mockSignUpCheck(page, { status: NO_CONTENT });
   await page.goto("/sign-up");
   await fillSignUp(page, name);
-  await weiterButton(page).click();
+  await nextStepButton(page).click();
   await expect(page.getByRole("heading", { name: "Wähle deinen Avatar" })).toBeVisible();
 }
 
@@ -134,7 +134,7 @@ export async function expectCardFrameMatchesFigma(page: Page, card: Locator) {
   });
   expect(await positionInside(frame, page.getByRole("heading"))).toMatchObject({ y: 40 });
 
-  const button = await boxOf(weiterButton(page));
+  const button = await boxOf(nextStepButton(page));
   expect(Math.round(button.x + button.width - frame.x)).toBe(553);
   expect(Math.round(button.y - frame.y)).toBe(580);
   expect(button.height).toBe(49);

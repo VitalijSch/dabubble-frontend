@@ -9,7 +9,7 @@ import {
   TALL_PHONE,
 } from "./viewports";
 
-const IMPRINT_PATH = "/impressum";
+const IMPRINT_PATH = "/imprint";
 const CONTACT_EMAIL = "schwab.vitalij@gmail.com";
 
 test("the imprint shows the heading, the name, the address and the email link", async ({

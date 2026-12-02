@@ -10,7 +10,7 @@ import {
   passwordInput,
   privacyBox,
   privacyCheckbox,
-  weiterButton,
+  nextStepButton,
 } from "./signUpSteps";
 
 const EMAIL_INVALID = "Bitte gib eine gültige E-Mail-Adresse ein.";
@@ -19,9 +19,9 @@ test.describe("Weiter on an incomplete form", () => {
   test("is enabled and says what's missing, without asking the backend", async ({ page }) => {
     const requests = await mockSignUpCheck(page, { status: NO_CONTENT });
     await page.goto("/sign-up");
-    await expect(weiterButton(page)).toBeEnabled();
+    await expect(nextStepButton(page)).toBeEnabled();
 
-    await weiterButton(page).click();
+    await nextStepButton(page).click();
 
     await expect(nameInput(page)).toHaveAccessibleDescription(
       "Bitte gib deinen Namen und Nachnamen ein.",
@@ -41,7 +41,7 @@ test.describe("Weiter on an incomplete form", () => {
 
   test("a message disappears once its field is filled in", async ({ page }) => {
     await page.goto("/sign-up");
-    await weiterButton(page).click();
+    await nextStepButton(page).click();
 
     await nameInput(page).pressSequentially("Frederik Beck");
     await privacyBox(page).click();
@@ -57,7 +57,7 @@ test.describe("Weiter on an incomplete form", () => {
     await fillSignUp(page);
     await privacyBox(page).click();
 
-    await weiterButton(page).click();
+    await nextStepButton(page).click();
 
     await expect(privacyCheckbox(page)).toBeFocused();
     await expect(privacyCheckbox(page)).toHaveAccessibleDescription(
@@ -136,7 +136,7 @@ test.describe("checks while filling in", () => {
     await emailInput(page).fill("frederik");
     await passwordInput(page).fill("kurz");
 
-    await weiterButton(page).click();
+    await nextStepButton(page).click();
 
     await expect(emailInput(page)).toBeFocused();
     await expect(passwordInput(page)).toHaveAccessibleDescription(PASSWORD_TOO_SHORT);

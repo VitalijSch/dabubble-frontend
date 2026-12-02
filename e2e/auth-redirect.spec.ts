@@ -16,7 +16,7 @@ test.describe("guest", () => {
   });
 
   test("can open the legal pages without logging in", async ({ request }) => {
-    const response = await request.get("/impressum", { maxRedirects: 0 });
+    const response = await request.get("/imprint", { maxRedirects: 0 });
     expect(response.status()).not.toBe(TEMPORARY_REDIRECT);
   });
 });

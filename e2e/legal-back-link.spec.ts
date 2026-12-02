@@ -22,18 +22,18 @@ for (const name of ["Impressum", "Datenschutz"] as const) {
 test("the back arrow walks back through each legal page the user opened", async ({ page }) => {
   await page.goto("/sign-up");
   await legalLink(page, "Impressum").click();
-  await expect(page).toHaveURL(/\/impressum$/);
+  await expect(page).toHaveURL(/\/imprint$/);
   await legalLink(page, "Datenschutz").click();
-  await expect(page).toHaveURL(/\/datenschutz$/);
+  await expect(page).toHaveURL(/\/privacy-policy$/);
 
   await backArrow(page).click();
-  await expect(page).toHaveURL(/\/impressum$/);
+  await expect(page).toHaveURL(/\/imprint$/);
 
   await backArrow(page).click();
   await expect(page).toHaveURL(/\/sign-up$/);
 });
 
-for (const path of ["/impressum", "/datenschutz"]) {
+for (const path of ["/imprint", "/privacy-policy"]) {
   test(`the back arrow on ${path} leads to the login when the page was opened directly`, async ({
     page,
   }) => {

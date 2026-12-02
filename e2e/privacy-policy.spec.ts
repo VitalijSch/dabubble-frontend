@@ -12,7 +12,7 @@ import {
   TALL_PHONE,
 } from "./viewports";
 
-const PRIVACY_POLICY_PATH = "/datenschutz";
+const PRIVACY_POLICY_PATH = "/privacy-policy";
 const CONTACT_EMAIL = "schwab.vitalij@gmail.com";
 const CARD_PADDING_ON_PHONES = 40;
 

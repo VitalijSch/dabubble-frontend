@@ -29,7 +29,7 @@ test("the sign-up card shows the fields, the privacy check and the way back", as
   await expect(privacyCheckbox(page)).not.toBeChecked();
   await expect(page.getByRole("link", { name: "Datenschutzerklärung" })).toHaveAttribute(
     "href",
-    "/datenschutz",
+    "/privacy-policy",
   );
 });
 
@@ -65,7 +65,7 @@ test.describe("privacy checkbox", () => {
 
     await page.getByRole("link", { name: "Datenschutzerklärung" }).click();
 
-    await expect(page).toHaveURL(/\/datenschutz$/);
+    await expect(page).toHaveURL(/\/privacy-policy$/);
   });
 
   test("hovering next to the square or the text highlights the square", async ({ page }) => {
