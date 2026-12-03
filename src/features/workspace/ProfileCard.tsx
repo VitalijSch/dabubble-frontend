@@ -28,7 +28,9 @@ export function ProfileCard({
   onEdit,
 }: ProfileCardProps) {
   const titleId = useId();
-  const editButton = user.isGuest ? undefined : <EditButton ref={editButtonRef} onClick={onEdit} />;
+  const editButton = user.hasPassword ? (
+    <EditButton ref={editButtonRef} onClick={onEdit} />
+  ) : undefined;
   const emailLine = user.isGuest ? <GuestNote /> : <EmailText email={user.email} />;
 
   return (

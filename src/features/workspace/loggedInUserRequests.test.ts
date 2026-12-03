@@ -13,6 +13,7 @@ const FREDERIK: Schema<"User"> = {
   default_avatar: "avatar_2",
   date_joined: "2026-11-30T10:00:00Z",
   is_guest: false,
+  has_password: true,
 };
 
 const UPLOADED_PICTURE = "http://api.test/media/avatars/frederik.png";
@@ -55,6 +56,7 @@ describe("loadLoggedInUser", () => {
         email: "frederik@gmail.com",
         picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
         isGuest: false,
+        hasPassword: true,
       },
     });
   });
@@ -63,6 +65,12 @@ describe("loadLoggedInUser", () => {
     const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, is_guest: true }));
 
     expect(answer).toMatchObject({ kind: "loaded", user: { isGuest: true } });
+  });
+
+  it("tells that the user has no password", async () => {
+    const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, has_password: false }));
+
+    expect(answer).toMatchObject({ kind: "loaded", user: { hasPassword: false } });
   });
 
   it("shows the uploaded picture instead of the chosen avatar", async () => {

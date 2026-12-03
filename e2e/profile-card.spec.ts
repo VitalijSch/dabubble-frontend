@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { boxOf, settledBoxOf } from "./boxes";
-import { GUEST_USER, LOGGED_IN_USER, mockMe } from "./loginSteps";
+import { GOOGLE_ONLY_USER, GUEST_USER, LOGGED_IN_USER, mockMe } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 import {
@@ -91,6 +91,16 @@ test("a guest sees their profile but cannot edit it", async ({ page }) => {
   const card = profileCard(page);
   await expect(card.getByText(GUEST_USER.full_name, { exact: true })).toBeVisible();
   await expect(card.getByText("Online")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Bearbeiten" })).toHaveCount(0);
+});
+
+test("a user who only signs in with Google sees their email but cannot edit the profile", async ({
+  page,
+}) => {
+  await openProfileCard(page, GOOGLE_ONLY_USER);
+
+  const card = profileCard(page);
+  await expect(card.getByText(GOOGLE_ONLY_USER.email)).toBeVisible();
   await expect(card.getByRole("button", { name: "Bearbeiten" })).toHaveCount(0);
 });
 

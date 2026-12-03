@@ -21,6 +21,7 @@ export const LOGGED_IN_USER = {
   default_avatar: "avatar_2",
   date_joined: "2026-11-28T10:00:00Z",
   is_guest: false,
+  has_password: true,
 };
 
 export const GUEST_USER = {
@@ -29,6 +30,14 @@ export const GUEST_USER = {
   email: "gast-7f3a@guest.invalid",
   full_name: "Gast",
   is_guest: true,
+  has_password: false,
+};
+
+export const GOOGLE_ONLY_USER = {
+  ...LOGGED_IN_USER,
+  id: 3,
+  email: "frederik@gmail.com",
+  has_password: false,
 };
 
 export const WRONG_CREDENTIALS = "E-Mail-Adresse oder Passwort ist falsch.";

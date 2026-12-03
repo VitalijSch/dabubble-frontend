@@ -29,6 +29,7 @@ const CREATED_USER = {
   default_avatar: "avatar_4",
   date_joined: "2026-11-28T10:00:00Z",
   is_guest: false,
+  has_password: true,
 };
 
 const NOTICE_STAYS_AT_MOST_MS = 6_000;
