@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 
-import { CloseIcon } from "./icons";
+import { CloseIcon } from "@/components/icons";
 
 const ROUND_ICON_BUTTON =
   "hover:bg-surface hover:text-purple-1 focus-visible:outline-purple-1 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-black transition-colors focus-visible:outline-2";

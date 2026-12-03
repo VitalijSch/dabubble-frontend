@@ -1,5 +1,6 @@
 import { type Ref, useId } from "react";
 
+import { AccountCircleIcon, LockIcon, MailIcon } from "@/components/icons";
 import { primaryButton, secondaryButton } from "@/components/styles";
 import {
   AvatarCircle,
@@ -8,7 +9,6 @@ import {
   chosenAvatarIdOf,
 } from "@/features/avatars";
 
-import { AccountCircleIcon, LockIcon, MailIcon } from "./icons";
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
 import { PopupTitle } from "./PopupTitle";
