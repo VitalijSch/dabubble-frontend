@@ -57,6 +57,10 @@ function forbidImportsFrom(folders, message) {
   return { regex: `^\\.\\./(${folders.join("|")})/`, message };
 }
 
+function forbidLayers(layers, message) {
+  return { regex: `^(@/|(\\.\\./)+)(${layers.join("|")})(/|$)`, message };
+}
+
 function restrictImports(folders, patterns) {
   return {
     files: folders.map((folder) => `${folder}/**/*.{ts,tsx}`),
@@ -72,6 +76,26 @@ function restrictImports(folders, patterns) {
 const insideAuth = (folders) => folders.map((folder) => `${AUTH}/${folder}`);
 
 const featuresMeetOnlyThroughTheirIndex = restrictImports(["src", "e2e"], []);
+
+const componentsNameNoDomain = restrictImports(
+  ["src/components"],
+  [
+    forbidLayers(
+      ["app", "features"],
+      "components names no domain and imports neither app nor a feature (ADR 0006).",
+    ),
+  ],
+);
+
+const libIsTheLowestLayer = restrictImports(
+  ["src/lib"],
+  [
+    forbidLayers(
+      ["app", "features", "components"],
+      "lib is the lowest layer and imports neither app, a feature nor components (ADR 0006).",
+    ),
+  ],
+);
 
 const authFlowsStayApart = restrictImports(insideAuth(AUTH_FLOWS), [
   forbidImportsFrom(
@@ -105,6 +129,8 @@ const eslintConfig = defineConfig([
   safetyChecksStayOn,
   everyTestRuns,
   featuresMeetOnlyThroughTheirIndex,
+  componentsNameNoDomain,
+  libIsTheLowestLayer,
   authFlowsStayApart,
   authCardServesEveryFlow,
   authBasicsServeEveryFlow,

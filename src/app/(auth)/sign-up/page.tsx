@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 
-import { AuthCard, BackLink, LOGIN_PATH, SignUpForm } from "@/features/auth";
+import { BackLink } from "@/components/BackLink";
+import { Card } from "@/components/Card";
+import { LOGIN_PATH, SignUpForm } from "@/features/auth";
 
 export const metadata: Metadata = { title: "Konto erstellen · DABubble" };
 
 export default function SignUpPage() {
   return (
-    <AuthCard
+    <Card
       title="Konto erstellen"
       description="Mit deinem Namen und deiner E-Mail-Adresse hast du dein neues DABubble-Konto."
       backLink={<BackLink href={LOGIN_PATH} />}
     >
       <SignUpForm />
-    </AuthCard>
+    </Card>
   );
 }

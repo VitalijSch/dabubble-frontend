@@ -1,4 +1,5 @@
-import { SendIcon } from "../form/icons";
+import { SendIcon } from "@/components/icons";
+
 import { NoticeOverlay } from "../card/NoticeOverlay";
 import { EMAIL_SENT_TIMING, visibleMsOf } from "../card/noticeTimings";
 

@@ -2,10 +2,10 @@
 
 import { useCallback, useState } from "react";
 
+import { BackLink } from "@/components/BackLink";
+import { Card } from "@/components/Card";
 import { useFreshKeyWhenPageHidden, useWhenPageHidden } from "@/lib/pageHidden";
 
-import { AuthCard } from "../card/AuthCard";
-import { BackLink } from "../card/BackLink";
 import { EMAIL_SENT_NOTICE_VISIBLE_MS, EmailSentOverlay } from "./EmailSentOverlay";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 import { LOGIN_PATH } from "../session/routing";
@@ -22,14 +22,14 @@ export function ForgotPassword() {
   return (
     <>
       <div inert={isEmailSent} className="contents">
-        <AuthCard
+        <Card
           title="Passwort zurücksetzen"
           layout="narrowForm"
           description="Bitte geben Sie Ihre E-Mail-Adresse ein."
           backLink={<BackLink href={LOGIN_PATH} />}
         >
           <ForgotPasswordForm key={freshFormKey} onEmailSent={showEmailSent} />
-        </AuthCard>
+        </Card>
       </div>
       {isEmailSent && <EmailSentOverlay />}
     </>

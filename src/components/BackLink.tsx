@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { MouseEvent } from "react";
 
-import { ArrowBackIcon } from "../form/icons";
+import { ArrowBackIcon } from "./icons";
 
 type BackLinkProps = {
   href: string;

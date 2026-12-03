@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+import { primaryButtonLink } from "@/components/styles";
+
 import { LOGIN_PATH } from "../session/routing";
-import { primaryButtonLink } from "../form/styles";
 
 export function GoToLoginLink() {
   return (

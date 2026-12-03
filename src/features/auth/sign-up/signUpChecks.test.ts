@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_INVALID, PASSWORD_TOO_SHORT } from "../form/fieldChecks";
+import { EMAIL_INVALID, PASSWORD_TOO_SHORT } from "@/lib/fieldChecks";
+
 import {
   checkSignUpDetails,
   checkSignUpField,

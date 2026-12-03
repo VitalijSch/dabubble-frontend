@@ -1,4 +1,5 @@
-import { type Api, askBackend } from "@/lib/api";
+import { askBackend } from "./askBackend";
+import { type Api } from "./client";
 
 const CSRF_COOKIE_FAILED = "Das Sicherheits-Cookie konnte nicht geladen werden.";
 

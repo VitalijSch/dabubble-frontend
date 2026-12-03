@@ -1,25 +1,26 @@
-import { AuthCard } from "../card/AuthCard";
+import { Card } from "@/components/Card";
+
 import { GoToAppLink } from "../card/GoToAppLink";
 import { GoToLoginLink } from "../card/GoToLoginLink";
 
 export function ConfirmingCard() {
   return (
-    <AuthCard title="Neue E-Mail-Adresse bestätigen">
+    <Card title="Neue E-Mail-Adresse bestätigen">
       <p role="status" className="mt-8 text-center text-xl leading-[1.2]">
         Einen Moment, wir bestätigen deine neue E-Mail-Adresse …
       </p>
-    </AuthCard>
+    </Card>
   );
 }
 
 export function EmailChangedCard({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
-    <AuthCard
+    <Card
       title="E-Mail-Adresse geändert"
       description="Ab jetzt meldest du dich mit deiner neuen E-Mail-Adresse an. Dein Passwort bleibt gleich."
     >
       <NextStepLink isLoggedIn={isLoggedIn} />
-    </AuthCard>
+    </Card>
   );
 }
 

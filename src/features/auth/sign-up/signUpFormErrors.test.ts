@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_INVALID } from "../form/fieldChecks";
+import { EMAIL_INVALID } from "@/lib/fieldChecks";
+
 import type { SignUpDetails } from "./signUpChecks";
 import { errorsAfterEdit, NO_ERRORS, withFieldError } from "./signUpFormErrors";
 

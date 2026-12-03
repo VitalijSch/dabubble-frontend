@@ -1,5 +1,11 @@
-import { explainFieldMessages, fetchCsrfCookie } from "@/features/auth";
-import { type Api, askBackend, type Schema, toMultipart } from "@/lib/api";
+import {
+  type Api,
+  askBackend,
+  explainFieldMessages,
+  fetchCsrfCookie,
+  type Schema,
+  toMultipart,
+} from "@/lib/api";
 
 import { type LoggedInUser, loggedInUserOf } from "./loggedInUserRequests";
 import type { EmailChange, ProfileChanges, ProfileErrors } from "./profileChecks";

@@ -10,12 +10,12 @@ import {
   useTransition,
 } from "react";
 
+import { MailIcon, PersonIcon } from "@/components/icons";
 import { api } from "@/lib/api";
+import { focusInput, hasErrors } from "@/lib/fieldChecks";
 import { useWhenPageHidden } from "@/lib/pageHidden";
 
-import { focusInput, hasErrors } from "../form/fieldChecks";
 import { FormMessage } from "../form/FormMessage";
-import { MailIcon, PersonIcon } from "../form/icons";
 import { NextStepButton } from "../form/NextStepButton";
 import { PasswordField } from "../form/PasswordField";
 import { PrivacyCheckbox } from "./PrivacyCheckbox";

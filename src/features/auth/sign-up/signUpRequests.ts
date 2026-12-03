@@ -1,10 +1,13 @@
-import { type Api, askBackend, type Schema, toMultipart } from "@/lib/api";
-
 import {
+  type Api,
+  askBackend,
   explainFieldMessages,
   firstMessage,
   firstMessageOfEachField,
-} from "../form/backendMessages";
+  type Schema,
+  toMultipart,
+} from "@/lib/api";
+
 import { type FieldErrors, type SignUpDetails, SIGN_UP_FIELDS } from "./signUpChecks";
 
 export const SIGN_UP_FAILED =
