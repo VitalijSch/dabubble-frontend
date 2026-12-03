@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { AuthCard, LOGIN_PATH, textLink } from "@/features/auth";
+import { textLink } from "@/components/styles";
+import { AuthCard, LOGIN_PATH } from "@/features/auth";
 
 import { BackToPreviousPageLink } from "./BackToPreviousPageLink";
 

@@ -1,6 +1,6 @@
 import { type Ref, useId } from "react";
 
-import { primaryButton, secondaryButton } from "@/features/auth";
+import { primaryButton, secondaryButton } from "@/components/styles";
 import {
   AvatarCircle,
   AvatarCircleBackdrop,

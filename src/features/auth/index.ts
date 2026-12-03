@@ -14,4 +14,3 @@ export { ResetPassword } from "./password-reset/ResetPassword";
 export { getAuthRedirect, LOGIN_PATH, SESSION_COOKIE } from "./session/routing";
 export { SignUpProvider } from "./sign-up/SignUpContext";
 export { SignUpForm } from "./sign-up/SignUpForm";
-export { primaryButton, secondaryButton, textLink } from "./form/styles";

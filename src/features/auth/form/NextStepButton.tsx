@@ -1,4 +1,4 @@
-import { primaryButton } from "./styles";
+import { primaryButton } from "@/components/styles";
 
 export function NextStepButton({ isDisabled }: { isDisabled: boolean }) {
   return (

@@ -2,6 +2,7 @@
 
 import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
 
+import { primaryButton } from "@/components/styles";
 import { api } from "@/lib/api";
 import { checkEmail, focusInput } from "@/lib/fieldChecks";
 
@@ -13,7 +14,6 @@ import {
 } from "./forgotPasswordChecks";
 import { MailIcon } from "../form/icons";
 import { askForPasswordResetEmail } from "./passwordResetRequests";
-import { primaryButton } from "../form/styles";
 import { TextField } from "../form/TextField";
 
 export function ForgotPasswordForm({ onEmailSent }: { onEmailSent: () => void }) {
