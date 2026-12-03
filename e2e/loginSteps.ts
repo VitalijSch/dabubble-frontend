@@ -22,6 +22,7 @@ export const LOGGED_IN_USER = {
   date_joined: "2026-11-28T10:00:00Z",
   is_guest: false,
   has_password: true,
+  pending_email: "",
 };
 
 export const GUEST_USER = {

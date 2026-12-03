@@ -123,6 +123,7 @@ describe("createAccount", () => {
     date_joined: "2026-11-28T10:00:00Z",
     is_guest: false,
     has_password: true,
+    pending_email: "",
   };
 
   it("posts the details with a built-in avatar as multipart and returns the email on 201", async () => {

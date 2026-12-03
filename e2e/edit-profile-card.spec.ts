@@ -5,11 +5,17 @@ import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 import {
+  cancelButton,
   dimmedPage,
   editButton,
-  openProfileCard,
+  editCard,
+  emailField,
+  expectBackOnProfileCard,
+  nameField,
+  openEditCard,
   profileCard,
   profileMenu,
+  saveButton,
 } from "./workspaceSteps";
 
 const CARD_WIDTH = 500;
@@ -25,25 +31,7 @@ const WHITE = "rgb(255, 255, 255)";
 const NEW_NAME = "Noah Braun";
 const NEW_EMAIL = "noah.braun@beispiel.de";
 
-const editCard = (page: Page) => page.getByRole("dialog", { name: "Dein Profil bearbeiten" });
-const nameField = (page: Page) =>
-  editCard(page).getByRole("textbox", { name: "Vollständiger Name" });
-const emailField = (page: Page) => editCard(page).getByRole("textbox", { name: "E-Mail-Adresse" });
-const cancelButton = (page: Page) => editCard(page).getByRole("button", { name: "Abbrechen" });
-const saveButton = (page: Page) => editCard(page).getByRole("button", { name: "Speichern" });
 const closeButton = (page: Page) => editCard(page).getByRole("button", { name: "Schließen" });
-
-async function openEditCard(page: Page) {
-  await openProfileCard(page);
-  await editButton(page).click();
-  await expect(editCard(page)).toBeVisible();
-}
-
-async function expectBackOnProfileCard(page: Page) {
-  await expect(editCard(page)).toBeHidden();
-  await expect(profileCard(page)).toBeVisible();
-  await expect(editButton(page)).toBeFocused();
-}
 
 test.beforeEach(async ({ context, baseURL }) => {
   await logIn(context, baseURL);

@@ -4,9 +4,8 @@ import { type FocusEvent, type FormEvent, useState, useTransition } from "react"
 
 import { api } from "@/lib/api";
 
-import { focusInput } from "../form/fieldChecks";
+import { checkEmail, focusInput } from "../form/fieldChecks";
 import {
-  checkResetEmail,
   checkTypedResetEmail,
   readResetEmail,
   RESET_EMAIL_INPUT_NAME,
@@ -37,7 +36,7 @@ export function ForgotPasswordForm({ onEmailSent }: { onEmailSent: () => void })
     if (isAskingBackend) return;
     const form = event.currentTarget;
     const email = readEmail(form);
-    const error = checkResetEmail(email);
+    const error = checkEmail(email);
     if (error) showEmailError(form, error);
     else askForResetEmail(form, email);
   }

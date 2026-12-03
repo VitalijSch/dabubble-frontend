@@ -14,6 +14,7 @@ const user: Schema<"User"> = {
   date_joined: "2026-11-30T10:00:00Z",
   is_guest: false,
   has_password: false,
+  pending_email: "",
 };
 
 const json = (body: unknown, status: number) =>

@@ -32,6 +32,7 @@ export function ProfileCard({
     <EditButton ref={editButtonRef} onClick={onEdit} />
   ) : undefined;
   const emailLine = user.isGuest ? <GuestNote /> : <EmailText email={user.email} />;
+  const isEmailWaitingForLink = user.pendingEmail !== "";
 
   return (
     <section
@@ -50,7 +51,10 @@ export function ProfileCard({
         <AvatarPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
       </div>
       <NameAndStatus fullName={user.fullName} editButton={editButton} />
-      <EmailAddress>{emailLine}</EmailAddress>
+      <EmailAddress>
+        {emailLine}
+        {isEmailWaitingForLink && <EmailWaitingForLink pendingEmail={user.pendingEmail} />}
+      </EmailAddress>
     </section>
   );
 }
@@ -109,4 +113,13 @@ function EmailText({ email }: { email: string }) {
 
 function GuestNote() {
   return <p className="text-muted pl-[50px] text-lg leading-[1.2]">{NO_EMAIL_FOR_GUESTS}</p>;
+}
+
+function EmailWaitingForLink({ pendingEmail }: { pendingEmail: string }) {
+  return (
+    <p role="status" className="text-muted pl-[50px] text-base leading-[1.3]">
+      Wir haben dir einen Link an <span className="break-all text-black">{pendingEmail}</span>{" "}
+      geschickt. Öffne ihn, um deine neue E-Mail-Adresse zu bestätigen.
+    </p>
+  );
 }

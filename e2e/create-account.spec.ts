@@ -30,6 +30,7 @@ const CREATED_USER = {
   date_joined: "2026-11-28T10:00:00Z",
   is_guest: false,
   has_password: true,
+  pending_email: "",
 };
 
 const NOTICE_STAYS_AT_MOST_MS = 6_000;

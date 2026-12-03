@@ -41,6 +41,7 @@ export function useProfileMenuView() {
     clickArrow: () => dispatch("arrowClicked"),
     chooseProfile: () => dispatch("profileChosen"),
     chooseEdit: () => dispatch("editChosen"),
+    finishEditing: () => dispatch("saved"),
     dismiss,
   };
 }

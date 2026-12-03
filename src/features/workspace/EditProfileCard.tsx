@@ -3,13 +3,13 @@ import { type Ref, useId } from "react";
 import { primaryButton, secondaryButton } from "@/features/auth";
 
 import { AvatarPicture } from "./AvatarPicture";
-import { AccountCircleIcon, MailIcon } from "./icons";
+import { AccountCircleIcon, LockIcon, MailIcon } from "./icons";
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
 import { PopupTitle } from "./PopupTitle";
 import { PROFILE_PICTURE_SIZE } from "./ProfileCard";
 import { ProfileField, type ProfileFieldLook } from "./ProfileField";
-import { useValueStartingFreshWhenShown } from "./useValueStartingFreshWhenShown";
+import { type EditProfileForm, useEditProfileForm } from "./useEditProfileForm";
 
 const NAME_FIELD: ProfileFieldLook = {
   label: "Vollständiger Name",
@@ -27,17 +27,33 @@ const EMAIL_FIELD: ProfileFieldLook = {
   placeholder: "beispielname@email.com",
 };
 
+const CURRENT_PASSWORD_FIELD: ProfileFieldLook = {
+  label: "Aktuelles Passwort",
+  icon: LockIcon,
+  type: "password",
+  autoComplete: "current-password",
+  placeholder: "Passwort eingeben",
+};
+
 type EditProfileCardProps = {
   isShown: boolean;
   user: LoggedInUser;
   nameFieldRef: Ref<HTMLInputElement>;
   onClose: () => void;
+  onUserChanged: (user: LoggedInUser) => void;
+  onSaved: () => void;
 };
 
-export function EditProfileCard({ isShown, user, nameFieldRef, onClose }: EditProfileCardProps) {
+export function EditProfileCard({
+  isShown,
+  user,
+  nameFieldRef,
+  onClose,
+  onUserChanged,
+  onSaved,
+}: EditProfileCardProps) {
   const titleId = useId();
-  const [name, setName] = useValueStartingFreshWhenShown(isShown, user.fullName);
-  const [email, setEmail] = useValueStartingFreshWhenShown(isShown, user.email);
+  const form = useEditProfileForm({ isShown, user, onUserChanged, onSaved });
 
   return (
     <section
@@ -48,22 +64,70 @@ export function EditProfileCard({ isShown, user, nameFieldRef, onClose }: EditPr
     >
       <PopupTitle title="Dein Profil bearbeiten" titleId={titleId} onClose={onClose} />
       <AvatarPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
-      <div className="flex w-full flex-col gap-4">
-        <ProfileField ref={nameFieldRef} look={NAME_FIELD} value={name} onChange={setName} />
-        <ProfileField look={EMAIL_FIELD} value={email} onChange={setEmail} />
-      </div>
-      <EditButtons onCancel={onClose} />
+      <form
+        noValidate
+        onSubmit={form.save}
+        className="flex w-full flex-col items-center gap-[45px]"
+      >
+        <ProfileFields form={form} nameFieldRef={nameFieldRef} />
+        <EditButtons isSaving={form.isSaving} onCancel={onClose} />
+      </form>
     </section>
   );
 }
 
-function EditButtons({ onCancel }: { onCancel: () => void }) {
+function ProfileFields({
+  form,
+  nameFieldRef,
+}: {
+  form: EditProfileForm;
+  nameFieldRef: Ref<HTMLInputElement>;
+}) {
+  const { typed, fieldErrors, formError, type } = form;
+
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <ProfileField
+        ref={nameFieldRef}
+        look={NAME_FIELD}
+        value={typed.name}
+        error={fieldErrors.name}
+        onChange={(text) => type("name", text)}
+      />
+      <ProfileField
+        look={EMAIL_FIELD}
+        value={typed.email}
+        error={fieldErrors.email}
+        onChange={(text) => type("email", text)}
+      />
+      {form.asksForPassword && (
+        <ProfileField
+          look={CURRENT_PASSWORD_FIELD}
+          value={typed.password}
+          error={fieldErrors.password}
+          onChange={(text) => type("password", text)}
+        />
+      )}
+      {formError && <FormError message={formError} />}
+    </div>
+  );
+}
+
+function FormError({ message }: { message: string }) {
+  return (
+    <p role="alert" className="text-error text-center text-sm leading-[19px]">
+      {message}
+    </p>
+  );
+}
+
+function EditButtons({ isSaving, onCancel }: { isSaving: boolean; onCancel: () => void }) {
   return (
     <div className="flex gap-8">
       <button type="button" onClick={onCancel} className={secondaryButton}>
         Abbrechen
       </button>
-      <button type="button" className={primaryButton}>
+      <button type="submit" disabled={isSaving} className={primaryButton}>
         Speichern
       </button>
     </div>

@@ -15,6 +15,7 @@ export type LoggedInUser = {
   picture: ProfilePicture;
   isGuest: boolean;
   hasPassword: boolean;
+  pendingEmail: string;
 };
 
 export type LoggedInUserAnswer =
@@ -48,13 +49,14 @@ async function askWhoIsLoggedIn(api: Api) {
   }
 }
 
-function loggedInUserOf(user: User): LoggedInUser {
+export function loggedInUserOf(user: User): LoggedInUser {
   return {
     fullName: user.full_name,
     email: user.email,
     picture: profilePictureOf(user),
     isGuest: user.is_guest,
     hasPassword: user.has_password,
+    pendingEmail: user.pending_email,
   };
 }
 

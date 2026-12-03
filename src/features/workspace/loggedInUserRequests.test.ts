@@ -14,6 +14,7 @@ const FREDERIK: Schema<"User"> = {
   date_joined: "2026-11-30T10:00:00Z",
   is_guest: false,
   has_password: true,
+  pending_email: "",
 };
 
 const UPLOADED_PICTURE = "http://api.test/media/avatars/frederik.png";
@@ -57,6 +58,7 @@ describe("loadLoggedInUser", () => {
         picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
         isGuest: false,
         hasPassword: true,
+        pendingEmail: "",
       },
     });
   });
@@ -71,6 +73,17 @@ describe("loadLoggedInUser", () => {
     const answer = await loadLoggedInUser(apiKnowing({ ...FREDERIK, has_password: false }));
 
     expect(answer).toMatchObject({ kind: "loaded", user: { hasPassword: false } });
+  });
+
+  it("tells the new email that waits for the link to be opened", async () => {
+    const answer = await loadLoggedInUser(
+      apiKnowing({ ...FREDERIK, pending_email: "frederik.neu@beispiel.de" }),
+    );
+
+    expect(answer).toMatchObject({
+      kind: "loaded",
+      user: { pendingEmail: "frederik.neu@beispiel.de" },
+    });
   });
 
   it("shows the uploaded picture instead of the chosen avatar", async () => {

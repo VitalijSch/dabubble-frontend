@@ -34,6 +34,15 @@ test.beforeEach(async ({ context, baseURL }) => {
   await logIn(context, baseURL);
 });
 
+test("the profile card says which new email waits for the link", async ({ page }) => {
+  await openProfileCard(page, { ...LOGGED_IN_USER, pending_email: "noah.braun@beispiel.de" });
+
+  await expect(profileCard(page).getByText(LOGGED_IN_USER.email)).toBeVisible();
+  await expect(
+    profileCard(page).getByRole("status").filter({ hasText: "noah.braun@beispiel.de" }),
+  ).toContainText("Öffne ihn, um deine neue E-Mail-Adresse zu bestätigen.");
+});
+
 test("choosing Profil shows the profile card instead of the dropdown", async ({ page }) => {
   await openProfileCard(page);
 

@@ -3,15 +3,23 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useWhenPageHidden } from "@/lib/pageHidden";
 
-import { type LoggedInUserAnswer, loadLoggedInUser } from "./loggedInUserRequests";
+import {
+  type LoggedInUser,
+  type LoggedInUserAnswer,
+  loadLoggedInUser,
+} from "./loggedInUserRequests";
 
 export type LoggedInUserState = { kind: "loading" } | LoggedInUserAnswer;
 
 const LOADING: LoggedInUserState = { kind: "loading" };
 
-export function useLoggedInUser(): LoggedInUserState {
-  const [state, setState] = useState(LOADING);
+export function useLoggedInUser() {
+  const [state, setState] = useState<LoggedInUserState>(LOADING);
   const forgetUser = useCallback(() => setState(LOADING), []);
+  const showChangedUser = useCallback(
+    (user: LoggedInUser) => setState((current) => stateWithChangedUser(current, user)),
+    [],
+  );
   useWhenPageHidden(forgetUser);
 
   useEffect(() => {
@@ -24,5 +32,9 @@ export function useLoggedInUser(): LoggedInUserState {
     };
   }, []);
 
-  return state;
+  return { state, showChangedUser };
+}
+
+function stateWithChangedUser(current: LoggedInUserState, user: LoggedInUser): LoggedInUserState {
+  return current.kind === "loaded" ? { kind: "loaded", user } : current;
 }
