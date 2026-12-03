@@ -1,54 +1,28 @@
-import Image from "next/image";
+import {
+  type AvatarChoice,
+  AvatarPicture,
+  builtInPictureOf,
+  PLACEHOLDER_PICTURE,
+  type ProfilePicture,
+} from "@/features/avatars";
 
-import { builtInAvatarSrc, PLACEHOLDER_AVATAR_SRC } from "@/lib/avatars";
+export const PREVIEW_SIZE = 168;
 
-import type { AvatarChoice } from "./avatars";
+type Preview = { picture: ProfilePicture; alt: string };
 
-const PREVIEW_SIZE = 168;
-const AVATAR_FILE_SIZE = 72;
-const AVATAR_CIRCLE_SIZE_IN_FILE = 64;
-const ZOOM_PAST_TRANSPARENT_PADDING = AVATAR_FILE_SIZE / AVATAR_CIRCLE_SIZE_IN_FILE;
-const ZOOMED_AVATAR_SIZE = PREVIEW_SIZE * ZOOM_PAST_TRANSPARENT_PADDING;
-const ZOOMED_AVATAR_OVERHANG = (ZOOMED_AVATAR_SIZE - PREVIEW_SIZE) / 2;
+const NOTHING_CHOSEN: Preview = { picture: PLACEHOLDER_PICTURE, alt: "Noch kein Avatar gewählt" };
 
 export function AvatarPreview({ choice }: { choice: AvatarChoice | undefined }) {
-  if (choice?.kind === "upload") return <UploadedPicture url={choice.previewUrl} />;
-  if (choice?.kind === "built-in")
-    return <ChosenAvatarFillingTheCircle src={builtInAvatarSrc(choice.id)} />;
-  return (
-    <Image
-      src={PLACEHOLDER_AVATAR_SRC}
-      alt="Noch kein Avatar gewählt"
-      width={PREVIEW_SIZE}
-      height={PREVIEW_SIZE}
-      className="size-[168px]"
-    />
-  );
+  const { picture, alt } = previewOf(choice);
+  return <AvatarPicture picture={picture} size={PREVIEW_SIZE} alt={alt} />;
 }
 
-function UploadedPicture({ url }: { url: string }) {
-  return (
-    <Image
-      src={url}
-      alt="Hochgeladenes Bild"
-      width={PREVIEW_SIZE}
-      height={PREVIEW_SIZE}
-      className="size-[168px] rounded-full object-cover"
-    />
-  );
-}
-
-function ChosenAvatarFillingTheCircle({ src }: { src: string }) {
-  return (
-    <div className="size-[168px] overflow-hidden rounded-full">
-      <Image
-        src={src}
-        alt="Gewählter Avatar"
-        width={ZOOMED_AVATAR_SIZE}
-        height={ZOOMED_AVATAR_SIZE}
-        style={{ margin: -ZOOMED_AVATAR_OVERHANG }}
-        className="max-w-none"
-      />
-    </div>
-  );
+function previewOf(choice: AvatarChoice | undefined): Preview {
+  if (choice === undefined) return NOTHING_CHOSEN;
+  switch (choice.kind) {
+    case "upload":
+      return { picture: { kind: "uploaded", url: choice.previewUrl }, alt: "Hochgeladenes Bild" };
+    case "built-in":
+      return { picture: builtInPictureOf(choice.id), alt: "Gewählter Avatar" };
+  }
 }

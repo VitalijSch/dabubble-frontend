@@ -76,12 +76,12 @@ export async function answerLikeDjango<Recorded>(
   return requests;
 }
 
-function corsHeadersFor(request: Request) {
+export function corsHeadersFor(request: Request) {
   return {
     "Access-Control-Allow-Origin": request.headers()["origin"] ?? "*",
     "Access-Control-Allow-Credentials": "true",
     "Access-Control-Allow-Headers": "content-type, x-csrftoken",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "POST, PATCH, OPTIONS",
   };
 }
 

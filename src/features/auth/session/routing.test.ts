@@ -5,6 +5,7 @@ import { getAuthRedirect, showsSignUpPrompt } from "./routing";
 const pageAt = (address: string) => new URL(address, "http://dabubble.test");
 
 const EMAIL_LINK = "/verify-email?uid=MQ&token=cz8k1x-0f3b5c7d9e1a2b4c6d8e";
+const EMAIL_CHANGE_LINK = "/confirm-email-change?uid=MQ&token=cz8k1x-0f3b5c7d9e1a2b4c6d8e";
 
 describe("getAuthRedirect", () => {
   describe("guest", () => {
@@ -43,6 +44,15 @@ describe("getAuthRedirect", () => {
       expect(getAuthRedirect(pageAt("/verify-email?uid=MQ"), false)).toBe("/login");
       expect(getAuthRedirect(pageAt("/verify-email?token=abc"), false)).toBe("/login");
     });
+
+    it("may open the confirm-email-change page through the link from the email", () => {
+      expect(getAuthRedirect(pageAt(EMAIL_CHANGE_LINK), false)).toBeUndefined();
+    });
+
+    it("is sent to the login page when opening the confirm-email-change page without the link", () => {
+      expect(getAuthRedirect(pageAt("/confirm-email-change"), false)).toBe("/login");
+      expect(getAuthRedirect(pageAt("/confirm-email-change?uid=MQ"), false)).toBe("/login");
+    });
   });
 
   describe("logged-in user", () => {
@@ -71,6 +81,14 @@ describe("getAuthRedirect", () => {
     it("is sent to the main page when opening the verify-email page without the link", () => {
       expect(getAuthRedirect(pageAt("/verify-email"), true)).toBe("/");
     });
+
+    it("may open the confirm-email-change page through the link from the email", () => {
+      expect(getAuthRedirect(pageAt(EMAIL_CHANGE_LINK), true)).toBeUndefined();
+    });
+
+    it("is sent to the main page when opening the confirm-email-change page without the link", () => {
+      expect(getAuthRedirect(pageAt("/confirm-email-change"), true)).toBe("/");
+    });
   });
 
   it("does not treat look-alike paths as auth pages", () => {
@@ -91,6 +109,10 @@ describe("showsSignUpPrompt", () => {
 
   it("is hidden while the email address is being verified", () => {
     expect(showsSignUpPrompt("/verify-email")).toBe(false);
+  });
+
+  it("is hidden while a new email address is being confirmed", () => {
+    expect(showsSignUpPrompt("/confirm-email-change")).toBe(false);
   });
 
   it("is hidden while asking for a new password", () => {

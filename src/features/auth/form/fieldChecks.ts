@@ -26,6 +26,10 @@ export function checkFormat(rule: FormatRule | undefined, typed: string): string
   return rule.safeParse(typed).error?.issues[0]?.message;
 }
 
+export function checkEmail(email: string): string | undefined {
+  return email === "" ? EMAIL_MISSING : checkFormat(EMAIL_RULE, email);
+}
+
 export function hasErrors(errors: ErrorsOfFields<string>): boolean {
   return Object.keys(errors).length > 0;
 }

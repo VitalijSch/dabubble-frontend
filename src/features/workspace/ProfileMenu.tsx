@@ -3,10 +3,10 @@
 import { useId } from "react";
 
 import { useLogOut } from "@/features/auth";
+import { PLACEHOLDER_PICTURE } from "@/features/avatars";
 
 import { DimmedPage } from "./DimmedPage";
 import { EditProfileCard } from "./EditProfileCard";
-import { PLACEHOLDER_PICTURE } from "./loggedInUserRequests";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileCard } from "./ProfileCard";
 import { ProfileDropdown } from "./ProfileDropdown";
@@ -17,7 +17,7 @@ import { type LoggedInUserState, useLoggedInUser } from "./useLoggedInUser";
 import { useProfileMenuView } from "./useProfileMenuView";
 
 export function ProfileMenu() {
-  const state = useLoggedInUser();
+  const { state, showChangedUser } = useLoggedInUser();
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
   const {
     view,
@@ -29,6 +29,7 @@ export function ProfileMenu() {
     clickArrow,
     chooseProfile,
     chooseEdit,
+    finishEditing,
     dismiss,
   } = useProfileMenuView();
   const dropdownId = useId();
@@ -73,6 +74,8 @@ export function ProfileMenu() {
             user={state.user}
             nameFieldRef={nameFieldRef}
             onClose={dismiss}
+            onUserChanged={showChangedUser}
+            onSaved={finishEditing}
           />
         </>
       )}

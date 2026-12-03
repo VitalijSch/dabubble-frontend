@@ -1,13 +1,9 @@
+import { builtInPictureOf, PLACEHOLDER_PICTURE, type ProfilePicture } from "@/features/avatars";
 import type { Api, Schema } from "@/lib/api";
-import { builtInAvatarSrc, isAvatarId, PLACEHOLDER_AVATAR_SRC } from "@/lib/avatars";
+import { isAvatarId } from "@/lib/avatars";
 
 export const PROFILE_NOT_LOADED =
   "Dein Profil konnte gerade nicht geladen werden. Bitte lade die Seite neu.";
-
-export type ProfilePicture =
-  | { kind: "uploaded"; url: string }
-  | { kind: "built-in"; src: string }
-  | { kind: "placeholder"; src: string };
 
 export type LoggedInUser = {
   fullName: string;
@@ -15,6 +11,7 @@ export type LoggedInUser = {
   picture: ProfilePicture;
   isGuest: boolean;
   hasPassword: boolean;
+  pendingEmail: string;
 };
 
 export type LoggedInUserAnswer =
@@ -27,10 +24,6 @@ type User = Schema<"User">;
 const NOT_LOGGED_IN = 403;
 const LOGGED_OUT: LoggedInUserAnswer = { kind: "loggedOut" };
 const FAILED: LoggedInUserAnswer = { kind: "failed", message: PROFILE_NOT_LOADED };
-export const PLACEHOLDER_PICTURE: ProfilePicture = {
-  kind: "placeholder",
-  src: PLACEHOLDER_AVATAR_SRC,
-};
 
 export async function loadLoggedInUser(api: Api): Promise<LoggedInUserAnswer> {
   const delivery = await askWhoIsLoggedIn(api);
@@ -48,19 +41,19 @@ async function askWhoIsLoggedIn(api: Api) {
   }
 }
 
-function loggedInUserOf(user: User): LoggedInUser {
+export function loggedInUserOf(user: User): LoggedInUser {
   return {
     fullName: user.full_name,
     email: user.email,
     picture: profilePictureOf(user),
     isGuest: user.is_guest,
     hasPassword: user.has_password,
+    pendingEmail: user.pending_email,
   };
 }
 
 function profilePictureOf({ avatar, default_avatar }: User): ProfilePicture {
   if (avatar !== null) return { kind: "uploaded", url: avatar };
-  if (isAvatarId(default_avatar))
-    return { kind: "built-in", src: builtInAvatarSrc(default_avatar) };
+  if (isAvatarId(default_avatar)) return builtInPictureOf(default_avatar);
   return PLACEHOLDER_PICTURE;
 }

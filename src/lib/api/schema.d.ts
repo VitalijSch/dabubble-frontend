@@ -48,7 +48,7 @@ export interface paths {
     /**
      * @description Where Google sends the browser back to. Checks Google's answer, logs in (`sessionid` cookie) and sends the browser back to the frontend. Not called by the frontend itself.
      *
-     *     A Google account is found by its Google ID. An existing account with the same email is linked only when Google verified the email; otherwise a new account is created. A new account gets Google's profile picture as `avatar`, or `default_avatar` `avatar_0` when Google has none or it can't be used. Logging in changes the CSRF token, so read the cookie again.
+     *     A Google account is found by its Google ID; otherwise a new one is created when Google verified the email. Google accounts are separate from email accounts, even with the same email: a Google login never links or changes an email account. Every Google login takes the current email, name and profile picture from Google: `avatar` is the address of Google's picture, or `default_avatar` is `avatar_0` when Google has none or it can't be used. Logging in changes the CSRF token, so read the cookie again.
      */
     get: operations["auth_google_callback_retrieve"];
     put?: never;
@@ -259,6 +259,57 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
+    /**
+     * @description Change the logged-in user's name and avatar. Send only the fields that change.
+     *
+     *     Upload an avatar as `multipart/form-data`; everything else may also be JSON. A replaced uploaded avatar is deleted. The email changes through `me/email/`.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    patch: operations["me_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/me/email/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Ask to change the login email. The current password proves who asks.
+     *
+     *     Nothing changes yet: the new address gets a link to `{FRONTEND_URL}/confirm-email-change?uid=…&token=…` (valid for 24 hours, works once), and `pending_email` in `me/` shows the address until the link is used. Asking again replaces the waiting address and makes the older link unusable. Until then the user logs in with the current email.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    post: operations["me_email_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/email/confirm/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Change the login email with the `uid` and `token` from the link sent to the new address. Works without a login, so the link can be opened on any device.
+     *
+     *     From now on the user logs in with the new email; open sessions stay logged in. The old address gets an email that the email changed.
+     */
+    post: operations["me_email_confirm_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
     patch?: never;
     trace?: never;
   };
@@ -280,6 +331,31 @@ export interface components {
      */
     DefaultAvatarEnum:
       "avatar_0" | "avatar_1" | "avatar_2" | "avatar_3" | "avatar_4" | "avatar_5" | "avatar_6";
+    EmailChangeConfirmError:
+      | components["schemas"]["EmailChangeConfirmValidationError"]
+      | components["schemas"]["ErrorDetail"];
+    EmailChangeConfirmRequest: {
+      uid: string;
+      token: string;
+    };
+    /** @description Field errors: one or more German messages per invalid field (EmailChangeConfirm). */
+    EmailChangeConfirmValidationError: {
+      uid?: string[];
+      token?: string[];
+      non_field_errors?: string[];
+    };
+    /** @description The new login email and the current password, which proves who asks. */
+    EmailChangeRequest: {
+      /** Format: email */
+      email: string;
+      password: string;
+    };
+    /** @description Field errors: one or more German messages per invalid field (EmailChange). */
+    EmailChangeValidationError: {
+      email?: string[];
+      password?: string[];
+      non_field_errors?: string[];
+    };
     /** @description A single error message, e.g. "not logged in" or "too many requests". */
     ErrorDetail: {
       detail: string;
@@ -333,6 +409,20 @@ export interface components {
       new_password?: string[];
       non_field_errors?: string[];
     };
+    /** @description Profile changes. Send only what changes. Send `avatar` (an image file, as multipart) or `default_avatar`, not both. The email changes through `me/email/`. */
+    PatchedProfileChangeRequest: {
+      full_name?: string;
+      /** Format: binary */
+      avatar?: Blob;
+      default_avatar?: components["schemas"]["DefaultAvatarEnum"];
+    };
+    /** @description Field errors: one or more German messages per invalid field (ProfileChange). */
+    ProfileChangeValidationError: {
+      full_name?: string[];
+      avatar?: string[];
+      default_avatar?: string[];
+      non_field_errors?: string[];
+    };
     /**
      * @description The first sign-up step: name, email, password and privacy policy. No avatar yet.
      *
@@ -380,12 +470,15 @@ export interface components {
     User: {
       readonly id: number;
       /**
-       * Email address
        * Format: email
+       * @description The login email of an account with a password, or the Google email of a Google account. An email account and a Google account can have the same email.
        */
       readonly email: string;
       full_name: string;
-      /** Format: uri */
+      /**
+       * Format: uri
+       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture for accounts linked to Google. `null` when a `default_avatar` is shown instead.
+       */
       readonly avatar: string | null;
       readonly default_avatar:
         components["schemas"]["DefaultAvatarEnum"] | components["schemas"]["BlankEnum"];
@@ -399,8 +492,13 @@ export interface components {
        * @description Temporary account from the guest login, deleted after GUEST_ACCOUNT_LIFETIME.
        */
       readonly is_guest: boolean;
-      /** @description `false` for guests and for accounts that only sign in with Google. Without a password they cannot confirm a change of their email or password. */
+      /** @description `false` for guests and for Google accounts. Without a password they cannot confirm a change of their email or password. */
       readonly has_password: boolean;
+      /**
+       * Format: email
+       * @description New login email that waits for the user to open the link we sent to it. Empty when no change is waiting.
+       */
+      readonly pending_email: string;
     };
     VerifyEmailError:
       components["schemas"]["VerifyEmailValidationError"] | components["schemas"]["ErrorDetail"];
@@ -886,6 +984,143 @@ export interface operations {
       };
       /** @description Not logged in. */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  me_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedProfileChangeRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PatchedProfileChangeRequest"];
+        "multipart/form-data": components["schemas"]["PatchedProfileChangeRequest"];
+      };
+    };
+    responses: {
+      /** @description The changed profile. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["User"];
+        };
+      };
+      /** @description The data is invalid. Messages per field, ready to show under the inputs. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProfileChangeValidationError"];
+        };
+      };
+      /** @description Not logged in, the CSRF check failed, or the account is a guest or a Google account. Guests and Google accounts can't edit their profile: Google accounts take name and picture from Google on every login. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  me_email_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EmailChangeRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["EmailChangeRequest"];
+        "multipart/form-data": components["schemas"]["EmailChangeRequest"];
+      };
+    };
+    responses: {
+      /** @description Accepted; the link is on its way to the new email. */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The data is invalid. Messages per field, ready to show under the inputs. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailChangeValidationError"];
+        };
+      };
+      /** @description Not logged in, the CSRF check failed, or the account is a guest or a Google account. Guests and Google accounts can't edit their profile: Google accounts take name and picture from Google on every login. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  me_email_confirm_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EmailChangeConfirmRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["EmailChangeConfirmRequest"];
+        "multipart/form-data": components["schemas"]["EmailChangeConfirmRequest"];
+      };
+    };
+    responses: {
+      /** @description The new email is the login email now. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description `uid`/`token` missing (field errors), or (`detail`) the link is invalid, expired or already used, or another account took the email meanwhile. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailChangeConfirmError"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
         headers: {
           [name: string]: unknown;
         };

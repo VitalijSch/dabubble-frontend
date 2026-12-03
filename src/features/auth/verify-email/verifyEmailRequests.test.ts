@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApi } from "@/lib/api";
 
 import type { EmailLink } from "../session/emailLink";
-import { VERIFY_EMAIL_FAILED, verifyEmail, verifyEmailOncePerLink } from "./verifyEmailRequests";
+import { VERIFY_EMAIL_FAILED, verifyEmail } from "./verifyEmailRequests";
 
 const link: EmailLink = { uid: "MQ", token: "cz8k1x-0f3b5c7d9e1a2b4c6d8e" };
 const LINK_UNUSABLE = "Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet.";
@@ -56,27 +56,5 @@ describe("verifyEmail", () => {
     const api = createApi({ baseUrl: "http://api.test", getCookies: () => "", fetch: answer });
 
     expect(await verifyEmail(api, link)).toEqual({ ok: false, message: VERIFY_EMAIL_FAILED });
-  });
-});
-
-describe("verifyEmailOncePerLink", () => {
-  it("sends the same link to the backend only once, however often it is asked", async () => {
-    const { api, requests } = apiAnswering(verified);
-    const verifyEmailOnce = verifyEmailOncePerLink(api);
-
-    const answers = await Promise.all([verifyEmailOnce(link), verifyEmailOnce({ ...link })]);
-
-    expect(answers).toEqual([{ ok: true }, { ok: true }]);
-    expect(requests).toHaveLength(1);
-  });
-
-  it("sends another link to the backend again", async () => {
-    const { api, requests } = apiAnswering(verified);
-    const verifyEmailOnce = verifyEmailOncePerLink(api);
-
-    await verifyEmailOnce(link);
-    await verifyEmailOnce({ uid: "Mg", token: link.token });
-
-    expect(requests).toHaveLength(2);
   });
 });

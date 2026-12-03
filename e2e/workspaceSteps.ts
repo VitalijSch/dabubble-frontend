@@ -1,7 +1,7 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 
 import { LOGGED_IN_USER, mockCsrf, mockMe, OK } from "./loginSteps";
-import { answerLikeDjango, type MockedAnswer } from "./signUpSteps";
+import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSteps";
 
 export const profileMenu = (page: Page) => page.getByTestId("profile-menu");
 export const dropdownButton = (page: Page) => page.getByRole("button", { name: "Profilmenü" });
@@ -15,9 +15,73 @@ export const profileCard = (page: Page) =>
 export const editButton = (page: Page) =>
   profileCard(page).getByRole("button", { name: "Bearbeiten" });
 
+export const editCard = (page: Page) =>
+  page.getByRole("dialog", { name: "Dein Profil bearbeiten" });
+export const nameField = (page: Page) =>
+  editCard(page).getByRole("textbox", { name: "Vollständiger Name" });
+export const emailField = (page: Page) =>
+  editCard(page).getByRole("textbox", { name: "E-Mail-Adresse" });
+export const passwordField = (page: Page) => editCard(page).getByLabel("Aktuelles Passwort");
+export const cancelButton = (page: Page) =>
+  editCard(page).getByRole("button", { name: "Abbrechen" });
+export const saveButton = (page: Page) => editCard(page).getByRole("button", { name: "Speichern" });
+export const pictureUpload = (page: Page) => editCard(page).getByLabel("Eigenes Bild hochladen");
+export const editCardPicture = (page: Page) =>
+  editCard(page).getByRole("img", { name: "Profilbild" });
+export const avatarCircleButton = (page: Page) =>
+  editCard(page).getByRole("button", { name: "Avatar aus der Liste wählen" });
+export const avatarCircle = (page: Page) =>
+  editCard(page).getByRole("group", { name: "Avatare zur Auswahl" });
+export const avatarInCircle = (page: Page, number: number) =>
+  avatarCircle(page).getByRole("button", { name: `Avatar ${number}`, exact: true });
+
 export async function mockLogOut(page: Page, answer: MockedAnswer) {
   await mockCsrf(page);
   return answerLikeDjango(page, "/api/v1/auth/logout/", (request) => request.method(), answer);
+}
+
+export function mockProfileChange(page: Page, answer: MockedAnswer) {
+  return mockPatchOfProfile(page, (request): unknown => request.postDataJSON(), answer);
+}
+
+export function mockPictureChange(page: Page, answer: MockedAnswer) {
+  return mockPatchOfProfile(page, (request) => request.postData() ?? "", answer);
+}
+
+async function mockPatchOfProfile<Recorded>(
+  page: Page,
+  record: (request: Request) => Recorded,
+  { status, body, holdUntil }: MockedAnswer,
+) {
+  await mockCsrf(page);
+  const changes: Recorded[] = [];
+  await page.route("**/api/v1/me/", async (route) => {
+    const request = route.request();
+    if (request.method() !== "PATCH") return route.fallback();
+    changes.push(record(request));
+    await holdUntil;
+    return route.fulfill({ status, headers: corsHeadersFor(request), json: body });
+  });
+  return changes;
+}
+
+export async function mockEmailChange(page: Page, answer: MockedAnswer) {
+  await mockCsrf(page);
+  return answerLikeDjango(
+    page,
+    "/api/v1/me/email/",
+    (request): unknown => request.postDataJSON(),
+    answer,
+  );
+}
+
+export function mockEmailChangeConfirmation(page: Page, answer: MockedAnswer) {
+  return answerLikeDjango(
+    page,
+    "/api/v1/me/email/confirm/",
+    (request): unknown => request.postDataJSON(),
+    answer,
+  );
 }
 
 export async function openAppAs(page: Page, user: typeof LOGGED_IN_USER) {
@@ -35,4 +99,16 @@ export async function openProfileCard(page: Page, user = LOGGED_IN_USER) {
   await openDropdown(page, user);
   await profileItem(page).click();
   await expect(profileCard(page)).toBeVisible();
+}
+
+export async function openEditCard(page: Page, user = LOGGED_IN_USER) {
+  await openProfileCard(page, user);
+  await editButton(page).click();
+  await expect(editCard(page)).toBeVisible();
+}
+
+export async function expectBackOnProfileCard(page: Page) {
+  await expect(editCard(page)).toBeHidden();
+  await expect(profileCard(page)).toBeVisible();
+  await expect(editButton(page)).toBeFocused();
 }

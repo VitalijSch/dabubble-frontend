@@ -60,6 +60,17 @@ describe("nextView", () => {
     },
   );
 
+  it("goes back to the profile once the edit card has saved", () => {
+    expect(nextView("editProfile", "saved")).toBe("profile");
+  });
+
+  it.each(["closed", "dropdown", "profile"] as const)(
+    "keeps the %s view when a save finishes after the edit card was left",
+    (view) => {
+      expect(nextView(view, "saved")).toBe(view);
+    },
+  );
+
   it.each(["closed", "dropdown", "profile", "editProfile"] as const)(
     "closes the %s view when the page is hidden, so it starts closed when shown again",
     (view) => {

@@ -1,11 +1,11 @@
 import { type ReactNode, type Ref, useId } from "react";
 
-import { AvatarPicture } from "./AvatarPicture";
 import { GROWING_HOVER_PILL } from "./hoverBackgrounds";
 import { MailIcon } from "./icons";
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
 import { PopupTitle } from "./PopupTitle";
+import { UserPicture } from "./UserPicture";
 
 export const PROFILE_PICTURE_SIZE = 200;
 const NO_EMAIL_FOR_GUESTS = "Gastzugang ohne E-Mail-Adresse";
@@ -32,6 +32,7 @@ export function ProfileCard({
     <EditButton ref={editButtonRef} onClick={onEdit} />
   ) : undefined;
   const emailLine = user.isGuest ? <GuestNote /> : <EmailText email={user.email} />;
+  const isEmailWaitingForLink = user.pendingEmail !== "";
 
   return (
     <section
@@ -47,10 +48,13 @@ export function ProfileCard({
         onClose={onClose}
       />
       <div className="flex justify-center">
-        <AvatarPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
+        <UserPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
       </div>
       <NameAndStatus fullName={user.fullName} editButton={editButton} />
-      <EmailAddress>{emailLine}</EmailAddress>
+      <EmailAddress>
+        {emailLine}
+        {isEmailWaitingForLink && <EmailWaitingForLink pendingEmail={user.pendingEmail} />}
+      </EmailAddress>
     </section>
   );
 }
@@ -109,4 +113,13 @@ function EmailText({ email }: { email: string }) {
 
 function GuestNote() {
   return <p className="text-muted pl-[50px] text-lg leading-[1.2]">{NO_EMAIL_FOR_GUESTS}</p>;
+}
+
+function EmailWaitingForLink({ pendingEmail }: { pendingEmail: string }) {
+  return (
+    <p role="status" className="text-muted pl-[50px] text-base leading-[1.3]">
+      Wir haben dir einen Link an <span className="break-all text-black">{pendingEmail}</span>{" "}
+      geschickt. Öffne ihn, um deine neue E-Mail-Adresse zu bestätigen.
+    </p>
+  );
 }

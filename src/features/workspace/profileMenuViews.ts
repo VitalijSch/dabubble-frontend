@@ -1,7 +1,7 @@
 export type ProfileMenuView = "closed" | "dropdown" | "profile" | "editProfile";
 
 export type ProfileMenuEvent =
-  "arrowClicked" | "profileChosen" | "editChosen" | "dismissed" | "pageHidden";
+  "arrowClicked" | "profileChosen" | "editChosen" | "saved" | "dismissed" | "pageHidden";
 
 export type FocusTarget = "arrow" | "profileItem" | "closeButton" | "editButton" | "nameField";
 
@@ -12,6 +12,7 @@ const NEXT_VIEW: Record<ProfileMenuView, Record<ProfileMenuEvent, ProfileMenuVie
     arrowClicked: "dropdown",
     profileChosen: "closed",
     editChosen: "closed",
+    saved: "closed",
     dismissed: "closed",
     pageHidden: "closed",
   },
@@ -19,6 +20,7 @@ const NEXT_VIEW: Record<ProfileMenuView, Record<ProfileMenuEvent, ProfileMenuVie
     arrowClicked: "closed",
     profileChosen: "profile",
     editChosen: "dropdown",
+    saved: "dropdown",
     dismissed: "closed",
     pageHidden: "closed",
   },
@@ -26,6 +28,7 @@ const NEXT_VIEW: Record<ProfileMenuView, Record<ProfileMenuEvent, ProfileMenuVie
     arrowClicked: "closed",
     profileChosen: "profile",
     editChosen: "editProfile",
+    saved: "profile",
     dismissed: "dropdown",
     pageHidden: "closed",
   },
@@ -33,6 +36,7 @@ const NEXT_VIEW: Record<ProfileMenuView, Record<ProfileMenuEvent, ProfileMenuVie
     arrowClicked: "closed",
     profileChosen: "editProfile",
     editChosen: "editProfile",
+    saved: "profile",
     dismissed: "profile",
     pageHidden: "closed",
   },

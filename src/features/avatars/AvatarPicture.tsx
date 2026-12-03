@@ -1,14 +1,14 @@
 import Image from "next/image";
 import { type ReactNode, type SyntheticEvent, useState } from "react";
 
-import { PLACEHOLDER_PICTURE, type ProfilePicture } from "./loggedInUserRequests";
-import { loadingAfterLoad, type PictureLoading } from "./pictureLoading";
-import { PULSING_SHAPE } from "./ProfileSkeleton";
+import { PULSING_SHAPE } from "@/lib/skeleton";
 
-const AVATAR_OVERHANG_IN_DESIGN = 0.0357;
+import { loadingAfterLoad, type PictureLoading } from "./pictureLoading";
+import { PLACEHOLDER_PICTURE, type ProfilePicture } from "./profilePicture";
+
+const NO_OVERHANG = 0;
 const AVATAR_FILE_SIZE = 432;
 const AVATAR_CIRCLE_SIZE_IN_FILE = 384;
-const ALT_TEXT = "Profilbild";
 const LOADING_STATUS = { role: "status", "aria-label": "Profilbild wird geladen" } as const;
 
 type PictureEvents = {
@@ -16,17 +16,31 @@ type PictureEvents = {
   onError: () => void;
 };
 
-type SizedPicture = { size: number; events: PictureEvents };
+type ShownPicture = { size: number; alt: string; events: PictureEvents };
 
-export function AvatarPicture({
-  picture,
-  size,
-  children,
-}: {
+type AvatarPictureProps = {
   picture: ProfilePicture;
   size: number;
+  alt: string;
+  overhang?: number;
   children?: ReactNode;
-}) {
+};
+
+export function AvatarPicture(props: AvatarPictureProps) {
+  return <LoadingAvatarPicture key={addressOf(props.picture)} {...props} />;
+}
+
+function addressOf(picture: ProfilePicture): string {
+  return picture.kind === "uploaded" ? picture.url : picture.src;
+}
+
+function LoadingAvatarPicture({
+  picture,
+  size,
+  alt,
+  overhang = NO_OVERHANG,
+  children,
+}: AvatarPictureProps) {
   const [loading, setLoading] = useState<PictureLoading>("loading");
   const isLoading = loading === "loading";
   const shownPicture = loading === "broken" ? PLACEHOLDER_PICTURE : picture;
@@ -46,28 +60,37 @@ export function AvatarPicture({
       style={{ width: size, height: size }}
       className={`relative shrink-0 rounded-full ${circle}`}
     >
-      <Picture picture={shownPicture} size={size} events={events} />
+      <Picture picture={shownPicture} overhang={overhang} shown={{ size, alt, events }} />
       {children}
     </div>
   );
 }
 
-function Picture({ picture, size, events }: SizedPicture & { picture: ProfilePicture }) {
+function Picture({
+  picture,
+  overhang,
+  shown,
+}: {
+  picture: ProfilePicture;
+  overhang: number;
+  shown: ShownPicture;
+}) {
   switch (picture.kind) {
     case "uploaded":
-      return <UploadedPicture url={picture.url} size={size} events={events} />;
+      return <UploadedPicture url={picture.url} shown={shown} />;
     case "built-in":
-      return <BuiltInAvatar src={picture.src} size={size} events={events} />;
+      return <BuiltInAvatar src={picture.src} overhang={overhang} shown={shown} />;
     case "placeholder":
-      return <PlaceholderAvatar src={picture.src} size={size} events={events} />;
+      return <PlaceholderAvatar src={picture.src} shown={shown} />;
   }
 }
 
-function UploadedPicture({ url, size, events }: SizedPicture & { url: string }) {
+function UploadedPicture({ url, shown }: { url: string; shown: ShownPicture }) {
+  const { size, alt, events } = shown;
   return (
     <Image
       src={url}
-      alt={ALT_TEXT}
+      alt={alt}
       loading="eager"
       width={size}
       height={size}
@@ -79,34 +102,44 @@ function UploadedPicture({ url, size, events }: SizedPicture & { url: string }) 
   );
 }
 
-function BuiltInAvatar({ src, size, events }: SizedPicture & { src: string }) {
-  const zoomedSize = zoomedAvatarSizeFor(size);
-  const overhang = (zoomedSize - size) / 2;
+function BuiltInAvatar({
+  src,
+  overhang,
+  shown,
+}: {
+  src: string;
+  overhang: number;
+  shown: ShownPicture;
+}) {
+  const { size, alt, events } = shown;
+  const zoomedSize = zoomedAvatarSizeFor(size, overhang);
+  const margin = (zoomedSize - size) / 2;
 
   return (
     <Image
       src={src}
-      alt={ALT_TEXT}
+      alt={alt}
       loading="eager"
       width={zoomedSize}
       height={zoomedSize}
-      style={{ margin: -overhang }}
+      style={{ margin: -margin }}
       className="max-w-none"
       {...events}
     />
   );
 }
 
-function zoomedAvatarSizeFor(size: number) {
-  const circleSize = size * (1 + 2 * AVATAR_OVERHANG_IN_DESIGN);
+function zoomedAvatarSizeFor(size: number, overhang: number) {
+  const circleSize = size * (1 + 2 * overhang);
   return (circleSize * AVATAR_FILE_SIZE) / AVATAR_CIRCLE_SIZE_IN_FILE;
 }
 
-function PlaceholderAvatar({ src, size, events }: SizedPicture & { src: string }) {
+function PlaceholderAvatar({ src, shown }: { src: string; shown: ShownPicture }) {
+  const { size, alt, events } = shown;
   return (
     <Image
       src={src}
-      alt={ALT_TEXT}
+      alt={alt}
       loading="eager"
       width={size}
       height={size}

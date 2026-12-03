@@ -1,15 +1,19 @@
 "use client";
 
-import { type FormEvent, useCallback, useEffect, useState, useTransition } from "react";
+import { type FormEvent, useCallback, useState, useTransition } from "react";
 
+import {
+  type AvatarChoice,
+  AvatarUpload,
+  previewUrlOf,
+  useReleasePreviewMemoryWhenReplaced,
+} from "@/features/avatars";
 import { api } from "@/lib/api";
 import type { AvatarId } from "@/lib/avatars";
 import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { AvatarList } from "./AvatarList";
-import { AvatarPreview } from "./AvatarPreview";
-import type { AvatarChoice } from "./avatars";
-import { AvatarUpload } from "./AvatarUpload";
+import { AvatarPreview, PREVIEW_SIZE } from "./AvatarPreview";
 import { FormMessage } from "../form/FormMessage";
 import { NextStepButton } from "../form/NextStepButton";
 import type { SignUpDetails } from "./signUpChecks";
@@ -65,7 +69,12 @@ export function AvatarPicker({
   return (
     <form noValidate onSubmit={handleSubmit}>
       <div className="mx-auto mt-14 flex max-w-[472px] flex-col items-center gap-8">
-        <AvatarUpload error={uploadError} onError={setUploadError} onFile={chooseUpload}>
+        <AvatarUpload
+          size={PREVIEW_SIZE}
+          error={uploadError}
+          onError={setUploadError}
+          onFile={chooseUpload}
+        >
           <AvatarPreview choice={choice} />
         </AvatarUpload>
 
@@ -87,20 +96,10 @@ export function AvatarPicker({
   );
 }
 
-function previewUrlOf(choice: AvatarChoice | undefined): string | undefined {
-  return choice?.kind === "upload" ? choice.previewUrl : undefined;
-}
-
 function chosenAvatarIdOf(choice: AvatarChoice | undefined): AvatarId | undefined {
   return choice?.kind === "built-in" ? choice.id : undefined;
 }
 
 function toAvatarFields(choice: AvatarChoice): AvatarFields {
   return choice.kind === "upload" ? { avatar: choice.file } : { default_avatar: choice.id };
-}
-
-function useReleasePreviewMemoryWhenReplaced(previewUrl: string | undefined) {
-  useEffect(() => {
-    if (previewUrl) return () => URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
 }

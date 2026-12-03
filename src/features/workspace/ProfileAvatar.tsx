@@ -1,13 +1,14 @@
-import { AvatarPicture } from "./AvatarPicture";
-import type { ProfilePicture } from "./loggedInUserRequests";
+import type { ProfilePicture } from "@/features/avatars";
+
+import { UserPicture } from "./UserPicture";
 
 const PICTURE_SIZE = 70;
 
 export function ProfileAvatar({ picture }: { picture: ProfilePicture }) {
   return (
-    <AvatarPicture picture={picture} size={PICTURE_SIZE}>
+    <UserPicture picture={picture} size={PICTURE_SIZE}>
       <OnlineDot />
-    </AvatarPicture>
+    </UserPicture>
   );
 }
 

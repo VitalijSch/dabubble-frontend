@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { EMAIL_INVALID, EMAIL_MISSING } from "../form/fieldChecks";
 import {
-  checkResetEmail,
   checkTypedResetEmail,
   readResetEmail,
   resetEmailErrorAfterEdit,
@@ -34,20 +33,6 @@ describe("checkTypedResetEmail", () => {
 
   it("says nothing about an empty email yet, because only E-Mail senden asks for it", () => {
     expect(checkTypedResetEmail("")).toBeUndefined();
-  });
-});
-
-describe("checkResetEmail", () => {
-  it("finds nothing wrong with a valid email", () => {
-    expect(checkResetEmail(VALID_EMAIL)).toBeUndefined();
-  });
-
-  it("asks for a missing email", () => {
-    expect(checkResetEmail("")).toBe(EMAIL_MISSING);
-  });
-
-  it("returns the format message for an invalid email", () => {
-    expect(checkResetEmail("frederik")).toBe(EMAIL_INVALID);
   });
 });
 
