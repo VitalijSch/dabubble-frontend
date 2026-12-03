@@ -1,8 +1,8 @@
 import Link from "next/link";
 
+import { CheckBoxBlankIcon, CheckBoxIcon } from "@/components/icons";
 import { textLink } from "@/components/styles";
 
-import { CheckBoxBlankIcon, CheckBoxIcon } from "../form/icons";
 import { PRIVACY_POLICY_PATH } from "../session/routing";
 import { INPUT_NAME_OF_FIELD } from "./signUpChecks";
 

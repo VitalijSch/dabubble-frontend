@@ -2,6 +2,7 @@
 
 import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
 
+import { MailIcon } from "@/components/icons";
 import { primaryButton } from "@/components/styles";
 import { api } from "@/lib/api";
 import { checkEmail, focusInput } from "@/lib/fieldChecks";
@@ -12,7 +13,6 @@ import {
   RESET_EMAIL_INPUT_NAME,
   resetEmailErrorAfterEdit,
 } from "./forgotPasswordChecks";
-import { MailIcon } from "../form/icons";
 import { askForPasswordResetEmail } from "./passwordResetRequests";
 import { TextField } from "../form/TextField";
 
