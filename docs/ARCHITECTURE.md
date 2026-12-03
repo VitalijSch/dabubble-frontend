@@ -19,8 +19,9 @@ DABubble is a team chat app (channels, threads, direct messages) in the style of
 ```
 src/
   app/            Routes only: pages, layouts, route handlers. Thin — delegates to features.
-  features/<name> One folder per feature (e.g. auth, avatars, legal). index.ts is its public API.
-  lib/            Small, framework-free helpers shared by several features.
+  features/<name> One folder per feature (e.g. auth, profile, avatars). index.ts is its public API.
+  components/     General UI that names no domain (button styles), shared by several features.
+  lib/            Small, framework-free helpers shared by several features; lib/api is the backend.
   env.ts          The only place that reads process.env.
 e2e/              Playwright end-to-end tests.
 docs/             This file and architecture decision records (adr/).
@@ -29,12 +30,15 @@ docs/             This file and architecture decision records (adr/).
 ## Dependency direction
 
 ```
-app  →  features  →  lib
+app  →  features  →  components  →  lib
 ```
 
-- `app/` may import from `features/` and `lib/`.
-- A feature may import from `lib/` and from another feature's `index.ts` — never from its internals.
-- `lib/` imports nothing from `app/` or `features/`.
+- `app/` may import from every layer below it.
+- A feature may import from `components/`, `lib/` and another feature's `index.ts` — never from its
+  internals.
+- `components/` imports only from `lib/`; `lib/` imports nothing from the layers above it.
+- A piece moves into `components/` or `lib/` when a second feature needs it and it names no
+  domain ([ADR 0006](./adr/0006-share-general-ui-through-a-components-layer.md)).
 
 ## Inside a feature
 
@@ -51,8 +55,8 @@ features/auth/
   verify-email/    Open the link from the verification email
   confirm-email-change/  Open the link sent to a new email address
   card/            Card frame, layout, back links, notices, email link page
-  form/            Fields, field checks, icons, styles
-  session/         Routes, cookies, email link
+  form/            Fields, form message, next step button, icons
+  session/         Routes, logged-in cookie, email link
 ```
 
 - Flows → `card` → `form` and `session`. A flow never imports another flow.
