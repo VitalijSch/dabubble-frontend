@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextView } from "./profileMenuViews";
+import { focusTargetAfter, nextView } from "./profileMenuViews";
 
 describe("nextView", () => {
   it("opens the dropdown when the arrow is clicked", () => {
@@ -36,10 +36,56 @@ describe("nextView", () => {
     expect(nextView("closed", "profileChosen")).toBe("closed");
   });
 
-  it.each(["closed", "dropdown", "profile"] as const)(
+  it("shows the edit card instead of the profile when Bearbeiten is chosen", () => {
+    expect(nextView("profile", "editChosen")).toBe("editProfile");
+  });
+
+  it("goes back to the profile when the edit card is dismissed", () => {
+    expect(nextView("editProfile", "dismissed")).toBe("profile");
+  });
+
+  it("closes everything when the arrow is clicked while the edit card is shown", () => {
+    expect(nextView("editProfile", "arrowClicked")).toBe("closed");
+  });
+
+  it("keeps the edit card when Profil or Bearbeiten is chosen again", () => {
+    expect(nextView("editProfile", "profileChosen")).toBe("editProfile");
+    expect(nextView("editProfile", "editChosen")).toBe("editProfile");
+  });
+
+  it.each(["closed", "dropdown"] as const)(
+    "ignores Bearbeiten while the %s view has no profile to edit",
+    (view) => {
+      expect(nextView(view, "editChosen")).toBe(view);
+    },
+  );
+
+  it.each(["closed", "dropdown", "profile", "editProfile"] as const)(
     "closes the %s view when the page is hidden, so it starts closed when shown again",
     (view) => {
       expect(nextView(view, "pageHidden")).toBe("closed");
     },
   );
+});
+
+describe("focusTargetAfter", () => {
+  it("focuses the arrow when everything closes", () => {
+    expect(focusTargetAfter("dropdown", "closed")).toBe("arrow");
+  });
+
+  it("focuses Profil when the dropdown opens", () => {
+    expect(focusTargetAfter("closed", "dropdown")).toBe("profileItem");
+  });
+
+  it("focuses the close button when the profile opens from the dropdown", () => {
+    expect(focusTargetAfter("dropdown", "profile")).toBe("closeButton");
+  });
+
+  it("focuses the name field when the edit card opens", () => {
+    expect(focusTargetAfter("profile", "editProfile")).toBe("nameField");
+  });
+
+  it("gives the focus back to Bearbeiten when the edit card closes", () => {
+    expect(focusTargetAfter("editProfile", "profile")).toBe("editButton");
+  });
 });

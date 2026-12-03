@@ -2,21 +2,31 @@ import { type RefObject, useCallback, useEffect, useReducer, useRef } from "reac
 
 import { useWhenPageHidden } from "@/lib/pageHidden";
 
-import { FIRST_VIEW, nextView, type ProfileMenuView } from "./profileMenuViews";
+import {
+  FIRST_VIEW,
+  type FocusTarget,
+  focusTargetAfter,
+  nextView,
+  type ProfileMenuView,
+} from "./profileMenuViews";
 
-type FocusTargets = Record<ProfileMenuView, RefObject<HTMLButtonElement | null>>;
+type FocusTargets = Record<FocusTarget, RefObject<HTMLElement | null>>;
 
 export function useProfileMenuView() {
   const [view, dispatch] = useReducer(nextView, FIRST_VIEW);
   const arrowRef = useRef<HTMLButtonElement>(null);
   const profileItemRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const nameFieldRef = useRef<HTMLInputElement>(null);
   const dismiss = useCallback(() => dispatch("dismissed"), []);
   const closeForHiddenPage = useCallback(() => dispatch("pageHidden"), []);
   useFocusOnViewChange(view, {
-    closed: arrowRef,
-    dropdown: profileItemRef,
-    profile: closeButtonRef,
+    arrow: arrowRef,
+    profileItem: profileItemRef,
+    closeButton: closeButtonRef,
+    editButton: editButtonRef,
+    nameField: nameFieldRef,
   });
   useDismissOnEscape(view !== "closed", dismiss);
   useWhenPageHidden(closeForHiddenPage);
@@ -26,8 +36,11 @@ export function useProfileMenuView() {
     arrowRef,
     profileItemRef,
     closeButtonRef,
+    editButtonRef,
+    nameFieldRef,
     clickArrow: () => dispatch("arrowClicked"),
     chooseProfile: () => dispatch("profileChosen"),
+    chooseEdit: () => dispatch("editChosen"),
     dismiss,
   };
 }
@@ -41,8 +54,9 @@ function useFocusOnViewChange(view: ProfileMenuView, focusTargets: FocusTargets)
 
   useEffect(() => {
     if (focusedView.current === view) return;
+    const target = focusTargetAfter(focusedView.current, view);
     focusedView.current = view;
-    focusTargets[view].current?.focus();
+    focusTargets[target].current?.focus();
   }, [view, focusTargets]);
 }
 

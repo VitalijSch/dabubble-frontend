@@ -8,7 +8,8 @@ import {
   dimmedPage,
   dropdown,
   dropdownButton,
-  openDropdown,
+  openProfileCard,
+  profileCard,
   profileItem,
   profileMenu,
 } from "./workspaceSteps";
@@ -27,14 +28,7 @@ const PURPLE_1 = "rgb(68, 77, 242)";
 const MUTED_GRAY = "rgb(104, 104, 104)";
 const NO_EMAIL_FOR_GUESTS = "Gastzugang ohne E-Mail-Adresse";
 
-const profileCard = (page: Page) => page.getByRole("dialog", { name: "Profil" });
 const closeButton = (page: Page) => profileCard(page).getByRole("button", { name: "Schließen" });
-
-async function openProfileCard(page: Page, user = LOGGED_IN_USER) {
-  await openDropdown(page, user);
-  await profileItem(page).click();
-  await expect(profileCard(page)).toBeVisible();
-}
 
 test.beforeEach(async ({ context, baseURL }) => {
   await logIn(context, baseURL);

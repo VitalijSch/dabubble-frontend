@@ -5,6 +5,7 @@ import { useId } from "react";
 import { useLogOut } from "@/features/auth";
 
 import { DimmedPage } from "./DimmedPage";
+import { EditProfileCard } from "./EditProfileCard";
 import { PLACEHOLDER_PICTURE } from "./loggedInUserRequests";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileCard } from "./ProfileCard";
@@ -18,8 +19,18 @@ import { useProfileMenuView } from "./useProfileMenuView";
 export function ProfileMenu() {
   const state = useLoggedInUser();
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
-  const { view, arrowRef, profileItemRef, closeButtonRef, clickArrow, chooseProfile, dismiss } =
-    useProfileMenuView();
+  const {
+    view,
+    arrowRef,
+    profileItemRef,
+    closeButtonRef,
+    editButtonRef,
+    nameFieldRef,
+    clickArrow,
+    chooseProfile,
+    chooseEdit,
+    dismiss,
+  } = useProfileMenuView();
   const dropdownId = useId();
   const logOut = useLogOut();
   const isAnythingOpen = view !== "closed";
@@ -48,12 +59,22 @@ export function ProfileMenu() {
         logOut={logOut}
       />
       {state.kind === "loaded" && (
-        <ProfileCard
-          isShown={view === "profile"}
-          user={state.user}
-          closeButtonRef={closeButtonRef}
-          onClose={dismiss}
-        />
+        <>
+          <ProfileCard
+            isShown={view === "profile"}
+            user={state.user}
+            closeButtonRef={closeButtonRef}
+            editButtonRef={editButtonRef}
+            onClose={dismiss}
+            onEdit={chooseEdit}
+          />
+          <EditProfileCard
+            isShown={view === "editProfile"}
+            user={state.user}
+            nameFieldRef={nameFieldRef}
+            onClose={dismiss}
+          />
+        </>
       )}
     </div>
   );
