@@ -1,6 +1,7 @@
 import { type FormEvent, useTransition } from "react";
 
 import { hasErrors } from "@/features/auth";
+import { type ProfilePicture, useReleasePreviewMemoryWhenReplaced } from "@/features/avatars";
 import { api } from "@/lib/api";
 
 import type { LoggedInUser } from "./loggedInUserRequests";
@@ -9,6 +10,8 @@ import {
   asksForPassword,
   changesOf,
   checkTypedProfile,
+  type PickedPicture,
+  pictureChangeOf,
   type ProfileChanges,
   type ProfileErrors,
   type ProfileInput,
@@ -16,7 +19,12 @@ import {
 } from "./profileChecks";
 import { useValueStartingFreshWhenShown } from "./useValueStartingFreshWhenShown";
 
-type EditForm = { typed: TypedProfile; fieldErrors: ProfileErrors; formError?: string };
+type EditForm = {
+  typed: TypedProfile;
+  picked?: PickedPicture;
+  fieldErrors: ProfileErrors;
+  formError?: string;
+};
 
 type EditProfileFormOptions = {
   isShown: boolean;
@@ -35,9 +43,22 @@ export function useEditProfileForm({
 }: EditProfileFormOptions) {
   const [form, setForm] = useValueStartingFreshWhenShown(isShown, freshFormOf(user));
   const [isSaving, startTransition] = useTransition();
+  useReleasePreviewMemoryWhenReplaced(form.picked?.previewUrl);
 
   function type(input: ProfileInput, text: string) {
     setForm((current) => formAfterTyping(current, input, text));
+  }
+
+  function pickPicture(file: File) {
+    const picked = { file, previewUrl: URL.createObjectURL(file) };
+    setForm((current) => formAfterPicking(current, picked));
+  }
+
+  function showPictureError(message: string) {
+    setForm((current) => ({
+      ...current,
+      fieldErrors: { ...current.fieldErrors, picture: message },
+    }));
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -45,7 +66,7 @@ export function useEditProfileForm({
     if (isSaving) return;
     const fieldErrors = checkTypedProfile(user, form.typed);
     if (hasErrors(fieldErrors)) showErrors(fieldErrors);
-    else sendChanges(changesOf(user, form.typed));
+    else sendChanges({ ...changesOf(user, form.typed), ...pictureChangeOf(form.picked) });
   }
 
   function sendChanges(changes: ProfileChanges) {
@@ -62,14 +83,17 @@ export function useEditProfileForm({
   }
 
   function showErrors(fieldErrors: ProfileErrors, formError?: string) {
-    setForm(({ typed }) => ({ typed, fieldErrors, formError }));
+    setForm((current) => ({ ...current, fieldErrors, formError }));
   }
 
   return {
     ...form,
+    picture: pictureShownOf(user, form.picked),
     isSaving,
     asksForPassword: asksForPassword(user, form.typed.email),
     type,
+    pickPicture,
+    showPictureError,
     save,
   };
 }
@@ -82,4 +106,14 @@ function formAfterTyping(form: EditForm, input: ProfileInput, text: string): Edi
   const fieldErrors = { ...form.fieldErrors };
   delete fieldErrors[input];
   return { ...form, typed: { ...form.typed, [input]: text }, fieldErrors };
+}
+
+function formAfterPicking(form: EditForm, picked: PickedPicture): EditForm {
+  const fieldErrors = { ...form.fieldErrors };
+  delete fieldErrors.picture;
+  return { ...form, picked, fieldErrors, formError: undefined };
+}
+
+function pictureShownOf(user: LoggedInUser, picked: PickedPicture | undefined): ProfilePicture {
+  return picked ? { kind: "uploaded", url: picked.previewUrl } : user.picture;
 }

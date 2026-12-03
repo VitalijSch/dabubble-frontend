@@ -9,6 +9,7 @@ import {
   checkTypedProfile,
   CURRENT_PASSWORD_MISSING,
   NAME_MISSING,
+  pictureChangeOf,
   type TypedProfile,
 } from "./profileChecks";
 
@@ -105,5 +106,17 @@ describe("changesOf", () => {
     expect(
       changesOf(FREDERIK, { name: "Noah Braun", email: NEW_EMAIL, password: PASSWORD }),
     ).toEqual({ name: "Noah Braun", email: { address: NEW_EMAIL, password: PASSWORD } });
+  });
+});
+
+describe("pictureChangeOf", () => {
+  it("has no picture to change when no file was picked", () => {
+    expect(pictureChangeOf(undefined)).toEqual({});
+  });
+
+  it("changes the picture to the picked file", () => {
+    const photo = new File([new Uint8Array(8)], "ich.png", { type: "image/png" });
+
+    expect(pictureChangeOf({ file: photo, previewUrl: "blob:ich" })).toEqual({ picture: photo });
   });
 });

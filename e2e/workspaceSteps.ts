@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 
 import { LOGGED_IN_USER, mockCsrf, mockMe, OK } from "./loginSteps";
 import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSteps";
@@ -25,19 +25,34 @@ export const passwordField = (page: Page) => editCard(page).getByLabel("Aktuelle
 export const cancelButton = (page: Page) =>
   editCard(page).getByRole("button", { name: "Abbrechen" });
 export const saveButton = (page: Page) => editCard(page).getByRole("button", { name: "Speichern" });
+export const pictureUpload = (page: Page) => editCard(page).getByLabel("Eigenes Bild hochladen");
+export const editCardPicture = (page: Page) =>
+  editCard(page).getByRole("img", { name: "Profilbild" });
 
 export async function mockLogOut(page: Page, answer: MockedAnswer) {
   await mockCsrf(page);
   return answerLikeDjango(page, "/api/v1/auth/logout/", (request) => request.method(), answer);
 }
 
-export async function mockProfileChange(page: Page, { status, body, holdUntil }: MockedAnswer) {
+export function mockProfileChange(page: Page, answer: MockedAnswer) {
+  return mockPatchOfProfile(page, (request): unknown => request.postDataJSON(), answer);
+}
+
+export function mockPictureChange(page: Page, answer: MockedAnswer) {
+  return mockPatchOfProfile(page, (request) => request.postData() ?? "", answer);
+}
+
+async function mockPatchOfProfile<Recorded>(
+  page: Page,
+  record: (request: Request) => Recorded,
+  { status, body, holdUntil }: MockedAnswer,
+) {
   await mockCsrf(page);
-  const changes: unknown[] = [];
+  const changes: Recorded[] = [];
   await page.route("**/api/v1/me/", async (route) => {
     const request = route.request();
     if (request.method() !== "PATCH") return route.fallback();
-    changes.push(request.postDataJSON());
+    changes.push(record(request));
     await holdUntil;
     return route.fulfill({ status, headers: corsHeadersFor(request), json: body });
   });

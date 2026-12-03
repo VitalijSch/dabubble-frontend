@@ -1,4 +1,4 @@
-import { type Api, askBackend, type Schema } from "@/lib/api";
+import { type Api, askBackend, type Schema, toMultipart } from "@/lib/api";
 
 import {
   explainFieldMessages,
@@ -71,14 +71,6 @@ export async function createAccount(
 function resultForCreatedUser(user: Schema<"User"> | undefined): CreateAccountResult {
   if (user === undefined) return { ok: false, formError: SIGN_UP_FAILED };
   return { ok: true, verificationEmailSentTo: user.email };
-}
-
-function toMultipart(body: Schema<"SignUpRequest">): FormData {
-  const form = new FormData();
-  for (const [name, sent] of Object.entries(body)) {
-    if (sent !== undefined) form.append(name, sent instanceof Blob ? sent : String(sent));
-  }
-  return form;
 }
 
 function explainRefusedAccount(errors: Schema<"SignUpValidationError">): CreateAccountResult {

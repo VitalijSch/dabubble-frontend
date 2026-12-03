@@ -3,10 +3,10 @@
 import { useId } from "react";
 
 import { useLogOut } from "@/features/auth";
+import { PLACEHOLDER_PICTURE } from "@/features/avatars";
 
 import { DimmedPage } from "./DimmedPage";
 import { EditProfileCard } from "./EditProfileCard";
-import { PLACEHOLDER_PICTURE } from "./loggedInUserRequests";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileCard } from "./ProfileCard";
 import { ProfileDropdown } from "./ProfileDropdown";

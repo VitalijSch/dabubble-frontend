@@ -26,9 +26,13 @@ const NOAH: Schema<"User"> = {
   pending_email: "",
 };
 
+const PHOTO = new File([new Uint8Array(8)], "ich.png", { type: "image/png" });
+
 const NEW_NAME = { name: "Noah Braun" };
+const NEW_PICTURE = { picture: PHOTO };
 const NEW_EMAIL = { email: { address: "frederik.neu@beispiel.de", password: "Geheim123!" } };
 const RENAMED = { ...FREDERIK, fullName: "Noah Braun" };
+const UPLOADED_URL = "http://api.test/media/avatars/ich.png";
 const WAITING_FOR_LINK = { ...FREDERIK, pendingEmail: "frederik.neu@beispiel.de" };
 
 type Answers = { csrf?: () => Response; name?: () => Response; email?: () => Response };
@@ -39,6 +43,8 @@ const json = (body: unknown, status: number) =>
 const noContent = () => new Response(null, { status: 204 });
 const accepted = () => new Response(null, { status: 202 });
 const renamed = () => json(NOAH, 200);
+const withNewPicture = () =>
+  json({ ...NOAH, full_name: FREDERIK.fullName, avatar: UPLOADED_URL }, 200);
 const serverError = () => new Response("oops", { status: 500 });
 
 function apiAnswering({ csrf = noContent, name = renamed, email = accepted }: Answers) {
@@ -127,6 +133,51 @@ describe("saveProfileChanges", () => {
       kind: "saved",
       user: { ...RENAMED, pendingEmail: "frederik.neu@beispiel.de" },
     });
+  });
+
+  it("patches the new picture as a file in a multipart form", async () => {
+    const { api, requests } = apiAnswering({ name: withNewPicture });
+
+    await saveProfileChanges(api, FREDERIK, NEW_PICTURE);
+
+    const [, patch] = requests;
+    expect(patch?.method).toBe("PATCH");
+    expect(patch?.url).toBe("http://api.test/api/v1/me/");
+    expect(patch?.headers.get("Content-Type")).toMatch(/^multipart\/form-data; boundary=/);
+    const sent = await patch?.formData();
+    expect(sent?.get("avatar")).toBeInstanceOf(File);
+    expect([...(sent?.keys() ?? [])]).toEqual(["avatar"]);
+  });
+
+  it("shows the picture the backend saved", async () => {
+    const { api } = apiAnswering({ name: withNewPicture });
+
+    expect(await saveProfileChanges(api, FREDERIK, NEW_PICTURE)).toEqual({
+      kind: "saved",
+      user: { ...FREDERIK, picture: { kind: "uploaded", url: UPLOADED_URL } },
+    });
+  });
+
+  it("patches name and picture together in one request", async () => {
+    const { api, requests } = apiAnswering({});
+
+    await saveProfileChanges(api, FREDERIK, { ...NEW_NAME, ...NEW_PICTURE });
+
+    const [, patch] = requests;
+    expect(requests).toHaveLength(2);
+    const sent = await patch?.formData();
+    expect(sent?.get("full_name")).toBe("Noah Braun");
+    expect(sent?.get("avatar")).toBeInstanceOf(File);
+  });
+
+  it("shows the backend's first message about the picture on the picture", async () => {
+    const { api } = apiAnswering({
+      name: () => json({ avatar: ["Das Bild ist zu groß (max. 2 MB)."] }, 400),
+    });
+
+    expect(await saveProfileChanges(api, FREDERIK, NEW_PICTURE)).toEqual(
+      notSaved({ fieldErrors: { picture: "Das Bild ist zu groß (max. 2 MB)." } }),
+    );
   });
 
   it("shows the backend's first message about the name on the name field", async () => {

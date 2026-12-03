@@ -19,7 +19,7 @@ DABubble is a team chat app (channels, threads, direct messages) in the style of
 ```
 src/
   app/            Routes only: pages, layouts, route handlers. Thin — delegates to features.
-  features/<name> One folder per feature (e.g. auth, legal). index.ts is its public API.
+  features/<name> One folder per feature (e.g. auth, avatars, legal). index.ts is its public API.
   lib/            Small, framework-free helpers shared by several features.
   env.ts          The only place that reads process.env.
 e2e/              Playwright end-to-end tests.

@@ -1,11 +1,11 @@
 import { type ReactNode, type Ref, useId } from "react";
 
-import { AvatarPicture } from "./AvatarPicture";
 import { GROWING_HOVER_PILL } from "./hoverBackgrounds";
 import { MailIcon } from "./icons";
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
 import { PopupTitle } from "./PopupTitle";
+import { UserPicture } from "./UserPicture";
 
 export const PROFILE_PICTURE_SIZE = 200;
 const NO_EMAIL_FOR_GUESTS = "Gastzugang ohne E-Mail-Adresse";
@@ -48,7 +48,7 @@ export function ProfileCard({
         onClose={onClose}
       />
       <div className="flex justify-center">
-        <AvatarPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
+        <UserPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
       </div>
       <NameAndStatus fullName={user.fullName} editButton={editButton} />
       <EmailAddress>

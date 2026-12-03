@@ -1,8 +1,8 @@
 import { type Ref, useId } from "react";
 
 import { primaryButton, secondaryButton } from "@/features/auth";
+import { AvatarUpload } from "@/features/avatars";
 
-import { AvatarPicture } from "./AvatarPicture";
 import { AccountCircleIcon, LockIcon, MailIcon } from "./icons";
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
@@ -10,6 +10,7 @@ import { PopupTitle } from "./PopupTitle";
 import { PROFILE_PICTURE_SIZE } from "./ProfileCard";
 import { ProfileField, type ProfileFieldLook } from "./ProfileField";
 import { type EditProfileForm, useEditProfileForm } from "./useEditProfileForm";
+import { UserPicture } from "./UserPicture";
 
 const NAME_FIELD: ProfileFieldLook = {
   label: "Vollständiger Name",
@@ -63,7 +64,7 @@ export function EditProfileCard({
       className={`${POPUP_BELOW_PROFILE_MENU} flex w-[500px] max-w-[calc(100vw-32px)] flex-col items-center gap-[45px] px-6 py-8 sm:p-10 ${popupVisibility(isShown)}`}
     >
       <PopupTitle title="Dein Profil bearbeiten" titleId={titleId} onClose={onClose} />
-      <AvatarPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
+      <PictureUpload form={form} />
       <form
         noValidate
         onSubmit={form.save}
@@ -73,6 +74,19 @@ export function EditProfileCard({
         <EditButtons isSaving={form.isSaving} onCancel={onClose} />
       </form>
     </section>
+  );
+}
+
+function PictureUpload({ form }: { form: EditProfileForm }) {
+  return (
+    <AvatarUpload
+      size={PROFILE_PICTURE_SIZE}
+      error={form.fieldErrors.picture}
+      onFile={form.pickPicture}
+      onError={form.showPictureError}
+    >
+      <UserPicture picture={form.picture} size={PROFILE_PICTURE_SIZE} />
+    </AvatarUpload>
   );
 }
 

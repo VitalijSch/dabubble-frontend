@@ -3,14 +3,16 @@
 import { type ChangeEvent, type ReactNode, useId } from "react";
 
 import { AVATAR_ACCEPT, AVATAR_MAX_MEGABYTES, checkAvatarFile } from "./avatarFile";
-import { AddPhotoIcon } from "../form/icons";
+import { AddPhotoIcon } from "./icons";
 
 export function AvatarUpload({
+  size,
   children,
   error,
   onFile,
   onError,
 }: {
+  size: number;
   children: ReactNode;
   error: string | undefined;
   onFile: (file: File) => void;
@@ -30,7 +32,10 @@ export function AvatarUpload({
 
   return (
     <div className="flex flex-col items-center">
-      <label className="group has-focus-visible:outline-purple-1 relative size-[168px] cursor-pointer rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-4">
+      <label
+        style={{ width: size, height: size }}
+        className="group has-focus-visible:outline-purple-1 relative cursor-pointer rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-4"
+      >
         <input
           type="file"
           accept={AVATAR_ACCEPT}

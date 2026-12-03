@@ -1,5 +1,5 @@
 import { explainFieldMessages, fetchCsrfCookie } from "@/features/auth";
-import { type Api, askBackend, type Schema } from "@/lib/api";
+import { type Api, askBackend, type Schema, toMultipart } from "@/lib/api";
 
 import { type LoggedInUser, loggedInUserOf } from "./loggedInUserRequests";
 import type { EmailChange, ProfileChanges, ProfileErrors } from "./profileChecks";
@@ -11,7 +11,8 @@ export type ProfileSaving =
   | { kind: "saved"; user: LoggedInUser }
   | { kind: "notSaved"; user: LoggedInUser; fieldErrors: ProfileErrors; formError?: string };
 
-type NameMessages = Schema<"ProfileChangeValidationError">;
+type ProfileMessages = Schema<"ProfileChangeValidationError">;
+type ProfileFields = Pick<ProfileChanges, "name" | "picture">;
 type EmailMessages = Schema<"EmailChangeValidationError">;
 
 export async function saveProfileChanges(
@@ -19,34 +20,38 @@ export async function saveProfileChanges(
   user: LoggedInUser,
   changes: ProfileChanges,
 ): Promise<ProfileSaving> {
-  const hasNothingToSave = changes.name === undefined && changes.email === undefined;
+  const hasNothingToSave = Object.values(changes).every((change) => change === undefined);
   if (hasNothingToSave) return { kind: "saved", user };
   const hasCsrfCookie = await fetchCsrfCookie(api);
   if (!hasCsrfCookie) return notSaved(user, PROFILE_NOT_SAVED);
-  const afterName = await saveName(api, user, changes.name);
-  if (afterName.kind === "notSaved") return afterName;
-  return askForEmailChange(api, afterName.user, changes.email);
+  const afterFields = await saveProfileFields(api, user, changes);
+  if (afterFields.kind === "notSaved") return afterFields;
+  return askForEmailChange(api, afterFields.user, changes.email);
 }
 
-async function saveName(
+async function saveProfileFields(
   api: Api,
   user: LoggedInUser,
-  name: string | undefined,
+  { name, picture }: ProfileFields,
 ): Promise<ProfileSaving> {
-  if (name === undefined) return { kind: "saved", user };
-  const answer = await askBackend(
-    () => api.PATCH("/api/v1/me/", { body: { full_name: name } }),
-    PROFILE_NOT_SAVED,
-  );
+  const hasNoFieldToSave = name === undefined && picture === undefined;
+  if (hasNoFieldToSave) return { kind: "saved", user };
+  const answer = await askBackend(() => patchProfile(api, { name, picture }), PROFILE_NOT_SAVED);
   switch (answer.kind) {
     case "accepted":
       return answer.data ? { kind: "saved", user: loggedInUserOf(answer.data) } : notSaved(user);
     case "invalid":
-      return { kind: "notSaved", user, ...explainNameMessages(answer.errors) };
+      return { kind: "notSaved", user, ...explainProfileMessages(answer.errors) };
     case "refused":
     case "failed":
       return notSaved(user, answer.message);
   }
+}
+
+function patchProfile(api: Api, { name, picture }: ProfileFields) {
+  const body = { full_name: name, avatar: picture };
+  if (picture === undefined) return api.PATCH("/api/v1/me/", { body });
+  return api.PATCH("/api/v1/me/", { body, bodySerializer: toMultipart });
 }
 
 async function askForEmailChange(
@@ -73,12 +78,13 @@ async function askForEmailChange(
   }
 }
 
-function explainNameMessages(messages: NameMessages) {
+function explainProfileMessages(messages: ProfileMessages) {
   const messagesOfInputs = {
     name: messages.full_name,
+    picture: messages.avatar,
     non_field_errors: messages.non_field_errors,
   };
-  return explainFieldMessages(messagesOfInputs, ["name"], PROFILE_NOT_SAVED);
+  return explainFieldMessages(messagesOfInputs, ["name", "picture"], PROFILE_NOT_SAVED);
 }
 
 function explainEmailMessages(messages: EmailMessages) {

@@ -7,12 +7,13 @@ export const CURRENT_PASSWORD_MISSING =
   "Bitte gib dein aktuelles Passwort ein, um deine E-Mail-Adresse zu ändern.";
 
 export type ProfileInput = "name" | "email" | "password";
-export type ProfileErrors = Partial<Record<ProfileInput, string>>;
+export type ProfileErrors = Partial<Record<ProfileInput | "picture", string>>;
 
 export type TypedProfile = Record<ProfileInput, string>;
 
 export type EmailChange = { address: string; password: string };
-export type ProfileChanges = { name?: string; email?: EmailChange };
+export type ProfileChanges = { name?: string; email?: EmailChange; picture?: File };
+export type PickedPicture = { file: File; previewUrl: string };
 
 export function asksForPassword(user: LoggedInUser, typedEmail: string): boolean {
   return typedEmail.trim() !== user.email;
@@ -46,4 +47,8 @@ export function changesOf(user: LoggedInUser, typed: TypedProfile): ProfileChang
     changes.email = { address: typed.email.trim(), password: typed.password };
   }
   return changes;
+}
+
+export function pictureChangeOf(picked: PickedPicture | undefined): ProfileChanges {
+  return picked ? { picture: picked.file } : {};
 }
