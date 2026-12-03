@@ -15,6 +15,7 @@ const user: Schema<"User"> = {
   default_avatar: "avatar_2",
   date_joined: "2026-11-28T10:00:00Z",
   is_guest: false,
+  has_password: true,
 };
 
 const guest: Schema<"User"> = {
@@ -23,6 +24,7 @@ const guest: Schema<"User"> = {
   email: "gast-7f3a@guest.invalid",
   full_name: "Gast",
   is_guest: true,
+  has_password: false,
 };
 
 const json = (body: unknown, status: number) =>

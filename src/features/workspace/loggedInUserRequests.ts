@@ -14,6 +14,7 @@ export type LoggedInUser = {
   email: string;
   picture: ProfilePicture;
   isGuest: boolean;
+  hasPassword: boolean;
 };
 
 export type LoggedInUserAnswer =
@@ -53,6 +54,7 @@ function loggedInUserOf(user: User): LoggedInUser {
     email: user.email,
     picture: profilePictureOf(user),
     isGuest: user.is_guest,
+    hasPassword: user.has_password,
   };
 }
 

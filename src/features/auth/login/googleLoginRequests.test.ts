@@ -13,6 +13,7 @@ const user: Schema<"User"> = {
   default_avatar: "avatar_0",
   date_joined: "2026-11-30T10:00:00Z",
   is_guest: false,
+  has_password: false,
 };
 
 const json = (body: unknown, status: number) =>

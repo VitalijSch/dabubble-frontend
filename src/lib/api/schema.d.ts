@@ -48,7 +48,7 @@ export interface paths {
     /**
      * @description Where Google sends the browser back to. Checks Google's answer, logs in (`sessionid` cookie) and sends the browser back to the frontend. Not called by the frontend itself.
      *
-     *     A Google account is found by its Google ID. An existing account with the same email is linked only when Google verified the email; otherwise a new account is created. Logging in changes the CSRF token, so read the cookie again.
+     *     A Google account is found by its Google ID. An existing account with the same email is linked only when Google verified the email; otherwise a new account is created. A new account gets Google's profile picture as `avatar`, or `default_avatar` `avatar_0` when Google has none or it can't be used. Logging in changes the CSRF token, so read the cookie again.
      */
     get: operations["auth_google_callback_retrieve"];
     put?: never;
@@ -399,6 +399,8 @@ export interface components {
        * @description Temporary account from the guest login, deleted after GUEST_ACCOUNT_LIFETIME.
        */
       readonly is_guest: boolean;
+      /** @description `false` for guests and for accounts that only sign in with Google. Without a password they cannot confirm a change of their email or password. */
+      readonly has_password: boolean;
     };
     VerifyEmailError:
       components["schemas"]["VerifyEmailValidationError"] | components["schemas"]["ErrorDetail"];
