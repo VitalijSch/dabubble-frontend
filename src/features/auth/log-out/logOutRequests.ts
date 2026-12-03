@@ -1,6 +1,4 @@
-import { type Api, askBackend } from "@/lib/api";
-
-import { fetchCsrfCookie } from "../session/csrfCookie";
+import { type Api, askBackend, fetchCsrfCookie } from "@/lib/api";
 
 export const LOG_OUT_FAILED =
   "Das Abmelden hat leider nicht geklappt. Bitte versuche es in einem Moment noch einmal.";

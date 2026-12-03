@@ -1,7 +1,6 @@
-import { type Api, askBackend, type Schema } from "@/lib/api";
+import { type Api, askBackend, fetchCsrfCookie, type Schema } from "@/lib/api";
 
 import { firstMessage } from "../form/backendMessages";
-import { fetchCsrfCookie } from "../session/csrfCookie";
 import type { EmailLink } from "../session/emailLink";
 
 export const PASSWORD_RESET_FAILED =

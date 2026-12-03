@@ -6,7 +6,6 @@ export { checkEmail, EMAIL_INVALID, EMAIL_MISSING, hasErrors } from "./form/fiel
 export { EmailChangeConfirmation } from "./confirm-email-change/EmailChangeConfirmation";
 export { EmailVerification } from "./verify-email/EmailVerification";
 export { explainFieldMessages } from "./form/backendMessages";
-export { fetchCsrfCookie } from "./session/csrfCookie";
 export { ForgotPassword } from "./password-reset/ForgotPassword";
 export { GoogleLogin } from "./login/GoogleLogin";
 export { LoginForm } from "./login/LoginForm";
