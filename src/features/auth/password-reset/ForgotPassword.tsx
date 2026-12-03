@@ -2,10 +2,10 @@
 
 import { useCallback, useState } from "react";
 
+import { AuthCard } from "@/components/AuthCard";
 import { BackLink } from "@/components/BackLink";
 import { useFreshKeyWhenPageHidden, useWhenPageHidden } from "@/lib/pageHidden";
 
-import { AuthCard } from "../card/AuthCard";
 import { EMAIL_SENT_NOTICE_VISIBLE_MS, EmailSentOverlay } from "./EmailSentOverlay";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 import { LOGIN_PATH } from "../session/routing";

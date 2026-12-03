@@ -1,4 +1,3 @@
-export { AuthCard } from "./card/AuthCard";
 export { AuthLayout } from "./card/AuthLayout";
 export { AvatarStep } from "./sign-up/AvatarStep";
 export { EmailChangeConfirmation } from "./confirm-email-change/EmailChangeConfirmation";

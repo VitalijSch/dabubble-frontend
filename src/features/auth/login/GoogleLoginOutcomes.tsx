@@ -1,4 +1,5 @@
-import { AuthCard } from "../card/AuthCard";
+import { AuthCard } from "@/components/AuthCard";
+
 import { FormMessage } from "../form/FormMessage";
 import { GoToLoginLink } from "../card/GoToLoginLink";
 

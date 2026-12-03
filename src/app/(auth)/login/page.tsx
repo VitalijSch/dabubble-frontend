@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { AuthCard, LoginForm } from "@/features/auth";
+import { AuthCard } from "@/components/AuthCard";
+import { LoginForm } from "@/features/auth";
 import { IntroScreen } from "@/features/intro";
 
 export const metadata: Metadata = { title: "Anmeldung · DABubble" };

@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { AuthCard } from "@/components/AuthCard";
 import { BackLink } from "@/components/BackLink";
 
 import { ACCOUNT_CREATED_NOTICE_VISIBLE_MS, AccountCreatedOverlay } from "./AccountCreatedOverlay";
-import { AuthCard } from "../card/AuthCard";
 import { AvatarPicker } from "./AvatarPicker";
 import { SIGN_UP_PATH } from "../session/routing";
 import { useSignUp } from "./SignUpContext";

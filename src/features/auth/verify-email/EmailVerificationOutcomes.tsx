@@ -1,4 +1,5 @@
-import { AuthCard } from "../card/AuthCard";
+import { AuthCard } from "@/components/AuthCard";
+
 import { GoToLoginLink } from "../card/GoToLoginLink";
 
 export function VerifyingCard() {
