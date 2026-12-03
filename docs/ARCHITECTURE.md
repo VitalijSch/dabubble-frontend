@@ -54,7 +54,7 @@ features/auth/
   password-reset/  Ask for the reset email, set the new password
   verify-email/    Open the link from the verification email
   confirm-email-change/  Open the link sent to a new email address
-  card/            Card frame, layout, back links, notices, email link page
+  card/            Auth layout, links to login and app, notices, email link page
   form/            Fields, form message, next step button, icons
   session/         Routes, logged-in cookie, email link
 ```
