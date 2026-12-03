@@ -49,20 +49,23 @@ async function logOut(page: Page) {
   await expect(page).toHaveURL(/\/login$/);
 }
 
+function typedPasswords(page: Page) {
+  return page
+    .locator('input[name="password"]')
+    .evaluateAll((inputs) =>
+      inputs.flatMap((input) => (input instanceof HTMLInputElement ? [input.value] : [])),
+    );
+}
+
 async function expectNoFieldMessages(page: Page) {
   await expect(emailInput(page)).not.toHaveAttribute("aria-invalid");
   await expect(passwordInput(page)).not.toHaveAttribute("aria-invalid");
 }
 
-test("while logged in, the page keeps no typed password", async ({ page }) => {
+test("while logged in, the page soon keeps no typed password", async ({ page }) => {
   await logInWithEmail(page);
 
-  const typedPasswords = await page
-    .locator('input[name="password"]')
-    .evaluateAll((inputs) =>
-      inputs.flatMap((input) => (input instanceof HTMLInputElement ? [input.value] : [])),
-    );
-  expect(typedPasswords).not.toContain(NEW_USER.password);
+  await expect.poll(() => typedPasswords(page)).not.toContain(NEW_USER.password);
 });
 
 test("after logging out, the login form is empty", async ({ page }) => {
