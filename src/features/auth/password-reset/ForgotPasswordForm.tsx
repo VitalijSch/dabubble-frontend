@@ -3,8 +3,8 @@
 import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
 
 import { api } from "@/lib/api";
+import { checkEmail, focusInput } from "@/lib/fieldChecks";
 
-import { checkEmail, focusInput } from "../form/fieldChecks";
 import {
   checkTypedResetEmail,
   readResetEmail,

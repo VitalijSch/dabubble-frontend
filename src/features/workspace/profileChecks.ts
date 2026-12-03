@@ -1,5 +1,5 @@
-import { checkEmail } from "@/features/auth";
 import { type AvatarChoice, chosenAvatarIdOf } from "@/features/avatars";
+import { checkEmail } from "@/lib/fieldChecks";
 
 import type { LoggedInUser } from "./loggedInUserRequests";
 

@@ -1,4 +1,4 @@
-import { type ErrorsOfFields, hasErrors } from "./fieldChecks";
+import { type ErrorsOfFields, hasErrors } from "@/lib/fieldChecks";
 
 type MessagesOfFields = Partial<Record<string, string[]>> & { non_field_errors?: string[] };
 

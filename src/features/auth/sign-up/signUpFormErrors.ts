@@ -1,4 +1,5 @@
-import { recheckAfterEdit } from "../form/fieldChecks";
+import { recheckAfterEdit } from "@/lib/fieldChecks";
+
 import {
   checkSignUpField,
   type FieldErrors,

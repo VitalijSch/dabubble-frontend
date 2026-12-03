@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { type FocusEvent, type FormEvent, type MouseEvent, useState, useTransition } from "react";
 
 import { api } from "@/lib/api";
+import { focusInput, hasErrors } from "@/lib/fieldChecks";
 import { useFreshKeyWhenPageHidden } from "@/lib/pageHidden";
 
-import { focusInput, hasErrors } from "../form/fieldChecks";
 import { MailIcon } from "../form/icons";
 import {
   checkLoginDetails,

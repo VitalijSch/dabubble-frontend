@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_INVALID, EMAIL_MISSING } from "@/features/auth";
 import { builtInPictureOf } from "@/features/avatars";
+import { EMAIL_INVALID, EMAIL_MISSING } from "@/lib/fieldChecks";
 
 import type { LoggedInUser } from "./loggedInUserRequests";
 import {

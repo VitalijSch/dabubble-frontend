@@ -1,4 +1,4 @@
-import { checkFormat, EMAIL_RULE, readText } from "../form/fieldChecks";
+import { checkFormat, EMAIL_RULE, readText } from "@/lib/fieldChecks";
 
 export const RESET_EMAIL_INPUT_NAME = "email";
 

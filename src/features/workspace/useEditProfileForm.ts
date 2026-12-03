@@ -1,6 +1,5 @@
 import { type FormEvent, useTransition } from "react";
 
-import { hasErrors } from "@/features/auth";
 import {
   type AvatarChoice,
   builtInPictureOf,
@@ -10,6 +9,7 @@ import {
 } from "@/features/avatars";
 import { api } from "@/lib/api";
 import type { AvatarId } from "@/lib/avatars";
+import { hasErrors } from "@/lib/fieldChecks";
 
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { type ProfileSaving, saveProfileChanges } from "./profileChangeRequests";

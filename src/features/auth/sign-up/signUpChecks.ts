@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import type { Schema } from "@/lib/api";
-
 import {
   BACKEND_PASSWORD_MIN_LENGTH,
   checkFormat,
@@ -12,7 +11,7 @@ import {
   PASSWORD_MISSING,
   PASSWORD_TOO_SHORT,
   readText,
-} from "../form/fieldChecks";
+} from "@/lib/fieldChecks";
 
 export type SignUpDetails = Schema<"SignUpDetailsRequest">;
 
