@@ -2,14 +2,18 @@
 
 import { type FormEvent, useCallback, useState, useTransition } from "react";
 
-import { AvatarUpload, useReleasePreviewMemoryWhenReplaced } from "@/features/avatars";
+import {
+  type AvatarChoice,
+  AvatarUpload,
+  previewUrlOf,
+  useReleasePreviewMemoryWhenReplaced,
+} from "@/features/avatars";
 import { api } from "@/lib/api";
 import type { AvatarId } from "@/lib/avatars";
 import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { AvatarList } from "./AvatarList";
 import { AvatarPreview, PREVIEW_SIZE } from "./AvatarPreview";
-import type { AvatarChoice } from "./avatars";
 import { FormMessage } from "../form/FormMessage";
 import { NextStepButton } from "../form/NextStepButton";
 import type { SignUpDetails } from "./signUpChecks";
@@ -90,10 +94,6 @@ export function AvatarPicker({
       <NextStepButton isDisabled={!choice || isCreatingAccount} />
     </form>
   );
-}
-
-function previewUrlOf(choice: AvatarChoice | undefined): string | undefined {
-  return choice?.kind === "upload" ? choice.previewUrl : undefined;
 }
 
 function chosenAvatarIdOf(choice: AvatarChoice | undefined): AvatarId | undefined {

@@ -1,11 +1,10 @@
 import {
+  type AvatarChoice,
   AvatarPicture,
   builtInPictureOf,
   PLACEHOLDER_PICTURE,
   type ProfilePicture,
 } from "@/features/avatars";
-
-import type { AvatarChoice } from "./avatars";
 
 export const PREVIEW_SIZE = 168;
 

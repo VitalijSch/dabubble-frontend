@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EMAIL_INVALID, EMAIL_MISSING } from "@/features/auth";
+import { builtInPictureOf } from "@/features/avatars";
 
 import type { LoggedInUser } from "./loggedInUserRequests";
 import {
@@ -16,7 +17,7 @@ import {
 const FREDERIK: LoggedInUser = {
   fullName: "Frederik Beck",
   email: "frederik@beispiel.de",
-  picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
+  picture: builtInPictureOf("avatar_2"),
   isGuest: false,
   hasPassword: true,
   pendingEmail: "",
@@ -110,13 +111,24 @@ describe("changesOf", () => {
 });
 
 describe("pictureChangeOf", () => {
-  it("has no picture to change when no file was picked", () => {
-    expect(pictureChangeOf(undefined)).toEqual({});
+  it("has no picture to change when nothing was picked", () => {
+    expect(pictureChangeOf(FREDERIK, undefined)).toEqual({});
   });
 
   it("changes the picture to the picked file", () => {
     const photo = new File([new Uint8Array(8)], "ich.png", { type: "image/png" });
+    const upload = { kind: "upload", file: photo, previewUrl: "blob:ich" } as const;
 
-    expect(pictureChangeOf({ file: photo, previewUrl: "blob:ich" })).toEqual({ picture: photo });
+    expect(pictureChangeOf(FREDERIK, upload)).toEqual({ picture: upload });
+  });
+
+  it("changes the picture to another avatar of the pack", () => {
+    const otherAvatar = { kind: "built-in", id: "avatar_5" } as const;
+
+    expect(pictureChangeOf(FREDERIK, otherAvatar)).toEqual({ picture: otherAvatar });
+  });
+
+  it("has no picture to change when the avatar the user already has was picked again", () => {
+    expect(pictureChangeOf(FREDERIK, { kind: "built-in", id: "avatar_2" })).toEqual({});
   });
 });

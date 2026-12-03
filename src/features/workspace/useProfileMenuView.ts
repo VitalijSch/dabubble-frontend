@@ -65,7 +65,8 @@ function useDismissOnEscape(isAnythingOpen: boolean, dismiss: () => void) {
   useEffect(() => {
     if (!isAnythingOpen) return;
     const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") dismiss();
+      const isEscapeNobodyHandled = event.key === "Escape" && !event.defaultPrevented;
+      if (isEscapeNobodyHandled) dismiss();
     };
     document.addEventListener("keydown", dismissOnEscape);
     return () => document.removeEventListener("keydown", dismissOnEscape);

@@ -2,7 +2,7 @@ import { type AvatarId, builtInAvatarSrc, PLACEHOLDER_AVATAR_SRC } from "@/lib/a
 
 export type ProfilePicture =
   | { kind: "uploaded"; url: string }
-  | { kind: "built-in"; src: string }
+  | { kind: "built-in"; id: AvatarId; src: string }
   | { kind: "placeholder"; src: string };
 
 export const PLACEHOLDER_PICTURE: ProfilePicture = {
@@ -11,5 +11,9 @@ export const PLACEHOLDER_PICTURE: ProfilePicture = {
 };
 
 export function builtInPictureOf(id: AvatarId): ProfilePicture {
-  return { kind: "built-in", src: builtInAvatarSrc(id) };
+  return { kind: "built-in", id, src: builtInAvatarSrc(id) };
+}
+
+export function chosenAvatarIdOf(picture: ProfilePicture): AvatarId | undefined {
+  return picture.kind === "built-in" ? picture.id : undefined;
 }

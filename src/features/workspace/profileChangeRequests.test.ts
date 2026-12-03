@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { builtInPictureOf } from "@/features/avatars";
 import { createApi, type Schema } from "@/lib/api";
 
 import type { LoggedInUser } from "./loggedInUserRequests";
@@ -8,7 +9,7 @@ import { PROFILE_NOT_SAVED, saveProfileChanges } from "./profileChangeRequests";
 const FREDERIK: LoggedInUser = {
   fullName: "Frederik Beck",
   email: "frederik@beispiel.de",
-  picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
+  picture: builtInPictureOf("avatar_2"),
   isGuest: false,
   hasPassword: true,
   pendingEmail: "",
@@ -29,7 +30,8 @@ const NOAH: Schema<"User"> = {
 const PHOTO = new File([new Uint8Array(8)], "ich.png", { type: "image/png" });
 
 const NEW_NAME = { name: "Noah Braun" };
-const NEW_PICTURE = { picture: PHOTO };
+const NEW_PICTURE = { picture: { kind: "upload", file: PHOTO, previewUrl: "blob:ich" } } as const;
+const NEW_AVATAR = { picture: { kind: "built-in", id: "avatar_5" } } as const;
 const NEW_EMAIL = { email: { address: "frederik.neu@beispiel.de", password: "Geheim123!" } };
 const RENAMED = { ...FREDERIK, fullName: "Noah Braun" };
 const UPLOADED_URL = "http://api.test/media/avatars/ich.png";
@@ -45,6 +47,8 @@ const accepted = () => new Response(null, { status: 202 });
 const renamed = () => json(NOAH, 200);
 const withNewPicture = () =>
   json({ ...NOAH, full_name: FREDERIK.fullName, avatar: UPLOADED_URL }, 200);
+const withNewAvatar = () =>
+  json({ ...NOAH, full_name: FREDERIK.fullName, default_avatar: "avatar_5" }, 200);
 const serverError = () => new Response("oops", { status: 500 });
 
 function apiAnswering({ csrf = noContent, name = renamed, email = accepted }: Answers) {
@@ -168,6 +172,46 @@ describe("saveProfileChanges", () => {
     const sent = await patch?.formData();
     expect(sent?.get("full_name")).toBe("Noah Braun");
     expect(sent?.get("avatar")).toBeInstanceOf(File);
+  });
+
+  it("patches the chosen avatar of the pack as JSON", async () => {
+    const { api, requests } = apiAnswering({ name: withNewAvatar });
+
+    await saveProfileChanges(api, FREDERIK, NEW_AVATAR);
+
+    const [, patch] = requests;
+    expect(patch?.method).toBe("PATCH");
+    expect(patch?.headers.get("Content-Type")).toBe("application/json");
+    expect(await patch?.json()).toEqual({ default_avatar: "avatar_5" });
+  });
+
+  it("shows the avatar the backend saved", async () => {
+    const { api } = apiAnswering({ name: withNewAvatar });
+
+    expect(await saveProfileChanges(api, FREDERIK, NEW_AVATAR)).toEqual({
+      kind: "saved",
+      user: { ...FREDERIK, picture: builtInPictureOf("avatar_5") },
+    });
+  });
+
+  it("patches name and avatar together in one request", async () => {
+    const { api, requests } = apiAnswering({});
+
+    await saveProfileChanges(api, FREDERIK, { ...NEW_NAME, ...NEW_AVATAR });
+
+    const [, patch] = requests;
+    expect(requests).toHaveLength(2);
+    expect(await patch?.json()).toEqual({ full_name: "Noah Braun", default_avatar: "avatar_5" });
+  });
+
+  it("shows the backend's first message about the avatar on the picture", async () => {
+    const { api } = apiAnswering({
+      name: () => json({ default_avatar: ["Dieser Avatar existiert nicht."] }, 400),
+    });
+
+    expect(await saveProfileChanges(api, FREDERIK, NEW_AVATAR)).toEqual(
+      notSaved({ fieldErrors: { picture: "Dieser Avatar existiert nicht." } }),
+    );
   });
 
   it("shows the backend's first message about the picture on the picture", async () => {

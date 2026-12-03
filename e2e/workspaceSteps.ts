@@ -28,6 +28,12 @@ export const saveButton = (page: Page) => editCard(page).getByRole("button", { n
 export const pictureUpload = (page: Page) => editCard(page).getByLabel("Eigenes Bild hochladen");
 export const editCardPicture = (page: Page) =>
   editCard(page).getByRole("img", { name: "Profilbild" });
+export const avatarCircleButton = (page: Page) =>
+  editCard(page).getByRole("button", { name: "Avatar aus der Liste wählen" });
+export const avatarCircle = (page: Page) =>
+  editCard(page).getByRole("group", { name: "Avatare zur Auswahl" });
+export const avatarInCircle = (page: Page, number: number) =>
+  avatarCircle(page).getByRole("button", { name: `Avatar ${number}`, exact: true });
 
 export async function mockLogOut(page: Page, answer: MockedAnswer) {
   await mockCsrf(page);

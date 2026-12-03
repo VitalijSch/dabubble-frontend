@@ -1,4 +1,5 @@
 import { checkEmail } from "@/features/auth";
+import { type AvatarChoice, chosenAvatarIdOf } from "@/features/avatars";
 
 import type { LoggedInUser } from "./loggedInUserRequests";
 
@@ -12,8 +13,7 @@ export type ProfileErrors = Partial<Record<ProfileInput | "picture", string>>;
 export type TypedProfile = Record<ProfileInput, string>;
 
 export type EmailChange = { address: string; password: string };
-export type ProfileChanges = { name?: string; email?: EmailChange; picture?: File };
-export type PickedPicture = { file: File; previewUrl: string };
+export type ProfileChanges = { name?: string; email?: EmailChange; picture?: AvatarChoice };
 
 export function asksForPassword(user: LoggedInUser, typedEmail: string): boolean {
   return typedEmail.trim() !== user.email;
@@ -49,6 +49,14 @@ export function changesOf(user: LoggedInUser, typed: TypedProfile): ProfileChang
   return changes;
 }
 
-export function pictureChangeOf(picked: PickedPicture | undefined): ProfileChanges {
-  return picked ? { picture: picked.file } : {};
+export function pictureChangeOf(
+  user: LoggedInUser,
+  picked: AvatarChoice | undefined,
+): ProfileChanges {
+  if (picked === undefined || isAvatarTheUserHas(user, picked)) return {};
+  return { picture: picked };
+}
+
+function isAvatarTheUserHas(user: LoggedInUser, picked: AvatarChoice): boolean {
+  return picked.kind === "built-in" && picked.id === chosenAvatarIdOf(user.picture);
 }

@@ -49,9 +49,11 @@ async function saveProfileFields(
 }
 
 function patchProfile(api: Api, { name, picture }: ProfileFields) {
-  const body = { full_name: name, avatar: picture };
-  if (picture === undefined) return api.PATCH("/api/v1/me/", { body });
-  return api.PATCH("/api/v1/me/", { body, bodySerializer: toMultipart });
+  if (picture?.kind === "upload") {
+    const body = { full_name: name, avatar: picture.file };
+    return api.PATCH("/api/v1/me/", { body, bodySerializer: toMultipart });
+  }
+  return api.PATCH("/api/v1/me/", { body: { full_name: name, default_avatar: picture?.id } });
 }
 
 async function askForEmailChange(
@@ -81,7 +83,7 @@ async function askForEmailChange(
 function explainProfileMessages(messages: ProfileMessages) {
   const messagesOfInputs = {
     name: messages.full_name,
-    picture: messages.avatar,
+    picture: messages.avatar ?? messages.default_avatar,
     non_field_errors: messages.non_field_errors,
   };
   return explainFieldMessages(messagesOfInputs, ["name", "picture"], PROFILE_NOT_SAVED);

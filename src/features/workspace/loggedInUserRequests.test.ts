@@ -55,7 +55,7 @@ describe("loadLoggedInUser", () => {
       user: {
         fullName: "Frederik Beck",
         email: "frederik@gmail.com",
-        picture: { kind: "built-in", src: "/avatars/avatar_2.png" },
+        picture: { kind: "built-in", id: "avatar_2", src: "/avatars/avatar_2.png" },
         isGuest: false,
         hasPassword: true,
         pendingEmail: "",

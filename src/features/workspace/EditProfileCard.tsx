@@ -1,7 +1,12 @@
 import { type Ref, useId } from "react";
 
 import { primaryButton, secondaryButton } from "@/features/auth";
-import { AvatarUpload } from "@/features/avatars";
+import {
+  AvatarCircle,
+  AvatarCircleBackdrop,
+  AvatarUpload,
+  chosenAvatarIdOf,
+} from "@/features/avatars";
 
 import { AccountCircleIcon, LockIcon, MailIcon } from "./icons";
 import type { LoggedInUser } from "./loggedInUserRequests";
@@ -63,9 +68,13 @@ export function EditProfileCard({
       data-testid="edit-profile-card"
       className={`${POPUP_BELOW_PROFILE_MENU} flex w-[500px] max-w-[calc(100vw-32px)] flex-col items-center gap-[45px] px-6 py-8 sm:p-10 ${popupVisibility(isShown)}`}
     >
-      <PopupTitle title="Dein Profil bearbeiten" titleId={titleId} onClose={onClose} />
-      <PictureUpload form={form} />
+      <div inert={form.isChoosingAvatar} className="w-full">
+        <PopupTitle title="Dein Profil bearbeiten" titleId={titleId} onClose={onClose} />
+      </div>
+      <AvatarCircleBackdrop isShown={form.isChoosingAvatar} onClose={form.closeAvatarCircle} />
+      <PictureChoice form={form} />
       <form
+        inert={form.isChoosingAvatar}
         noValidate
         onSubmit={form.save}
         className="flex w-full flex-col items-center gap-[45px]"
@@ -77,16 +86,25 @@ export function EditProfileCard({
   );
 }
 
-function PictureUpload({ form }: { form: EditProfileForm }) {
+function PictureChoice({ form }: { form: EditProfileForm }) {
   return (
-    <AvatarUpload
+    <AvatarCircle
       size={PROFILE_PICTURE_SIZE}
-      error={form.fieldErrors.picture}
-      onFile={form.pickPicture}
-      onError={form.showPictureError}
+      chosenId={chosenAvatarIdOf(form.picture)}
+      isOpen={form.isChoosingAvatar}
+      onOpen={form.openAvatarCircle}
+      onChoose={form.chooseAvatar}
+      onClose={form.closeAvatarCircle}
     >
-      <UserPicture picture={form.picture} size={PROFILE_PICTURE_SIZE} />
-    </AvatarUpload>
+      <AvatarUpload
+        size={PROFILE_PICTURE_SIZE}
+        error={form.fieldErrors.picture}
+        onFile={form.pickPicture}
+        onError={form.showPictureError}
+      >
+        <UserPicture picture={form.picture} size={PROFILE_PICTURE_SIZE} />
+      </AvatarUpload>
+    </AvatarCircle>
   );
 }
 
