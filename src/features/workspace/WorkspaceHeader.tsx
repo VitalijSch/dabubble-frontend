@@ -1,6 +1,5 @@
 import { LogoLockup } from "@/features/brand";
-
-import { ProfileMenu } from "./ProfileMenu";
+import { ProfileMenu } from "@/features/profile";
 
 export function WorkspaceHeader() {
   return (
