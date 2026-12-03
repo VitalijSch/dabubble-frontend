@@ -2,25 +2,33 @@ import { type ReactNode, type Ref, useId } from "react";
 
 import { AvatarPicture } from "./AvatarPicture";
 import { GROWING_HOVER_PILL } from "./hoverBackgrounds";
-import { CloseIcon, MailIcon } from "./icons";
+import { MailIcon } from "./icons";
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
+import { PopupTitle } from "./PopupTitle";
 
-const PICTURE_SIZE = 200;
+export const PROFILE_PICTURE_SIZE = 200;
 const NO_EMAIL_FOR_GUESTS = "Gastzugang ohne E-Mail-Adresse";
-const ROUND_ICON_BUTTON =
-  "hover:bg-surface hover:text-purple-1 focus-visible:outline-purple-1 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-black transition-colors focus-visible:outline-2";
 
 type ProfileCardProps = {
   isShown: boolean;
   user: LoggedInUser;
   closeButtonRef: Ref<HTMLButtonElement>;
+  editButtonRef: Ref<HTMLButtonElement>;
   onClose: () => void;
+  onEdit: () => void;
 };
 
-export function ProfileCard({ isShown, user, closeButtonRef, onClose }: ProfileCardProps) {
+export function ProfileCard({
+  isShown,
+  user,
+  closeButtonRef,
+  editButtonRef,
+  onClose,
+  onEdit,
+}: ProfileCardProps) {
   const titleId = useId();
-  const editButton = user.isGuest ? undefined : <EditButton />;
+  const editButton = user.isGuest ? undefined : <EditButton ref={editButtonRef} onClick={onEdit} />;
   const emailLine = user.isGuest ? <GuestNote /> : <EmailText email={user.email} />;
 
   return (
@@ -30,40 +38,18 @@ export function ProfileCard({ isShown, user, closeButtonRef, onClose }: ProfileC
       data-testid="profile-card"
       className={`${POPUP_BELOW_PROFILE_MENU} flex w-[500px] max-w-[calc(100vw-32px)] flex-col gap-[38px] px-6 py-8 sm:px-10 sm:py-[45px] ${popupVisibility(isShown)}`}
     >
-      <ProfileCardTitle titleId={titleId} closeButtonRef={closeButtonRef} onClose={onClose} />
+      <PopupTitle
+        title="Profil"
+        titleId={titleId}
+        closeButtonRef={closeButtonRef}
+        onClose={onClose}
+      />
       <div className="flex justify-center">
-        <AvatarPicture picture={user.picture} size={PICTURE_SIZE} />
+        <AvatarPicture picture={user.picture} size={PROFILE_PICTURE_SIZE} />
       </div>
       <NameAndStatus fullName={user.fullName} editButton={editButton} />
       <EmailAddress>{emailLine}</EmailAddress>
     </section>
-  );
-}
-
-function ProfileCardTitle({
-  titleId,
-  closeButtonRef,
-  onClose,
-}: {
-  titleId: string;
-  closeButtonRef: Ref<HTMLButtonElement>;
-  onClose: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-between">
-      <h2 id={titleId} className="text-2xl leading-[33px] font-bold text-black">
-        Profil
-      </h2>
-      <button
-        ref={closeButtonRef}
-        type="button"
-        aria-label="Schließen"
-        onClick={onClose}
-        className={ROUND_ICON_BUTTON}
-      >
-        <CloseIcon className="size-6" />
-      </button>
-    </div>
   );
 }
 
@@ -81,10 +67,12 @@ function NameAndStatus({ fullName, editButton }: { fullName: string; editButton:
   );
 }
 
-function EditButton() {
+function EditButton({ ref, onClick }: { ref: Ref<HTMLButtonElement>; onClick: () => void }) {
   return (
     <button
+      ref={ref}
       type="button"
+      onClick={onClick}
       className={`text-purple-3 hover:text-purple-1 focus-visible:outline-purple-1 relative shrink-0 cursor-pointer rounded-full text-lg leading-[25px] font-semibold transition-[color,scale] duration-200 focus-visible:outline-2 focus-visible:outline-offset-[6px] active:scale-95 motion-reduce:transition-none ${GROWING_HOVER_PILL}`}
     >
       Bearbeiten
