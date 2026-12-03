@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { AuthCard } from "@/components/AuthCard";
+import { Card } from "@/components/Card";
 import { textLink } from "@/components/styles";
 import { LOGIN_PATH } from "@/features/auth";
 
@@ -10,7 +10,7 @@ const CONTACT_EMAIL = "schwab.vitalij@gmail.com";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <AuthCard
+    <Card
       title={title}
       layout="longText"
       backLink={<BackToPreviousPageLink fallbackHref={LOGIN_PATH} />}
@@ -21,7 +21,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
       >
         {children}
       </div>
-    </AuthCard>
+    </Card>
   );
 }
 
