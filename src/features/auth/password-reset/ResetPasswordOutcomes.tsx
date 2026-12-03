@@ -1,9 +1,9 @@
 import Link from "next/link";
 
+import { BackLink } from "@/components/BackLink";
 import { primaryButton, primaryButtonLink } from "@/components/styles";
 
 import { AuthCard } from "../card/AuthCard";
-import { BackLink } from "../card/BackLink";
 import type { EmailLink } from "../session/emailLink";
 import { FormMessage } from "../form/FormMessage";
 import { type NewPasswordOutcomes, ResetPasswordForm } from "./ResetPasswordForm";

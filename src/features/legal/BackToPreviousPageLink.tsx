@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 
-import { BackLink } from "@/features/auth";
+import { BackLink } from "@/components/BackLink";
 import { canGoBackInApp } from "@/lib/history";
 
 const MAIN_MOUSE_BUTTON = 0;
