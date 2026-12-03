@@ -2,7 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 
 import type { Schema } from "@/lib/api";
 
-import { type EmailLink, readEmailLink } from "./emailLink";
+import { type EmailLink, readEmailLink, sendOncePerLink } from "./emailLink";
 
 const UID = "MQ";
 const TOKEN = "cz8k1x-0f3b5c7d9e1a2b4c6d8e0f1a2b3c4d5e";
@@ -36,8 +36,39 @@ describe("readEmailLink", () => {
 });
 
 describe("EmailLink", () => {
-  it("fits both the email verification and the password reset link the backend expects", () => {
+  it("fits the email verification, password reset and email change links the backend expects", () => {
     expectTypeOf<EmailLink>().toEqualTypeOf<Schema<"VerifyEmailRequest">>();
     expectTypeOf<EmailLink>().toEqualTypeOf<Schema<"PasswordResetLinkRequest">>();
+    expectTypeOf<EmailLink>().toEqualTypeOf<Schema<"EmailChangeConfirmRequest">>();
+  });
+});
+
+describe("sendOncePerLink", () => {
+  function sendingCounted() {
+    const sentLinks: EmailLink[] = [];
+    const sendOnce = sendOncePerLink(async (link) => {
+      sentLinks.push(link);
+      return { ok: true };
+    });
+    return { sendOnce, sentLinks };
+  }
+
+  it("sends the same link only once, however often it is asked", async () => {
+    const { sendOnce, sentLinks } = sendingCounted();
+    const link = { uid: UID, token: TOKEN };
+
+    const answers = await Promise.all([sendOnce(link), sendOnce({ ...link })]);
+
+    expect(answers).toEqual([{ ok: true }, { ok: true }]);
+    expect(sentLinks).toEqual([link]);
+  });
+
+  it("sends another link again", async () => {
+    const { sendOnce, sentLinks } = sendingCounted();
+
+    await sendOnce({ uid: UID, token: TOKEN });
+    await sendOnce({ uid: "Mg", token: TOKEN });
+
+    expect(sentLinks).toHaveLength(2);
   });
 });

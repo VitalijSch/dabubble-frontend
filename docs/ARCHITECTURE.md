@@ -49,7 +49,8 @@ features/auth/
   sign-up/         Create an account and choose the avatar
   password-reset/  Ask for the reset email, set the new password
   verify-email/    Open the link from the verification email
-  card/            Card frame, layout, back links, notices
+  confirm-email-change/  Open the link sent to a new email address
+  card/            Card frame, layout, back links, notices, email link page
   form/            Fields, field checks, icons, styles
   session/         Routes, cookies, email link
 ```

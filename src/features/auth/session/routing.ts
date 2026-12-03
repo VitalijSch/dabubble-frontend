@@ -8,7 +8,8 @@ export const SIGN_UP_PATH = "/sign-up";
 export const AVATAR_PATH = `${SIGN_UP_PATH}/avatar`;
 export const IMPRINT_PATH = "/imprint";
 export const PRIVACY_POLICY_PATH = "/privacy-policy";
-export const VERIFY_EMAIL_PATH = "/verify-email";
+const VERIFY_EMAIL_PATH = "/verify-email";
+const CONFIRM_EMAIL_CHANGE_PATH = "/confirm-email-change";
 export const FORGOT_PASSWORD_PATH = "/forgot-password";
 export const RESET_PASSWORD_PATH = "/reset-password";
 const GOOGLE_LOGIN_PATH = `${LOGIN_PATH}/google`;
@@ -17,9 +18,12 @@ const GUEST_ONLY_PATHS = [LOGIN_PATH, SIGN_UP_PATH, FORGOT_PASSWORD_PATH, RESET_
 
 const PUBLIC_PATHS = [IMPRINT_PATH, PRIVACY_POLICY_PATH];
 
+const EMAIL_LINK_PATHS = [VERIFY_EMAIL_PATH, CONFIRM_EMAIL_CHANGE_PATH];
+
 const PATHS_WITHOUT_SIGN_UP_PROMPT = [
   SIGN_UP_PATH,
   VERIFY_EMAIL_PATH,
+  CONFIRM_EMAIL_CHANGE_PATH,
   GOOGLE_LOGIN_PATH,
   FORGOT_PASSWORD_PATH,
   RESET_PASSWORD_PATH,
@@ -35,7 +39,8 @@ export function getAuthRedirect(
   { pathname, searchParams }: Page,
   isLoggedIn: boolean,
 ): string | undefined {
-  if (pathname === VERIFY_EMAIL_PATH) return redirectWithoutEmailLink(searchParams, isLoggedIn);
+  if (EMAIL_LINK_PATHS.includes(pathname))
+    return redirectWithoutEmailLink(searchParams, isLoggedIn);
   if (isUnderAnyOf(pathname, PUBLIC_PATHS)) return undefined;
   if (isUnderAnyOf(pathname, GUEST_ONLY_PATHS)) return isLoggedIn ? HOME_PATH : undefined;
   return isLoggedIn ? undefined : LOGIN_PATH;

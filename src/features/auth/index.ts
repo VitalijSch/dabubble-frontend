@@ -3,6 +3,7 @@ export { AuthLayout } from "./card/AuthLayout";
 export { AvatarStep } from "./sign-up/AvatarStep";
 export { BackLink } from "./card/BackLink";
 export { checkEmail, EMAIL_INVALID, EMAIL_MISSING, hasErrors } from "./form/fieldChecks";
+export { EmailChangeConfirmation } from "./confirm-email-change/EmailChangeConfirmation";
 export { EmailVerification } from "./verify-email/EmailVerification";
 export { explainFieldMessages } from "./form/backendMessages";
 export { fetchCsrfCookie } from "./session/csrfCookie";

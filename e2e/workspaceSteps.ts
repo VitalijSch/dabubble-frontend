@@ -54,6 +54,15 @@ export async function mockEmailChange(page: Page, answer: MockedAnswer) {
   );
 }
 
+export function mockEmailChangeConfirmation(page: Page, answer: MockedAnswer) {
+  return answerLikeDjango(
+    page,
+    "/api/v1/me/email/confirm/",
+    (request): unknown => request.postDataJSON(),
+    answer,
+  );
+}
+
 export async function openAppAs(page: Page, user: typeof LOGGED_IN_USER) {
   await mockMe(page, { status: OK, body: user });
   await page.goto("/");

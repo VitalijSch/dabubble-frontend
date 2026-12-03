@@ -25,3 +25,17 @@ export function readEmailLink(query: PageQuery): EmailLinkReading {
 export function keyOfLink({ uid, token }: EmailLink): string {
   return `${uid}/${token}`;
 }
+
+export type EmailLinkResult = { ok: true } | { ok: false; message: string };
+
+export type SendLink = (link: EmailLink) => Promise<EmailLinkResult>;
+
+export function sendOncePerLink(send: SendLink): SendLink {
+  const resultOfLink = new Map<string, Promise<EmailLinkResult>>();
+  return function startOrJoinSending(link) {
+    const key = keyOfLink(link);
+    const result = resultOfLink.get(key) ?? send(link);
+    resultOfLink.set(key, result);
+    return result;
+  };
+}
