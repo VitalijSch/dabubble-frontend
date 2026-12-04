@@ -4,7 +4,7 @@ import { boxOf } from "./boxes";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP, PHONE } from "./viewports";
-import { openAppAs, workspaceMenuTab } from "./workspaceSteps";
+import { openAppAs, workspaceMenu, workspaceMenuTab } from "./workspaceSteps";
 
 const FIGMA_TAB_TOP = DESKTOP.height / 2 + 41;
 
@@ -28,4 +28,38 @@ test("the workspace menu tab is hidden on a phone", async ({ page }) => {
   await openAppAs(page, LOGGED_IN_USER);
 
   await expect(workspaceMenuTab(page)).toBeHidden();
+});
+
+test("clicking the tab hides the workspace menu", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await workspaceMenuTab(page).click();
+
+  await expect(workspaceMenu(page)).toBeHidden();
+  await expect(workspaceMenuTab(page)).toHaveText("Workspace-Menü öffnen");
+  await expect(workspaceMenuTab(page)).toHaveAttribute("aria-expanded", "false");
+});
+
+test("clicking the tab again shows the workspace menu", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await workspaceMenuTab(page).click();
+  await workspaceMenuTab(page).click();
+
+  await expect(workspaceMenu(page)).toBeVisible();
+  await expect(workspaceMenuTab(page)).toHaveText("Workspace-Menü schließen");
+  await expect(workspaceMenuTab(page)).toHaveAttribute("aria-expanded", "true");
+});
+
+test("a workspace menu closed on a desktop shows again on a phone", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  await workspaceMenuTab(page).click();
+  await expect(workspaceMenu(page)).toBeHidden();
+
+  await page.setViewportSize(PHONE);
+
+  await expect(workspaceMenu(page)).toBeVisible();
 });

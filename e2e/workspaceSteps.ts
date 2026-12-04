@@ -24,7 +24,7 @@ export const channelInList = (page: Page, channel: string) =>
     .getByRole("list", { name: "Channels" })
     .getByRole("button", { name: channel });
 export const workspaceMenuTab = (page: Page) =>
-  page.getByRole("button", { name: "Workspace-Menü schließen" });
+  page.getByRole("button", { name: /^Workspace-Menü (schließen|öffnen)$/ });
 export const dropdownButton = (page: Page) => page.getByRole("button", { name: "Profilmenü" });
 export const dropdown = (page: Page) => page.getByTestId("profile-dropdown");
 export const dimmedPage = (page: Page) => page.getByTestId("dimmed-page");

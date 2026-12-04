@@ -1,11 +1,11 @@
 import { ChannelsMenu } from "./ChannelsMenu";
 import { DirectMessagesMenu } from "./DirectMessagesMenu";
-import { WorkspaceMenuTab } from "./WorkspaceMenuTab";
+import { HidableWorkspaceMenu } from "./HidableWorkspaceMenu";
 import { WorkspaceTitle } from "./WorkspaceTitle";
 
 export function WorkspaceMenu() {
   return (
-    <>
+    <HidableWorkspaceMenu>
       <nav
         aria-label="Workspace-Menü"
         className="flex min-h-0 w-full flex-col gap-[25px] rounded-[30px] bg-white px-[30px] py-8 md:w-[366px]"
@@ -16,7 +16,6 @@ export function WorkspaceMenu() {
           <DirectMessagesMenu />
         </div>
       </nav>
-      <WorkspaceMenuTab />
-    </>
+    </HidableWorkspaceMenu>
   );
 }
