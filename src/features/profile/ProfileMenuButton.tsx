@@ -1,8 +1,7 @@
 import type { Ref } from "react";
 
+import { GROWING_HOVER_CIRCLE } from "@/components/hoverBackgrounds";
 import { ArrowDownIcon } from "@/components/icons";
-
-import { GROWING_HOVER_CIRCLE } from "./hoverBackgrounds";
 
 export function ProfileMenuButton({
   ref,
