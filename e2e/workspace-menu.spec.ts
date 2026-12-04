@@ -6,6 +6,8 @@ import { logIn } from "./session";
 import { DESKTOP } from "./viewports";
 import {
   addChannelButton,
+  addChannelRow,
+  channelInList,
   newMessageButton,
   openAppAs,
   workspaceLogo,
@@ -62,4 +64,23 @@ test("the channels heading sits below the title row at 1920 × 1080", async ({ p
   const button = await boxOf(addChannelButton(page));
   expect(button.width).toBeCloseTo(30, 0);
   expect(await positionInside(menu, addChannelButton(page))).toEqual({ x: 306, y: 125 });
+});
+
+test("the channel list shows the open channel and a row to add a channel", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(channelInList(page, "Entwicklerteam")).toHaveAttribute("aria-current", "page");
+  await expect(addChannelRow(page)).toBeVisible();
+});
+
+test("the channel list sits below the channels heading at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  expect(await positionInside(menu, channelInList(page, "Entwicklerteam"))).toEqual({
+    x: 55,
+    y: 188,
+  });
+  expect(await positionInside(menu, addChannelRow(page))).toEqual({ x: 65, y: 234 });
 });

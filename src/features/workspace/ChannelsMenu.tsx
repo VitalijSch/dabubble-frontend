@@ -1,6 +1,8 @@
 import { GROWING_HOVER_FILL } from "@/components/hoverBackgrounds";
 import { AddIcon, ArrowDropDownIcon, WorkspacesIcon } from "@/components/icons";
 
+import { ChannelList } from "./ChannelList";
+
 export function ChannelsMenu() {
   return (
     <section className="flex flex-col gap-[25px]">
@@ -14,6 +16,7 @@ export function ChannelsMenu() {
         </h3>
         <AddChannelButton />
       </div>
+      <ChannelList />
     </section>
   );
 }

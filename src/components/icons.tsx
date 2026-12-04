@@ -130,3 +130,17 @@ export const WorkspacesIcon = (props: IconProps) => (
 export const AddIcon = (props: IconProps) => (
   <MaterialSymbol {...props} d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
 );
+
+export const TagIcon = (props: IconProps) => (
+  <MaterialSymbol
+    {...props}
+    d="m240-160 40-160H120l20-80h160l40-160H180l20-80h160l40-160h80l-40 160h160l40-160h80l-40 160h160l-20 80H660l-40 160h160l-20 80H600l-40 160h-80l40-160H360l-40 160h-80Zm140-240h160l40-160H420l-40 160Z"
+  />
+);
+
+export const AddCircleIcon = (props: IconProps) => (
+  <MaterialSymbol
+    {...props}
+    d="M440-280h80v-160h160v-80H520v-160h-80v160H280v80h160v160Zm40 200q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"
+  />
+);
