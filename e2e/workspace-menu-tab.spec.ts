@@ -6,6 +6,7 @@ import { logIn } from "./session";
 import { DESKTOP, PHONE } from "./viewports";
 import { openAppAs, workspaceMenu, workspaceMenuTab } from "./workspaceSteps";
 
+const PURPLE_1 = "rgb(68, 77, 242)";
 const FIGMA_TAB_TOP = DESKTOP.height / 2 + 41;
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -62,4 +63,25 @@ test("a workspace menu closed on a desktop shows again on a phone", async ({ pag
   await page.setViewportSize(PHONE);
 
   await expect(workspaceMenu(page)).toBeVisible();
+});
+
+test("hovering the tab turns its label purple", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await workspaceMenuTab(page).hover();
+
+  await expect(workspaceMenuTab(page)).toHaveCSS("color", PURPLE_1);
+});
+
+test("the tab shows a purple outline when reached with the keyboard", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await workspaceMenuTab(page).focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+
+  await expect(workspaceMenuTab(page)).toBeFocused();
+  await expect(workspaceMenuTab(page)).toHaveCSS("outline-color", PURPLE_1);
 });
