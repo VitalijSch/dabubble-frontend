@@ -3,7 +3,13 @@ import { expect, test } from "@playwright/test";
 import { boxOf, positionInside } from "./boxes";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
-import { DESKTOP } from "./viewports";
+import {
+  DESKTOP,
+  expectNoHorizontalScroll,
+  expectNoVerticalScroll,
+  LAPTOP,
+  PHONE,
+} from "./viewports";
 import {
   addChannelButton,
   addChannelRow,
@@ -158,4 +164,35 @@ test("each person in the direct message list shows whether they are online", asy
   const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
   await expect(sofia.getByRole("img", { name: "Online" })).toBeVisible();
   await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
+});
+
+test("on a 1440 × 900 laptop the menu fits the screen without the page scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize(LAPTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  const menu = await boxOf(workspaceMenu(page));
+  expect(menu.y + menu.height).toBeCloseTo(LAPTOP.height - 25, 0);
+  await expectNoVerticalScroll(page);
+});
+
+test("on a 1440 × 900 laptop the last person can be scrolled into the menu", async ({ page }) => {
+  await page.setViewportSize(LAPTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const lastPerson = directMessageList(page).getByRole("button", { name: "Steffen Hoffmann" });
+
+  await lastPerson.scrollIntoViewIfNeeded();
+
+  const menu = await boxOf(workspaceMenu(page));
+  const person = await boxOf(lastPerson);
+  expect(person.y + person.height).toBeLessThanOrEqual(menu.y + menu.height);
+});
+
+test("the workspace menu does not overflow on a phone", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expectNoHorizontalScroll(page);
+  await expectNoVerticalScroll(page);
 });
