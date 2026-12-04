@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { boxOf } from "./boxes";
+import { boxOf, positionInside } from "./boxes";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP } from "./viewports";
-import { openAppAs, workspaceMenu } from "./workspaceSteps";
+import { newMessageButton, openAppAs, workspaceLogo, workspaceMenu } from "./workspaceSteps";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await logIn(context, baseURL);
@@ -19,4 +19,22 @@ test("the workspace menu matches the Figma position at 1920 × 1080", async ({ p
   expect(menu.width).toBeCloseTo(366, 0);
   expect(menu.y + menu.height).toBeCloseTo(DESKTOP.height - 25, 0);
   expect(menu.height).toBeCloseTo(940, 0);
+});
+
+test("the workspace menu shows the workspace and a button for a new message", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("heading", { name: "Devspace" })).toBeVisible();
+  await expect(newMessageButton(page)).toBeVisible();
+});
+
+test("the workspace title row matches the Figma at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  expect(await positionInside(menu, workspaceLogo(page))).toEqual({ x: 30, y: 32 });
+  const button = await boxOf(newMessageButton(page));
+  expect(button.width).toBeCloseTo(40, 0);
+  expect(menu.x + menu.width - (button.x + button.width)).toBeCloseTo(30, 0);
 });

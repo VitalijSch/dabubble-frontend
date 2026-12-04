@@ -6,6 +6,9 @@ import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSte
 export const profileMenu = (page: Page) => page.getByTestId("profile-menu");
 export const workspaceMenu = (page: Page) =>
   page.getByRole("navigation", { name: "Workspace-Menü" });
+export const workspaceLogo = (page: Page) => workspaceMenu(page).getByTestId("workspace-logo");
+export const newMessageButton = (page: Page) =>
+  workspaceMenu(page).getByRole("button", { name: "Neue Nachricht" });
 export const dropdownButton = (page: Page) => page.getByRole("button", { name: "Profilmenü" });
 export const dropdown = (page: Page) => page.getByTestId("profile-dropdown");
 export const dimmedPage = (page: Page) => page.getByTestId("dimmed-page");
