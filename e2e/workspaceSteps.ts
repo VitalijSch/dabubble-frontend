@@ -9,6 +9,8 @@ export const workspaceMenu = (page: Page) =>
 export const workspaceLogo = (page: Page) => workspaceMenu(page).getByTestId("workspace-logo");
 export const newMessageButton = (page: Page) =>
   workspaceMenu(page).getByRole("button", { name: "Neue Nachricht" });
+export const addChannelButton = (page: Page) =>
+  workspaceMenu(page).getByRole("button", { name: "Channel hinzufügen" });
 export const dropdownButton = (page: Page) => page.getByRole("button", { name: "Profilmenü" });
 export const dropdown = (page: Page) => page.getByTestId("profile-dropdown");
 export const dimmedPage = (page: Page) => page.getByTestId("dimmed-page");

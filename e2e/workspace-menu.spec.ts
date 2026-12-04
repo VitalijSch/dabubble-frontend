@@ -4,7 +4,13 @@ import { boxOf, positionInside } from "./boxes";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP } from "./viewports";
-import { newMessageButton, openAppAs, workspaceLogo, workspaceMenu } from "./workspaceSteps";
+import {
+  addChannelButton,
+  newMessageButton,
+  openAppAs,
+  workspaceLogo,
+  workspaceMenu,
+} from "./workspaceSteps";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await logIn(context, baseURL);
@@ -37,4 +43,23 @@ test("the workspace title row matches the Figma at 1920 × 1080", async ({ page 
   const button = await boxOf(newMessageButton(page));
   expect(button.width).toBeCloseTo(40, 0);
   expect(menu.x + menu.width - (button.x + button.width)).toBeCloseTo(30, 0);
+});
+
+test("the workspace menu shows the channels heading with a button to add a channel", async ({
+  page,
+}) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("heading", { name: "Channels" })).toBeVisible();
+  await expect(addChannelButton(page)).toBeVisible();
+});
+
+test("the channels heading sits below the title row at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  const button = await boxOf(addChannelButton(page));
+  expect(button.width).toBeCloseTo(30, 0);
+  expect(await positionInside(menu, addChannelButton(page))).toEqual({ x: 306, y: 125 });
 });

@@ -1,3 +1,4 @@
+import { ChannelsMenu } from "./ChannelsMenu";
 import { WorkspaceTitle } from "./WorkspaceTitle";
 
 export function WorkspaceMenu() {
@@ -7,6 +8,7 @@ export function WorkspaceMenu() {
       className="flex w-full flex-col gap-[25px] rounded-[30px] bg-white px-[30px] py-8 md:w-[366px]"
     >
       <WorkspaceTitle />
+      <ChannelsMenu />
     </nav>
   );
 }
