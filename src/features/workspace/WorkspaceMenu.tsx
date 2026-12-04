@@ -1,4 +1,5 @@
 import { ChannelsMenu } from "./ChannelsMenu";
+import { DirectMessagesMenu } from "./DirectMessagesMenu";
 import { WorkspaceTitle } from "./WorkspaceTitle";
 
 export function WorkspaceMenu() {
@@ -9,6 +10,7 @@ export function WorkspaceMenu() {
     >
       <WorkspaceTitle />
       <ChannelsMenu />
+      <DirectMessagesMenu />
     </nav>
   );
 }

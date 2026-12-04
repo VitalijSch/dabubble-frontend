@@ -9,6 +9,8 @@ import {
   addChannelRow,
   channelInList,
   channelsToggle,
+  directMessageList,
+  directMessagesToggle,
   newMessageButton,
   openAppAs,
   workspaceLogo,
@@ -105,4 +107,39 @@ test("clicking the closed channels heading opens the channel list again", async 
 
   await expect(channelsToggle(page)).toHaveAttribute("aria-expanded", "true");
   await expect(channelInList(page, "Entwicklerteam")).toBeVisible();
+});
+
+test("the direct message list starts with yourself, then the other people", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(
+    workspaceMenu(page).getByRole("heading", { name: "Direktnachrichten" }),
+  ).toBeVisible();
+  await expect(directMessageList(page).getByRole("button")).toHaveText([
+    "Frederik Beck (Du)",
+    "Sofia Müller",
+    "Noah Braun",
+    "Elise Roth",
+    "Elias Neumann",
+    "Steffen Hoffmann",
+  ]);
+});
+
+test("clicking the direct messages heading closes the direct message list", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await directMessagesToggle(page).click();
+
+  await expect(directMessagesToggle(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(directMessageList(page)).toBeHidden();
+});
+
+test("the direct message list sits below the channels at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  const you = directMessageList(page).getByRole("button", { name: "Frederik Beck (Du)" });
+  expect(await positionInside(menu, you)).toEqual({ x: 55, y: 363 });
+  expect((await boxOf(you)).height).toBeCloseTo(58, 0);
 });

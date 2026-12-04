@@ -15,6 +15,10 @@ export const addChannelRow = (page: Page) =>
   workspaceMenu(page).getByRole("button").filter({ hasText: "Channel hinzufügen" });
 export const channelsToggle = (page: Page) =>
   workspaceMenu(page).getByRole("button", { name: "Channels", exact: true });
+export const directMessagesToggle = (page: Page) =>
+  workspaceMenu(page).getByRole("button", { name: "Direktnachrichten", exact: true });
+export const directMessageList = (page: Page) =>
+  workspaceMenu(page).getByRole("list", { name: "Direktnachrichten" });
 export const channelInList = (page: Page, channel: string) =>
   workspaceMenu(page)
     .getByRole("list", { name: "Channels" })
