@@ -1,14 +1,17 @@
 import { GROWING_HOVER_FILL } from "@/components/hoverBackgrounds";
+import type { AvatarId } from "@/lib/avatars";
 
-type SamplePerson = { name: string; isYou: boolean };
+import { PersonAvatar } from "./PersonAvatar";
+
+type SamplePerson = { name: string; isYou: boolean; avatar: AvatarId; isOnline: boolean };
 
 const SAMPLE_PEOPLE: readonly SamplePerson[] = [
-  { name: "Frederik Beck", isYou: true },
-  { name: "Sofia Müller", isYou: false },
-  { name: "Noah Braun", isYou: false },
-  { name: "Elise Roth", isYou: false },
-  { name: "Elias Neumann", isYou: false },
-  { name: "Steffen Hoffmann", isYou: false },
+  { name: "Frederik Beck", isYou: true, avatar: "avatar_2", isOnline: true },
+  { name: "Sofia Müller", isYou: false, avatar: "avatar_1", isOnline: true },
+  { name: "Noah Braun", isYou: false, avatar: "avatar_6", isOnline: true },
+  { name: "Elise Roth", isYou: false, avatar: "avatar_5", isOnline: false },
+  { name: "Elias Neumann", isYou: false, avatar: "avatar_3", isOnline: true },
+  { name: "Steffen Hoffmann", isYou: false, avatar: "avatar_4", isOnline: true },
 ];
 
 export function DirectMessageList() {
@@ -29,8 +32,9 @@ function PersonButton({ person }: { person: SamplePerson }) {
   return (
     <button
       type="button"
-      className={`hover:text-purple-1 focus-visible:outline-purple-1 relative flex h-[58px] w-fit cursor-pointer items-center gap-[15px] rounded-full px-5 text-lg leading-[25px] text-black transition-colors focus-visible:outline-2 ${GROWING_HOVER_FILL}`}
+      className={`hover:text-purple-1 focus-visible:outline-purple-1 relative flex h-[58px] w-fit cursor-pointer items-center gap-[15px] rounded-full px-5 py-1 text-lg leading-[25px] text-black transition-colors focus-visible:outline-2 ${GROWING_HOVER_FILL}`}
     >
+      <PersonAvatar avatar={person.avatar} isOnline={person.isOnline} />
       <span className="relative">{shownName}</span>
     </button>
   );

@@ -143,3 +143,19 @@ test("the direct message list sits below the channels at 1920 × 1080", async ({
   expect(await positionInside(menu, you)).toEqual({ x: 55, y: 363 });
   expect((await boxOf(you)).height).toBeCloseTo(58, 0);
 });
+
+test("each person in the direct message list shows their avatar", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  const sofia = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
+  await expect(sofia.locator("img")).toHaveAttribute("src", /avatar_1\.png/);
+});
+
+test("each person in the direct message list shows whether they are online", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  const sofia = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
+  const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
+  await expect(sofia.getByRole("img", { name: "Online" })).toBeVisible();
+  await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
+});
