@@ -4,6 +4,8 @@ import { LOGGED_IN_USER, mockCsrf, mockMe, OK } from "./loginSteps";
 import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSteps";
 
 export const profileMenu = (page: Page) => page.getByTestId("profile-menu");
+export const workspaceMenu = (page: Page) =>
+  page.getByRole("navigation", { name: "Workspace-Menü" });
 export const dropdownButton = (page: Page) => page.getByRole("button", { name: "Profilmenü" });
 export const dropdown = (page: Page) => page.getByTestId("profile-dropdown");
 export const dimmedPage = (page: Page) => page.getByTestId("dimmed-page");

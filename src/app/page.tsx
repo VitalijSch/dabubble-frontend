@@ -1,10 +1,12 @@
-import { WorkspaceHeader } from "@/features/workspace";
+import { WorkspaceHeader, WorkspaceMenu } from "@/features/workspace";
 
 export default function ChatPage() {
   return (
     <div className="bg-surface flex min-h-dvh flex-col">
       <WorkspaceHeader />
-      <main className="flex flex-1 flex-col" />
+      <main className="flex flex-1 flex-col p-4 md:flex-row md:px-5 md:pt-5 md:pb-[25px]">
+        <WorkspaceMenu />
+      </main>
     </div>
   );
 }
