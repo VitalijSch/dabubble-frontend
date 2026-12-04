@@ -4,3 +4,5 @@ const GROWING_HOVER_BACKGROUND =
 export const GROWING_HOVER_CIRCLE = `${GROWING_HOVER_BACKGROUND} before:-inset-[7px]`;
 
 export const GROWING_HOVER_PILL = `${GROWING_HOVER_BACKGROUND} before:-inset-x-3 before:-inset-y-1.5`;
+
+export const GROWING_HOVER_FILL = `${GROWING_HOVER_BACKGROUND} before:inset-0`;

@@ -70,7 +70,8 @@ test("the skeleton sits where the profile menu will be at 1920 × 1080", async (
 
 test("the avatar stays a skeleton until its picture has loaded", async ({ page }) => {
   const picture = await holdPicture(page, "avatar_2.png");
-  await openAppAs(page, LOGGED_IN_USER);
+  await mockMe(page, { status: OK, body: LOGGED_IN_USER });
+  await page.goto("/", { waitUntil: "commit" });
 
   await expect(profileMenu(page).getByText(LOGGED_IN_USER.full_name)).toBeVisible();
   await expect(profileMenu(page).getByRole("status")).toHaveAccessibleName(PICTURE_LOADING);

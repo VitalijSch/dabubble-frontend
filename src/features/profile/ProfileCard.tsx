@@ -1,8 +1,8 @@
 import { type ReactNode, type Ref, useId } from "react";
 
+import { GROWING_HOVER_PILL } from "@/components/hoverBackgrounds";
 import { MailIcon } from "@/components/icons";
 
-import { GROWING_HOVER_PILL } from "./hoverBackgrounds";
 import type { LoggedInUser } from "./loggedInUserRequests";
 import { POPUP_BELOW_PROFILE_MENU, popupVisibility } from "./popup";
 import { PopupTitle } from "./PopupTitle";

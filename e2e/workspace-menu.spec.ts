@@ -1,0 +1,198 @@
+import { expect, test } from "@playwright/test";
+
+import { boxOf, positionInside } from "./boxes";
+import { LOGGED_IN_USER } from "./loginSteps";
+import { logIn } from "./session";
+import {
+  DESKTOP,
+  expectNoHorizontalScroll,
+  expectNoVerticalScroll,
+  LAPTOP,
+  PHONE,
+} from "./viewports";
+import {
+  addChannelButton,
+  addChannelRow,
+  channelInList,
+  channelsToggle,
+  directMessageList,
+  directMessagesToggle,
+  newMessageButton,
+  openAppAs,
+  workspaceLogo,
+  workspaceMenu,
+} from "./workspaceSteps";
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await logIn(context, baseURL);
+});
+
+test("the workspace menu matches the Figma position at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  const menu = await boxOf(workspaceMenu(page));
+  expect(menu.x).toBeCloseTo(20, 0);
+  expect(menu.width).toBeCloseTo(366, 0);
+  expect(menu.y + menu.height).toBeCloseTo(DESKTOP.height - 25, 0);
+  expect(menu.height).toBeCloseTo(940, 0);
+});
+
+test("the workspace menu shows the workspace and a button for a new message", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("heading", { name: "Devspace" })).toBeVisible();
+  await expect(newMessageButton(page)).toBeVisible();
+});
+
+test("the workspace title row matches the Figma at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  expect(await positionInside(menu, workspaceLogo(page))).toEqual({ x: 30, y: 32 });
+  const button = await boxOf(newMessageButton(page));
+  expect(button.width).toBeCloseTo(40, 0);
+  expect(menu.x + menu.width - (button.x + button.width)).toBeCloseTo(30, 0);
+});
+
+test("the workspace menu shows the channels heading with a button to add a channel", async ({
+  page,
+}) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("heading", { name: "Channels" })).toBeVisible();
+  await expect(addChannelButton(page)).toBeVisible();
+});
+
+test("the channels heading sits below the title row at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  const button = await boxOf(addChannelButton(page));
+  expect(button.width).toBeCloseTo(30, 0);
+  expect(await positionInside(menu, addChannelButton(page))).toEqual({ x: 306, y: 125 });
+});
+
+test("the channel list shows the open channel and a row to add a channel", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(channelInList(page, "Entwicklerteam")).toHaveAttribute("aria-current", "page");
+  await expect(addChannelRow(page)).toBeVisible();
+});
+
+test("the channel list sits below the channels heading at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  expect(await positionInside(menu, channelInList(page, "Entwicklerteam"))).toEqual({
+    x: 55,
+    y: 188,
+  });
+  expect(await positionInside(menu, addChannelRow(page))).toEqual({ x: 65, y: 234 });
+});
+
+test("clicking the channels heading closes the channel list", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await channelsToggle(page).click();
+
+  await expect(channelsToggle(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(channelInList(page, "Entwicklerteam")).toBeHidden();
+  await expect(addChannelRow(page)).toBeHidden();
+});
+
+test("clicking the closed channels heading opens the channel list again", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+  await channelsToggle(page).click();
+  await expect(addChannelRow(page)).toBeHidden();
+
+  await channelsToggle(page).click();
+
+  await expect(channelsToggle(page)).toHaveAttribute("aria-expanded", "true");
+  await expect(channelInList(page, "Entwicklerteam")).toBeVisible();
+});
+
+test("the direct message list starts with yourself, then the other people", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(
+    workspaceMenu(page).getByRole("heading", { name: "Direktnachrichten" }),
+  ).toBeVisible();
+  await expect(directMessageList(page).getByRole("button")).toHaveText([
+    "Frederik Beck (Du)",
+    "Sofia Müller",
+    "Noah Braun",
+    "Elise Roth",
+    "Elias Neumann",
+    "Steffen Hoffmann",
+  ]);
+});
+
+test("clicking the direct messages heading closes the direct message list", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await directMessagesToggle(page).click();
+
+  await expect(directMessagesToggle(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(directMessageList(page)).toBeHidden();
+});
+
+test("the direct message list sits below the channels at 1920 × 1080", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const menu = await boxOf(workspaceMenu(page));
+
+  const you = directMessageList(page).getByRole("button", { name: "Frederik Beck (Du)" });
+  expect(await positionInside(menu, you)).toEqual({ x: 55, y: 363 });
+  expect((await boxOf(you)).height).toBeCloseTo(58, 0);
+});
+
+test("each person in the direct message list shows their avatar", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  const sofia = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
+  await expect(sofia.locator("img")).toHaveAttribute("src", /avatar_1\.png/);
+});
+
+test("each person in the direct message list shows whether they are online", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  const sofia = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
+  const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
+  await expect(sofia.getByRole("img", { name: "Online" })).toBeVisible();
+  await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
+});
+
+test("on a 1440 × 900 laptop the menu fits the screen without the page scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize(LAPTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  const menu = await boxOf(workspaceMenu(page));
+  expect(menu.y + menu.height).toBeCloseTo(LAPTOP.height - 25, 0);
+  await expectNoVerticalScroll(page);
+});
+
+test("on a 1440 × 900 laptop the last person can be scrolled into the menu", async ({ page }) => {
+  await page.setViewportSize(LAPTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const lastPerson = directMessageList(page).getByRole("button", { name: "Steffen Hoffmann" });
+
+  await lastPerson.scrollIntoViewIfNeeded();
+
+  const menu = await boxOf(workspaceMenu(page));
+  const person = await boxOf(lastPerson);
+  expect(person.y + person.height).toBeLessThanOrEqual(menu.y + menu.height);
+});
+
+test("the workspace menu does not overflow on a phone", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expectNoHorizontalScroll(page);
+  await expectNoVerticalScroll(page);
+});
