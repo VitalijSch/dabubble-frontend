@@ -8,6 +8,7 @@ import {
   addChannelButton,
   addChannelRow,
   channelInList,
+  channelsToggle,
   newMessageButton,
   openAppAs,
   workspaceLogo,
@@ -83,4 +84,25 @@ test("the channel list sits below the channels heading at 1920 × 1080", async (
     y: 188,
   });
   expect(await positionInside(menu, addChannelRow(page))).toEqual({ x: 65, y: 234 });
+});
+
+test("clicking the channels heading closes the channel list", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await channelsToggle(page).click();
+
+  await expect(channelsToggle(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(channelInList(page, "Entwicklerteam")).toBeHidden();
+  await expect(addChannelRow(page)).toBeHidden();
+});
+
+test("clicking the closed channels heading opens the channel list again", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+  await channelsToggle(page).click();
+  await expect(addChannelRow(page)).toBeHidden();
+
+  await channelsToggle(page).click();
+
+  await expect(channelsToggle(page)).toHaveAttribute("aria-expanded", "true");
+  await expect(channelInList(page, "Entwicklerteam")).toBeVisible();
 });

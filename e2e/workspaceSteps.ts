@@ -13,6 +13,8 @@ export const addChannelButton = (page: Page) =>
   workspaceMenu(page).getByLabel("Channel hinzufügen");
 export const addChannelRow = (page: Page) =>
   workspaceMenu(page).getByRole("button").filter({ hasText: "Channel hinzufügen" });
+export const channelsToggle = (page: Page) =>
+  workspaceMenu(page).getByRole("button", { name: "Channels", exact: true });
 export const channelInList = (page: Page, channel: string) =>
   workspaceMenu(page)
     .getByRole("list", { name: "Channels" })
