@@ -1,4 +1,5 @@
-import { type FormEvent, useTransition } from "react";
+import { useMutation } from "@tanstack/react-query";
+import type { FormEvent } from "react";
 
 import {
   type AvatarChoice,
@@ -33,6 +34,8 @@ type EditForm = {
   formError?: string;
 };
 
+type ProfileChangesOfUser = { user: LoggedInUser; changes: ProfileChanges };
+
 type EditProfileFormOptions = {
   isShown: boolean;
   user: LoggedInUser;
@@ -49,7 +52,10 @@ export function useEditProfileForm({
   onSaved,
 }: EditProfileFormOptions) {
   const [form, setForm] = useValueStartingFreshWhenShown(isShown, freshFormOf(user));
-  const [isSaving, startTransition] = useTransition();
+  const profileSaving = useMutation({
+    mutationFn: ({ user, changes }: ProfileChangesOfUser) => saveProfileChanges(api, user, changes),
+  });
+  const isSaving = profileSaving.isPending;
   useReleasePreviewMemoryWhenReplaced(previewUrlOf(form.picked));
 
   function type(input: ProfileInput, text: string) {
@@ -89,10 +95,7 @@ export function useEditProfileForm({
   }
 
   function sendChanges(changes: ProfileChanges) {
-    startTransition(async () => {
-      const saving = await saveProfileChanges(api, user, changes);
-      startTransition(() => showSaving(saving));
-    });
+    profileSaving.mutate({ user, changes }, { onSuccess: showSaving });
   }
 
   function showSaving(saving: ProfileSaving) {

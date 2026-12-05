@@ -1,3 +1,4 @@
+import { MutationObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createBackendQueryClient } from "./backendQueryClient";
@@ -78,5 +79,16 @@ describe("createBackendQueryClient", () => {
 
     expect(await result).toBeInstanceOf(Error);
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a change once, even when it fails for now", async () => {
+    const save = loadFailingTimes(Infinity, unreachable);
+    const saving = new MutationObserver(createBackendQueryClient(), { mutationFn: save });
+
+    const result = saving.mutate().catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(PAUSES_UP_TO_SIXTEEN_SECONDS_MS);
+
+    expect(await result).toBeInstanceOf(TemporaryFailure);
+    expect(save).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
-import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { type FocusEvent, type FormEvent, useState } from "react";
 
 import { MailIcon } from "@/components/icons";
 import { primaryButton } from "@/components/styles";
@@ -17,7 +18,10 @@ import { askForPasswordResetEmail } from "./passwordResetRequests";
 import { TextField } from "../form/TextField";
 
 export function ForgotPasswordForm({ onEmailSent }: { onEmailSent: () => void }) {
-  const [isAskingBackend, startTransition] = useTransition();
+  const resetEmailRequest = useMutation({
+    mutationFn: (email: string) => askForPasswordResetEmail(api, email),
+  });
+  const isAskingBackend = resetEmailRequest.isPending;
   const [emailError, setEmailError] = useState<string>();
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
@@ -47,12 +51,11 @@ export function ForgotPasswordForm({ onEmailSent }: { onEmailSent: () => void })
   }
 
   function askForResetEmail(form: HTMLFormElement, email: string) {
-    startTransition(async () => {
-      const result = await askForPasswordResetEmail(api, email);
-      startTransition(() => {
+    resetEmailRequest.mutate(email, {
+      onSuccess: (result) => {
         if (result.ok) onEmailSent();
         else showEmailError(form, result.message);
-      });
+      },
     });
   }
 
