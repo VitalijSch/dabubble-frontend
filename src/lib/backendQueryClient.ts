@@ -14,6 +14,9 @@ export function createBackendQueryClient(): QueryClient {
         refetchOnReconnect: true,
         refetchOnWindowFocus: true,
       },
+      mutations: {
+        retry: false,
+      },
     },
   });
 }

@@ -1,13 +1,13 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
 
 import { api } from "@/lib/api";
 import { useWhenPageHidden } from "@/lib/pageHidden";
 
 import { leaveApp } from "../session/openApp";
-import { logOut } from "./logOutRequests";
+import { logOut, type LogOutResult } from "./logOutRequests";
 
 export type LogOutState =
   { kind: "idle" } | { kind: "pending" } | { kind: "failed"; message: string };
@@ -19,16 +19,22 @@ const PENDING: LogOutState = { kind: "pending" };
 
 export function useLogOut(): LogOut {
   const router = useRouter();
-  const [state, setState] = useState(IDLE);
-  const startOver = useCallback(() => setState(IDLE), []);
-  useWhenPageHidden(startOver);
+  const logOutRequest = useMutation({ mutationFn: () => logOut(api) });
+  useWhenPageHidden(logOutRequest.reset);
 
-  const logOutAndLeaveApp = async () => {
-    setState(PENDING);
-    const result = await logOut(api);
-    if (result.ok) return leaveApp(router);
-    setState({ kind: "failed", message: result.message });
-  };
+  function logOutAndLeaveApp() {
+    logOutRequest.mutate(undefined, {
+      onSuccess: (result) => {
+        if (result.ok) leaveApp(router);
+      },
+    });
+  }
 
-  return { state, start: () => void logOutAndLeaveApp() };
+  return { state: stateOf(logOutRequest.isPending, logOutRequest.data), start: logOutAndLeaveApp };
+}
+
+function stateOf(isPending: boolean, result: LogOutResult | undefined): LogOutState {
+  if (isPending || result?.ok === true) return PENDING;
+  if (result === undefined) return IDLE;
+  return { kind: "failed", message: result.message };
 }

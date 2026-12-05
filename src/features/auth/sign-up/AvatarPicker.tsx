@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useCallback, useState, useTransition } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { type FormEvent, useCallback, useState } from "react";
 
 import {
   type AvatarChoice,
@@ -29,7 +30,10 @@ export function AvatarPicker({
   const [choice, setChoice] = useState<AvatarChoice>();
   const [uploadError, setUploadError] = useState<string>();
   const [formError, setFormError] = useState<string>();
-  const [isCreatingAccount, startTransition] = useTransition();
+  const accountCreation = useMutation({
+    mutationFn: (avatar: AvatarFields) => createAccount(api, details, avatar),
+  });
+  const isCreatingAccount = accountCreation.isPending;
   useReleasePreviewMemoryWhenReplaced(previewUrlOf(choice));
   const forgetMessages = useCallback(() => {
     setUploadError(undefined);
@@ -50,11 +54,7 @@ export function AvatarPicker({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!choice || isCreatingAccount) return;
-    const avatar = toAvatarFields(choice);
-    startTransition(async () => {
-      const result = await createAccount(api, details, avatar);
-      startTransition(() => showOutcome(result));
-    });
+    accountCreation.mutate(toAvatarFields(choice), { onSuccess: showOutcome });
   }
 
   function showOutcome(result: CreateAccountResult) {

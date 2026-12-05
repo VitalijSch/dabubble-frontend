@@ -1,7 +1,8 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { type FocusEvent, type FormEvent, type MouseEvent, useState, useTransition } from "react";
+import { type FocusEvent, type FormEvent, type MouseEvent, useState } from "react";
 
 import { MailIcon } from "@/components/icons";
 import { api } from "@/lib/api";
@@ -32,7 +33,10 @@ export function LoginForm() {
 
 function LoginFormFields() {
   const router = useRouter();
-  const [isAskingBackend, startTransition] = useTransition();
+  const logInRequest = useMutation({ mutationFn: (details: LoginDetails) => logIn(api, details) });
+  const guestLoginRequest = useMutation({ mutationFn: () => logInAsGuest(api) });
+  const isOpeningApp = logInRequest.data?.ok === true || guestLoginRequest.data?.ok === true;
+  const isAskingBackend = logInRequest.isPending || guestLoginRequest.isPending || isOpeningApp;
   const [errors, setErrors] = useState<LoginErrors>({});
   const [formError, setFormError] = useState<string>();
   const shownErrors = errorsShownOnFields(errors, formError);
@@ -68,12 +72,11 @@ function LoginFormFields() {
   }
 
   function logInThenOpenApp(form: HTMLFormElement, details: LoginDetails) {
-    startTransition(async () => {
-      const result = await logIn(api, details);
-      startTransition(() => {
+    logInRequest.mutate(details, {
+      onSuccess: (result) => {
         if (result.ok) openApp(router, "member");
         else showErrors(form, result.fieldErrors, result.formError);
-      });
+      },
     });
   }
 
@@ -84,12 +87,11 @@ function LoginFormFields() {
   }
 
   function logInAsGuestThenOpenApp(form: HTMLFormElement) {
-    startTransition(async () => {
-      const result = await logInAsGuest(api);
-      startTransition(() => {
+    guestLoginRequest.mutate(undefined, {
+      onSuccess: (result) => {
         if (result.ok) openApp(router, "guest");
         else showErrors(form, {}, result.message);
-      });
+      },
     });
   }
 

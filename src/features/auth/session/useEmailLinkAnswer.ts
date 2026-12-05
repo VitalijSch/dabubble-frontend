@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import type { EmailLink, EmailLinkResult, SendLink } from "./emailLink";
 
@@ -8,21 +9,16 @@ export type EmailLinkAnswer =
 const WAITING: EmailLinkAnswer = { kind: "waiting" };
 
 export function useEmailLinkAnswer({ uid, token }: EmailLink, sendOnce: SendLink): EmailLinkAnswer {
-  const [answer, setAnswer] = useState(WAITING);
+  const { mutate: sendLink, data: result } = useMutation({ mutationFn: sendOnce });
 
   useEffect(() => {
-    let isStillWanted = true;
-    void sendOnce({ uid, token }).then((result) => {
-      if (isStillWanted) setAnswer(answerAfter(result));
-    });
-    return () => {
-      isStillWanted = false;
-    };
-  }, [uid, token, sendOnce]);
+    sendLink({ uid, token });
+  }, [uid, token, sendLink]);
 
-  return answer;
+  return answerAfter(result);
 }
 
-function answerAfter(result: EmailLinkResult): EmailLinkAnswer {
+function answerAfter(result: EmailLinkResult | undefined): EmailLinkAnswer {
+  if (result === undefined) return WAITING;
   return result.ok ? { kind: "accepted" } : { kind: "failed", message: result.message };
 }

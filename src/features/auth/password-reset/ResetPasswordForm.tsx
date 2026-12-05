@@ -1,13 +1,14 @@
 "use client";
 
-import { type FocusEvent, type FormEvent, useState, useTransition } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { type FocusEvent, type FormEvent, useState } from "react";
 
 import { primaryButton } from "@/components/styles";
 import { api } from "@/lib/api";
 import { focusInput, hasErrors } from "@/lib/fieldChecks";
 
 import type { EmailLink } from "../session/emailLink";
-import { setNewPassword } from "./newPasswordRequests";
+import { type NewPasswordResult, setNewPassword } from "./newPasswordRequests";
 import { PasswordField } from "../form/PasswordField";
 import {
   checkNewPassword,
@@ -31,7 +32,10 @@ export function ResetPasswordForm({
   onPasswordChanged,
   onLinkUnusable,
 }: { link: EmailLink } & NewPasswordOutcomes) {
-  const [isAskingBackend, startTransition] = useTransition();
+  const newPasswordRequest = useMutation({
+    mutationFn: (newPassword: string) => setNewPassword(api, link, newPassword),
+  });
+  const isAskingBackend = newPasswordRequest.isPending;
   const [errors, setErrors] = useState<NewPasswordErrors>({});
   const [formError, setFormError] = useState<string>();
   const shownErrors = errorsShownOnFields(errors, formError);
@@ -67,19 +71,20 @@ export function ResetPasswordForm({
   }
 
   function sendNewPassword(form: HTMLFormElement, newPassword: string) {
-    startTransition(async () => {
-      const result = await setNewPassword(api, link, newPassword);
-      startTransition(() => {
-        switch (result.kind) {
-          case "changed":
-            return onPasswordChanged();
-          case "linkUnusable":
-            return onLinkUnusable();
-          case "notChanged":
-            return showErrors(form, result.fieldErrors, result.formError);
-        }
-      });
+    newPasswordRequest.mutate(newPassword, {
+      onSuccess: (result) => showOutcome(form, result),
     });
+  }
+
+  function showOutcome(form: HTMLFormElement, result: NewPasswordResult) {
+    switch (result.kind) {
+      case "changed":
+        return onPasswordChanged();
+      case "linkUnusable":
+        return onLinkUnusable();
+      case "notChanged":
+        return showErrors(form, result.fieldErrors, result.formError);
+    }
   }
 
   return (

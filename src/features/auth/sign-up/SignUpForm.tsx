@@ -1,14 +1,8 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import {
-  type FocusEvent,
-  type FormEvent,
-  useCallback,
-  useId,
-  useState,
-  useTransition,
-} from "react";
+import { type FocusEvent, type FormEvent, useCallback, useId, useState } from "react";
 
 import { MailIcon, PersonIcon } from "@/components/icons";
 import { api } from "@/lib/api";
@@ -51,11 +45,15 @@ function SignUpFormFields() {
   const router = useRouter();
   const { rememberCheckedDetails, forgetCheckedDetails } = useSignUp();
   const messageId = useId();
-  const [isAskingBackend, startTransition] = useTransition();
+  const detailsCheck = useMutation({
+    mutationFn: (details: SignUpDetails) => checkDetailsWithBackend(api, details),
+  });
+  const isAskingBackend = detailsCheck.isPending || detailsCheck.data?.ok === true;
   const [errors, setErrors] = useState<SignUpFormErrors>(NO_ERRORS);
   const privacyError = errors.fieldErrors.accept_privacy_policy;
   const forgetErrors = useCallback(() => setErrors(NO_ERRORS), []);
   useWhenPageHidden(forgetErrors);
+  useWhenPageHidden(detailsCheck.reset);
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
     forgetCheckedDetails();
@@ -90,12 +88,11 @@ function SignUpFormFields() {
   }
 
   function askBackendThenContinue(form: HTMLFormElement, details: SignUpDetails) {
-    startTransition(async () => {
-      const result = await checkDetailsWithBackend(api, details);
-      startTransition(() => {
+    detailsCheck.mutate(details, {
+      onSuccess: (result) => {
         if (result.ok) goToAvatarStep(details);
         else showErrors(form, { fieldErrors: result.fieldErrors, formError: result.formError });
-      });
+      },
     });
   }
 
