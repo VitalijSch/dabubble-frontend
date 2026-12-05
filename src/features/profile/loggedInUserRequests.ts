@@ -28,8 +28,11 @@ const LOGGED_OUT: LoggedInUserAnswer = { kind: "loggedOut" };
 const TEMPORARY_FAILURE: LoggedInUserAnswer = { kind: "temporaryFailure" };
 const FAILED: LoggedInUserAnswer = { kind: "failed", message: PROFILE_NOT_LOADED };
 
-export async function loadLoggedInUser(api: Api): Promise<LoggedInUserAnswer> {
-  const delivery = await askWhoIsLoggedIn(api);
+export async function loadLoggedInUser(
+  api: Api,
+  signal?: AbortSignal,
+): Promise<LoggedInUserAnswer> {
+  const delivery = await askWhoIsLoggedIn(api, signal);
   if (!delivery.isDelivered) return TEMPORARY_FAILURE;
   const { data, response } = delivery.reply;
   if (data !== undefined) return { kind: "loaded", user: loggedInUserOf(data) };
@@ -42,9 +45,9 @@ function answerForFailedStatus(status: number): LoggedInUserAnswer {
   return FAILED;
 }
 
-async function askWhoIsLoggedIn(api: Api) {
+async function askWhoIsLoggedIn(api: Api, signal: AbortSignal | undefined) {
   try {
-    return { isDelivered: true, reply: await api.GET("/api/v1/me/") } as const;
+    return { isDelivered: true, reply: await api.GET("/api/v1/me/", { signal }) } as const;
   } catch {
     return { isDelivered: false } as const;
   }

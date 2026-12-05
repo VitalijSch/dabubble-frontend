@@ -22,20 +22,28 @@ const UPLOADED_PICTURE = "http://api.test/media/avatars/frederik.png";
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-function apiAnswering(answer: () => Promise<Response>) {
+function apiAnswering(answer: (request: Request) => Promise<Response>) {
   const requests: Request[] = [];
   const api = createApi({
     baseUrl: "http://api.test",
     getCookies: () => "",
     fetch: async (request) => {
       requests.push(request);
-      return answer();
+      return answer(request);
     },
   });
   return { api, requests };
 }
 
 const apiKnowing = (user: Schema<"User">) => apiAnswering(async () => json(user, 200)).api;
+
+function answerWhenCancelled(request: Request): Promise<Response> {
+  return new Promise((_, reject) => {
+    const cancel = () => reject(request.signal.reason);
+    if (request.signal.aborted) cancel();
+    request.signal.addEventListener("abort", cancel);
+  });
+}
 
 describe("loadLoggedInUser", () => {
   it("asks the backend who is logged in, with the session cookie", async () => {
@@ -137,6 +145,16 @@ describe("loadLoggedInUser", () => {
     const { api } = apiAnswering(() => Promise.reject(new TypeError("Failed to fetch")));
 
     expect(await loadLoggedInUser(api)).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails for now when the load is cancelled before the backend answers", async () => {
+    const caller = new AbortController();
+    const { api } = apiAnswering(answerWhenCancelled);
+
+    const answer = loadLoggedInUser(api, caller.signal);
+    caller.abort();
+
+    expect(await answer).toEqual({ kind: "temporaryFailure" });
   });
 
   it("fails with a message on an answer that trying again will not change", async () => {
