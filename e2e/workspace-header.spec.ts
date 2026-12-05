@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 
 import { boxOf } from "./boxes";
 import { LOGGED_IN_USER, mockMe, OK } from "./loginSteps";
@@ -9,6 +9,9 @@ import { openAppAs, profileMenu } from "./workspaceSteps";
 
 const FORBIDDEN = 403;
 const SERVER_ERROR = 500;
+const SERVICE_UNAVAILABLE = 503;
+const RECONNECTING = "Verbindung wird wiederhergestellt…";
+const ME = "**/api/v1/me/";
 const PROFILE_NOT_LOADED = "Dein Profil konnte gerade nicht geladen werden.";
 const PROFILE_LOADING = "Profil wird geladen";
 const PICTURE_LOADING = "Profilbild wird geladen";
@@ -17,6 +20,8 @@ const PAUSES_BETWEEN_TRIES_MS = 1_000 + 2_000 + 4_000;
 const EXPECT_TIMEOUT_MS = 5_000;
 const UNTIL_EVERY_TRY_FAILED = { timeout: PAUSES_BETWEEN_TRIES_MS + EXPECT_TIMEOUT_MS };
 const FIRST_TRY_AND_THREE_MORE = 4;
+
+const noConnection = (route: Route) => route.abort("internetdisconnected");
 
 const profilePicture = (page: Page) => profileMenu(page).getByRole("img", { name: "Profilbild" });
 
@@ -101,11 +106,35 @@ test("the header shows the placeholder for a user without an avatar", async ({ p
 
 test("the header shows the user when loading works on a later try", async ({ page }) => {
   await mockMe(page, { status: OK, body: LOGGED_IN_USER });
-  await page.route("**/api/v1/me/", (route) => route.abort("internetdisconnected"), { times: 1 });
+  await page.route(ME, noConnection, { times: 1 });
   await page.goto("/");
 
   await expect(profileMenu(page).getByText(LOGGED_IN_USER.full_name)).toBeVisible();
   await expect(profileMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the header stays calm while it tries loading the user again", async ({ page }) => {
+  await mockMe(page, { status: SERVICE_UNAVAILABLE });
+  await page.goto("/");
+
+  await expect(profileMenu(page).getByText(RECONNECTING)).toHaveRole("status");
+  await expect(profileMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the header loads the user by itself when the browser is back online", async ({
+  page,
+  context,
+}) => {
+  await mockMe(page, { status: OK, body: LOGGED_IN_USER });
+  await page.route(ME, noConnection);
+  await page.goto("/");
+  await expect(profileMenu(page).getByRole("alert")).toBeVisible(UNTIL_EVERY_TRY_FAILED);
+
+  await page.unroute(ME, noConnection);
+  await context.setOffline(true);
+  await context.setOffline(false);
+
+  await expect(profileMenu(page).getByText(LOGGED_IN_USER.full_name)).toBeVisible();
 });
 
 test("the header says so when the profile cannot be loaded", async ({ page }) => {

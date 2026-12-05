@@ -10,11 +10,13 @@ import { type LoggedInUser, loadLoggedInUser, PROFILE_NOT_LOADED } from "./logge
 
 export type LoggedInUserState =
   | { kind: "loading" }
+  | { kind: "reconnecting" }
   | { kind: "loaded"; user: LoggedInUser }
   | { kind: "loggedOut" }
   | { kind: "failed"; message: string };
 
 const LOADING: LoggedInUserState = { kind: "loading" };
+const RECONNECTING: LoggedInUserState = { kind: "reconnecting" };
 const FAILED: LoggedInUserState = { kind: "failed", message: PROFILE_NOT_LOADED };
 const LOGGED_IN_USER = "loggedInUser";
 const ONE_TRY_TIME_LIMIT_MS = 10_000;
@@ -45,9 +47,11 @@ async function loadUntilFinalAnswer(signal: AbortSignal): Promise<LoggedInUserSt
   return answer;
 }
 
-function stateOf({ data, isError }: UseQueryResult<LoggedInUserState>): LoggedInUserState {
-  if (data !== undefined) return data;
-  return isError ? FAILED : LOADING;
+function stateOf(query: UseQueryResult<LoggedInUserState>): LoggedInUserState {
+  if (query.data !== undefined) return query.data;
+  if (query.isError) return FAILED;
+  const isReconnecting = query.failureCount > 0 || query.isPaused;
+  return isReconnecting ? RECONNECTING : LOADING;
 }
 
 function stateWithChangedUser(
