@@ -4,19 +4,21 @@ import { useCallback } from "react";
 import { api } from "@/lib/api";
 import { useFreshKeyWhenPageHidden } from "@/lib/pageHidden";
 import { signalWithTimeLimit } from "@/lib/timeLimit";
-import { TemporaryFailure } from "@/lib/tryAgain";
+import { hasFailedEveryQuickTry, TemporaryFailure } from "@/lib/tryAgain";
 
 import { type LoggedInUser, loadLoggedInUser, PROFILE_NOT_LOADED } from "./loggedInUserRequests";
 
 export type LoggedInUserState =
   | { kind: "loading" }
   | { kind: "reconnecting" }
+  | { kind: "noConnection" }
   | { kind: "loaded"; user: LoggedInUser }
   | { kind: "loggedOut" }
   | { kind: "failed"; message: string };
 
 const LOADING: LoggedInUserState = { kind: "loading" };
 const RECONNECTING: LoggedInUserState = { kind: "reconnecting" };
+const NO_CONNECTION: LoggedInUserState = { kind: "noConnection" };
 const FAILED: LoggedInUserState = { kind: "failed", message: PROFILE_NOT_LOADED };
 const LOGGED_IN_USER = "loggedInUser";
 const ONE_TRY_TIME_LIMIT_MS = 10_000;
@@ -50,8 +52,8 @@ async function loadUntilFinalAnswer(signal: AbortSignal): Promise<LoggedInUserSt
 function stateOf(query: UseQueryResult<LoggedInUserState>): LoggedInUserState {
   if (query.data !== undefined) return query.data;
   if (query.isError) return FAILED;
-  const isReconnecting = query.failureCount > 0 || query.isPaused;
-  return isReconnecting ? RECONNECTING : LOADING;
+  if (query.isPaused || hasFailedEveryQuickTry(query.failureCount)) return NO_CONNECTION;
+  return query.failureCount > 0 ? RECONNECTING : LOADING;
 }
 
 function stateWithChangedUser(

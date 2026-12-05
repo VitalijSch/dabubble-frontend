@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  hasFailedEveryQuickTry,
   isTemporaryStatus,
   mayTryAgain,
   pauseBeforeTryingAgain,
@@ -20,12 +21,8 @@ describe("isTemporaryStatus", () => {
 });
 
 describe("mayTryAgain", () => {
-  it.each([0, 1, 2])("tries again after %i earlier failures", (failureCount) => {
+  it.each([0, 3, 4, 100])("tries again after %i earlier failures", (failureCount) => {
     expect(mayTryAgain(failureCount, UNREACHABLE)).toBe(true);
-  });
-
-  it("stops after the third try again has failed too", () => {
-    expect(mayTryAgain(3, UNREACHABLE)).toBe(false);
   });
 
   it("never tries again after a failure that is not temporary", () => {
@@ -34,7 +31,21 @@ describe("mayTryAgain", () => {
 });
 
 describe("pauseBeforeTryingAgain", () => {
-  it("waits 1 second, then 2, then 4", () => {
-    expect([0, 1, 2].map(pauseBeforeTryingAgain)).toEqual([1000, 2000, 4000]);
+  it("doubles the pause from 1 second up to 16 seconds", () => {
+    expect([0, 1, 2, 3, 4].map(pauseBeforeTryingAgain)).toEqual([1000, 2000, 4000, 8000, 16000]);
+  });
+
+  it.each([5, 6, 50])("waits at most 30 seconds after %i failures", (failureCount) => {
+    expect(pauseBeforeTryingAgain(failureCount)).toBe(30_000);
+  });
+});
+
+describe("hasFailedEveryQuickTry", () => {
+  it.each([0, 1, 2, 3])("is still in the quick tries after %i failures", (failureCount) => {
+    expect(hasFailedEveryQuickTry(failureCount)).toBe(false);
+  });
+
+  it.each([4, 5, 50])("has failed every quick try after %i failures", (failureCount) => {
+    expect(hasFailedEveryQuickTry(failureCount)).toBe(true);
   });
 });

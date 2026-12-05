@@ -4,9 +4,11 @@ import { createBackendQueryClient } from "./backendQueryClient";
 import { TemporaryFailure } from "./tryAgain";
 
 const PROFILE = { fullName: "Frederik Beck" };
-const ALL_PAUSES_MS = 1000 + 2000 + 4000;
 const JUST_BEFORE_FIRST_PAUSE_ENDS_MS = 999;
 const FIRST_PAUSE_MS = 1000;
+const PAUSES_UP_TO_SIXTEEN_SECONDS_MS = 1000 + 2000 + 4000 + 8000 + 16000;
+const LONGEST_PAUSE_MS = 30_000;
+const FAILURES_BEYOND_THE_QUICK_TRIES = 10;
 
 function loadFailingTimes(failures: number, failure: () => Error) {
   let calls = 0;
@@ -40,7 +42,7 @@ describe("createBackendQueryClient", () => {
     const load = loadFailingTimes(2, unreachable);
 
     const result = fetchProfileWith(load);
-    await vi.advanceTimersByTimeAsync(ALL_PAUSES_MS);
+    await vi.advanceTimersByTimeAsync(PAUSES_UP_TO_SIXTEEN_SECONDS_MS);
 
     expect(await result).toEqual(PROFILE);
   });
@@ -56,21 +58,23 @@ describe("createBackendQueryClient", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
-  it("gives up after three more tries", async () => {
-    const load = loadFailingTimes(Infinity, unreachable);
+  it("keeps trying a temporary failure every 30 seconds after the quick tries", async () => {
+    const load = loadFailingTimes(FAILURES_BEYOND_THE_QUICK_TRIES, unreachable);
+    const pausesAfterSixteenSeconds = FAILURES_BEYOND_THE_QUICK_TRIES - 5;
 
     const result = fetchProfileWith(load);
-    await vi.advanceTimersByTimeAsync(ALL_PAUSES_MS);
+    await vi.advanceTimersByTimeAsync(PAUSES_UP_TO_SIXTEEN_SECONDS_MS);
+    await vi.advanceTimersByTimeAsync(pausesAfterSixteenSeconds * LONGEST_PAUSE_MS);
 
-    expect(await result).toBeInstanceOf(TemporaryFailure);
-    expect(load).toHaveBeenCalledTimes(4);
+    expect(await result).toEqual(PROFILE);
+    expect(load).toHaveBeenCalledTimes(FAILURES_BEYOND_THE_QUICK_TRIES + 1);
   });
 
   it("does not try a final failure again", async () => {
     const load = loadFailingTimes(Infinity, () => new Error("Unexpected answer."));
 
     const result = fetchProfileWith(load);
-    await vi.advanceTimersByTimeAsync(ALL_PAUSES_MS);
+    await vi.advanceTimersByTimeAsync(PAUSES_UP_TO_SIXTEEN_SECONDS_MS);
 
     expect(await result).toBeInstanceOf(Error);
     expect(load).toHaveBeenCalledTimes(1);

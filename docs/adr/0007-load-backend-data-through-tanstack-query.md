@@ -22,7 +22,13 @@ loads needs the same rules for trying again and loading again.
 - Load backend data in the browser through TanStack Query (`@tanstack/react-query`), with one
   `QueryClient` created at the top of the app.
 - Try again only after temporary failures: no connection, a timeout, or 500, 502, 503 and 504.
-  Pauses grow (1s, 2s, 4s), then the load stops and says so.
+  Pauses grow (1s, 2s, 4s, 8s, 16s), then stay at 30s, and the load never gives up on its own:
+  a backend that restarts or a network that comes back late is picked up without a reload.
+- The user sees a calm notice while the load tries again ("Verbindung wird wiederhergestellt…"),
+  and after the first four tries an honest one ("Keine Verbindung zum Server. Wir versuchen es
+  weiter…"). Only a final answer (for example 404) asks the user to reload the page.
+- While the browser is offline or the tab is hidden, the tries wait and go on at once when the
+  browser is back online or the tab is visible again.
 - Never try again after 401 or 403; the user goes back to the login page.
 - Load again when the browser comes back online, and when the tab becomes visible and the data
   is old.
