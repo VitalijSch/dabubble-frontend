@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 
 import { boxOf } from "./boxes";
 import { LOGGED_IN_USER, mockMe, OK } from "./loginSteps";
@@ -8,11 +8,22 @@ import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 import { openAppAs, profileMenu } from "./workspaceSteps";
 
 const FORBIDDEN = 403;
-const SERVER_ERROR = 500;
+const SERVICE_UNAVAILABLE = 503;
+const RECONNECTING = "Verbindung wird wiederhergestellt…";
+const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
+const ME = "**/api/v1/me/";
 const PROFILE_NOT_LOADED = "Dein Profil konnte gerade nicht geladen werden.";
 const PROFILE_LOADING = "Profil wird geladen";
 const PICTURE_LOADING = "Profilbild wird geladen";
 const NOT_FOUND = 404;
+const PAUSES_BETWEEN_QUICK_TRIES_MS = 1_000 + 2_000 + 4_000;
+const PAUSE_AFTER_QUICK_TRIES_MS = 8_000;
+const EXPECT_TIMEOUT_MS = 5_000;
+const UNTIL_QUICK_TRIES_FAILED = { timeout: PAUSES_BETWEEN_QUICK_TRIES_MS + EXPECT_TIMEOUT_MS };
+const UNTIL_NEXT_TRY = { timeout: PAUSE_AFTER_QUICK_TRIES_MS + EXPECT_TIMEOUT_MS };
+const ONE_TRY = 1;
+
+const noConnection = (route: Route) => route.abort("internetdisconnected");
 
 const profilePicture = (page: Page) => profileMenu(page).getByRole("img", { name: "Profilbild" });
 
@@ -95,11 +106,68 @@ test("the header shows the placeholder for a user without an avatar", async ({ p
   await expect(profilePicture(page)).toHaveAttribute("src", /avatar_0\.png/);
 });
 
+test("the header shows the user when loading works on a later try", async ({ page }) => {
+  await mockMe(page, { status: OK, body: LOGGED_IN_USER });
+  await page.route(ME, noConnection, { times: 1 });
+  await page.goto("/");
+
+  await expect(profileMenu(page).getByText(LOGGED_IN_USER.full_name)).toBeVisible();
+  await expect(profileMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the header stays calm while it tries loading the user again", async ({ page }) => {
+  await mockMe(page, { status: SERVICE_UNAVAILABLE });
+  await page.goto("/");
+
+  await expect(profileMenu(page).getByText(RECONNECTING)).toHaveRole("status");
+  await expect(profileMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the header says there is no connection once the quick tries have failed", async ({
+  page,
+}) => {
+  await mockMe(page, { status: SERVICE_UNAVAILABLE });
+  await page.goto("/");
+
+  await expect(profileMenu(page).getByText(NO_CONNECTION)).toBeVisible(UNTIL_QUICK_TRIES_FAILED);
+  await expect(profileMenu(page).getByText(NO_CONNECTION)).toHaveRole("status");
+  await expect(profileMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the header loads the user by itself once the backend answers again", async ({ page }) => {
+  await mockMe(page, { status: OK, body: LOGGED_IN_USER });
+  await page.route(ME, noConnection);
+  await page.goto("/");
+  await expect(profileMenu(page).getByText(NO_CONNECTION)).toBeVisible(UNTIL_QUICK_TRIES_FAILED);
+
+  await page.unroute(ME, noConnection);
+
+  await expect(profileMenu(page).getByText(LOGGED_IN_USER.full_name)).toBeVisible(UNTIL_NEXT_TRY);
+});
+
+test("the header loads the user at once when the browser is back online", async ({
+  page,
+  context,
+}) => {
+  await mockMe(page, { status: OK, body: LOGGED_IN_USER });
+  await page.route(ME, noConnection);
+  await page.goto("/");
+  await expect(profileMenu(page).getByText(RECONNECTING)).toBeVisible();
+  await context.setOffline(true);
+  await expect(profileMenu(page).getByText(NO_CONNECTION)).toBeVisible();
+
+  await page.unroute(ME, noConnection);
+  await context.setOffline(false);
+
+  await expect(profileMenu(page).getByText(LOGGED_IN_USER.full_name)).toBeVisible();
+});
+
 test("the header says so when the profile cannot be loaded", async ({ page }) => {
-  await mockMe(page, { status: SERVER_ERROR });
+  const requests = await mockMe(page, { status: NOT_FOUND });
   await page.goto("/");
 
   await expect(profileMenu(page).getByRole("alert")).toContainText(PROFILE_NOT_LOADED);
+  expect(requests).toHaveLength(ONE_TRY);
 });
 
 test("a user whose backend session has ended goes back to the login page", async ({
@@ -134,7 +202,7 @@ test("the header does not overflow on a phone", async ({ page }) => {
 
 test("the header with an error does not overflow on a phone", async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await mockMe(page, { status: SERVER_ERROR });
+  await mockMe(page, { status: NOT_FOUND });
   await page.goto("/");
   await expect(profileMenu(page).getByRole("alert")).toBeVisible();
 

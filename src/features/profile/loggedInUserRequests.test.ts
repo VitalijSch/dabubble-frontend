@@ -22,20 +22,28 @@ const UPLOADED_PICTURE = "http://api.test/media/avatars/frederik.png";
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-function apiAnswering(answer: () => Promise<Response>) {
+function apiAnswering(answer: (request: Request) => Promise<Response>) {
   const requests: Request[] = [];
   const api = createApi({
     baseUrl: "http://api.test",
     getCookies: () => "",
     fetch: async (request) => {
       requests.push(request);
-      return answer();
+      return answer(request);
     },
   });
   return { api, requests };
 }
 
 const apiKnowing = (user: Schema<"User">) => apiAnswering(async () => json(user, 200)).api;
+
+function answerWhenCancelled(request: Request): Promise<Response> {
+  return new Promise((_, reject) => {
+    const cancel = () => reject(request.signal.reason);
+    if (request.signal.aborted) cancel();
+    request.signal.addEventListener("abort", cancel);
+  });
+}
 
 describe("loadLoggedInUser", () => {
   it("asks the backend who is logged in, with the session cookie", async () => {
@@ -121,14 +129,36 @@ describe("loadLoggedInUser", () => {
     expect(await loadLoggedInUser(api)).toEqual({ kind: "loggedOut" });
   });
 
-  it("fails with a message on a server error", async () => {
-    const { api } = apiAnswering(async () => new Response("oops", { status: 500 }));
+  it("reports the user as logged out when the backend does not know the session", async () => {
+    const { api } = apiAnswering(async () => json({ detail: "Nicht angemeldet." }, 401));
 
-    expect(await loadLoggedInUser(api)).toEqual({ kind: "failed", message: PROFILE_NOT_LOADED });
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "loggedOut" });
   });
 
-  it("fails with a message without a connection", async () => {
+  it.each([500, 502, 503, 504])("fails for now on a server error %i", async (status) => {
+    const { api } = apiAnswering(async () => new Response("oops", { status }));
+
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails for now without a connection", async () => {
     const { api } = apiAnswering(() => Promise.reject(new TypeError("Failed to fetch")));
+
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails for now when the load is cancelled before the backend answers", async () => {
+    const caller = new AbortController();
+    const { api } = apiAnswering(answerWhenCancelled);
+
+    const answer = loadLoggedInUser(api, caller.signal);
+    caller.abort();
+
+    expect(await answer).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails with a message on an answer that trying again will not change", async () => {
+    const { api } = apiAnswering(async () => new Response("gone", { status: 404 }));
 
     expect(await loadLoggedInUser(api)).toEqual({ kind: "failed", message: PROFILE_NOT_LOADED });
   });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Nunito, Open_Sans } from "next/font/google";
 
+import { BackendQueryProvider } from "@/components/BackendQueryProvider";
 import { LOGIN_PATH } from "@/features/auth";
 import { hideIntroUnlessTabStartsOn } from "@/features/intro";
 
@@ -25,7 +26,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: hideIntroUnlessTabStartsOn(LOGIN_PATH) }} />
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <BackendQueryProvider>{children}</BackendQueryProvider>
+      </body>
     </html>
   );
 }

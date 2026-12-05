@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { sendEmailButton } from "./forgotPasswordSteps";
+import { ACCEPTED, mockPasswordReset, sendEmailButton } from "./forgotPasswordSteps";
 import { emailInput, NEW_USER } from "./signUpSteps";
 
 const EMAIL_INVALID = "Bitte gib eine gültige E-Mail-Adresse ein.";
@@ -57,6 +57,7 @@ test("pressing Enter with an invalid email shows its message and stays on the pa
 });
 
 test("a valid email is never put into the address bar", async ({ page }) => {
+  await mockPasswordReset(page, { status: ACCEPTED });
   await page.goto("/forgot-password");
   await emailInput(page).fill(NEW_USER.email);
 

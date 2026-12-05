@@ -16,6 +16,10 @@ import { useLeaveAppWhenLoggedOut } from "./useLeaveAppWhenLoggedOut";
 import { type LoggedInUserState, useLoggedInUser } from "./useLoggedInUser";
 import { useProfileMenuView } from "./useProfileMenuView";
 
+const RECONNECTING = "Verbindung wird wiederhergestellt…";
+const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
+const PROFILE_MESSAGE = "max-w-[200px] text-sm max-md:max-w-24 max-md:text-xs";
+
 export function ProfileMenu() {
   const { state, showChangedUser } = useLoggedInUser();
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
@@ -99,6 +103,10 @@ function Profile({ state }: { state: LoggedInUserState }) {
           <ProfileAvatar picture={PLACEHOLDER_PICTURE} />
         </>
       );
+    case "reconnecting":
+      return <ProfileWithNotice message={RECONNECTING} />;
+    case "noConnection":
+      return <ProfileWithNotice message={NO_CONNECTION} />;
     case "loading":
     case "loggedOut":
       return <ProfileSkeleton />;
@@ -111,9 +119,20 @@ function ProfileName({ fullName }: { fullName: string }) {
   );
 }
 
+function ProfileWithNotice({ message }: { message: string }) {
+  return (
+    <>
+      <p role="status" className={`text-muted ${PROFILE_MESSAGE}`}>
+        {message}
+      </p>
+      <ProfileAvatar picture={PLACEHOLDER_PICTURE} />
+    </>
+  );
+}
+
 function ProfileError({ message }: { message: string }) {
   return (
-    <p role="alert" className="text-error max-w-[200px] text-sm max-md:max-w-24 max-md:text-xs">
+    <p role="alert" className={`text-error ${PROFILE_MESSAGE}`}>
       {message}
     </p>
   );
