@@ -13,6 +13,10 @@ const PROFILE_NOT_LOADED = "Dein Profil konnte gerade nicht geladen werden.";
 const PROFILE_LOADING = "Profil wird geladen";
 const PICTURE_LOADING = "Profilbild wird geladen";
 const NOT_FOUND = 404;
+const PAUSES_BETWEEN_TRIES_MS = 1_000 + 2_000 + 4_000;
+const EXPECT_TIMEOUT_MS = 5_000;
+const UNTIL_EVERY_TRY_FAILED = { timeout: PAUSES_BETWEEN_TRIES_MS + EXPECT_TIMEOUT_MS };
+const FIRST_TRY_AND_THREE_MORE = 4;
 
 const profilePicture = (page: Page) => profileMenu(page).getByRole("img", { name: "Profilbild" });
 
@@ -95,11 +99,24 @@ test("the header shows the placeholder for a user without an avatar", async ({ p
   await expect(profilePicture(page)).toHaveAttribute("src", /avatar_0\.png/);
 });
 
-test("the header says so when the profile cannot be loaded", async ({ page }) => {
-  await mockMe(page, { status: SERVER_ERROR });
+test("the header shows the user when loading works on a later try", async ({ page }) => {
+  await mockMe(page, { status: OK, body: LOGGED_IN_USER });
+  await page.route("**/api/v1/me/", (route) => route.abort("internetdisconnected"), { times: 1 });
   await page.goto("/");
 
-  await expect(profileMenu(page).getByRole("alert")).toContainText(PROFILE_NOT_LOADED);
+  await expect(profileMenu(page).getByText(LOGGED_IN_USER.full_name)).toBeVisible();
+  await expect(profileMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the header says so when the profile cannot be loaded", async ({ page }) => {
+  const requests = await mockMe(page, { status: SERVER_ERROR });
+  await page.goto("/");
+
+  await expect(profileMenu(page).getByRole("alert")).toContainText(
+    PROFILE_NOT_LOADED,
+    UNTIL_EVERY_TRY_FAILED,
+  );
+  expect(requests).toHaveLength(FIRST_TRY_AND_THREE_MORE);
 });
 
 test("a user whose backend session has ended goes back to the login page", async ({
@@ -136,7 +153,7 @@ test("the header with an error does not overflow on a phone", async ({ page }) =
   await page.setViewportSize(PHONE);
   await mockMe(page, { status: SERVER_ERROR });
   await page.goto("/");
-  await expect(profileMenu(page).getByRole("alert")).toBeVisible();
+  await expect(profileMenu(page).getByRole("alert")).toBeVisible(UNTIL_EVERY_TRY_FAILED);
 
   await expectNoHorizontalScroll(page);
 });

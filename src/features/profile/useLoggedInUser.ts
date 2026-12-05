@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { useCallback } from "react";
 
 import { api } from "@/lib/api";
-import { useWhenPageHidden } from "@/lib/pageHidden";
+import { useFreshKeyWhenPageHidden } from "@/lib/pageHidden";
+import { signalWithTimeLimit } from "@/lib/timeLimit";
+import { TemporaryFailure } from "@/lib/tryAgain";
 
-import {
-  type LoggedInUser,
-  type LoggedInUserAnswer,
-  loadLoggedInUser,
-  PROFILE_NOT_LOADED,
-} from "./loggedInUserRequests";
+import { type LoggedInUser, loadLoggedInUser, PROFILE_NOT_LOADED } from "./loggedInUserRequests";
 
 export type LoggedInUserState =
   | { kind: "loading" }
@@ -18,33 +16,43 @@ export type LoggedInUserState =
 
 const LOADING: LoggedInUserState = { kind: "loading" };
 const FAILED: LoggedInUserState = { kind: "failed", message: PROFILE_NOT_LOADED };
+const LOGGED_IN_USER = "loggedInUser";
+const ONE_TRY_TIME_LIMIT_MS = 10_000;
 
 export function useLoggedInUser() {
-  const [state, setState] = useState<LoggedInUserState>(LOADING);
-  const forgetUser = useCallback(() => setState(LOADING), []);
+  const freshKey = useFreshKeyWhenPageHidden();
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: [LOGGED_IN_USER, freshKey],
+    queryFn: ({ signal }) => loadUntilFinalAnswer(signal),
+  });
   const showChangedUser = useCallback(
-    (user: LoggedInUser) => setState((current) => stateWithChangedUser(current, user)),
-    [],
+    (user: LoggedInUser) =>
+      queryClient.setQueryData<LoggedInUserState>([LOGGED_IN_USER, freshKey], (current) =>
+        stateWithChangedUser(current, user),
+      ),
+    [queryClient, freshKey],
   );
-  useWhenPageHidden(forgetUser);
 
-  useEffect(() => {
-    let isStillWanted = true;
-    void loadLoggedInUser(api).then((answer) => {
-      if (isStillWanted) setState(stateFor(answer));
-    });
-    return () => {
-      isStillWanted = false;
-    };
-  }, []);
-
-  return { state, showChangedUser };
+  return { state: stateOf(query), showChangedUser };
 }
 
-function stateFor(answer: LoggedInUserAnswer): LoggedInUserState {
-  return answer.kind === "temporaryFailure" ? FAILED : answer;
+async function loadUntilFinalAnswer(signal: AbortSignal): Promise<LoggedInUserState> {
+  const answer = await loadLoggedInUser(api, signalWithTimeLimit(signal, ONE_TRY_TIME_LIMIT_MS));
+  if (answer.kind === "temporaryFailure") {
+    throw new TemporaryFailure("Loading the logged-in user failed for now; trying again.");
+  }
+  return answer;
 }
 
-function stateWithChangedUser(current: LoggedInUserState, user: LoggedInUser): LoggedInUserState {
-  return current.kind === "loaded" ? { kind: "loaded", user } : current;
+function stateOf({ data, isError }: UseQueryResult<LoggedInUserState>): LoggedInUserState {
+  if (data !== undefined) return data;
+  return isError ? FAILED : LOADING;
+}
+
+function stateWithChangedUser(
+  current: LoggedInUserState | undefined,
+  user: LoggedInUser,
+): LoggedInUserState | undefined {
+  return current?.kind === "loaded" ? { kind: "loaded", user } : current;
 }
