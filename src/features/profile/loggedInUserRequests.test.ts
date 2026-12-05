@@ -121,14 +121,26 @@ describe("loadLoggedInUser", () => {
     expect(await loadLoggedInUser(api)).toEqual({ kind: "loggedOut" });
   });
 
-  it("fails with a message on a server error", async () => {
-    const { api } = apiAnswering(async () => new Response("oops", { status: 500 }));
+  it("reports the user as logged out when the backend does not know the session", async () => {
+    const { api } = apiAnswering(async () => json({ detail: "Nicht angemeldet." }, 401));
 
-    expect(await loadLoggedInUser(api)).toEqual({ kind: "failed", message: PROFILE_NOT_LOADED });
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "loggedOut" });
   });
 
-  it("fails with a message without a connection", async () => {
+  it.each([500, 502, 503, 504])("fails for now on a server error %i", async (status) => {
+    const { api } = apiAnswering(async () => new Response("oops", { status }));
+
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails for now without a connection", async () => {
     const { api } = apiAnswering(() => Promise.reject(new TypeError("Failed to fetch")));
+
+    expect(await loadLoggedInUser(api)).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails with a message on an answer that trying again will not change", async () => {
+    const { api } = apiAnswering(async () => new Response("gone", { status: 404 }));
 
     expect(await loadLoggedInUser(api)).toEqual({ kind: "failed", message: PROFILE_NOT_LOADED });
   });
