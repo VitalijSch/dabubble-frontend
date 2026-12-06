@@ -13,6 +13,8 @@ import { answerLikeDjango, corsHeadersFor, heldAnswer, type MockedAnswer } from 
 export const RECONNECTING = "Verbindung wird wiederhergestellt…";
 export const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
 
+const SERVER_GOING_AWAY = 1001;
+
 export const noConnection = (route: Route) => route.abort("internetdisconnected");
 
 export const profileMenu = (page: Page) => page.getByTestId("profile-menu");
@@ -119,16 +121,21 @@ function isFriendsList(url: URL): boolean {
 }
 
 export async function mockNotifications(page: Page) {
-  const socket = Promise.withResolvers<WebSocketRoute>();
+  const firstSocket = Promise.withResolvers<WebSocketRoute>();
+  let latestSocket = firstSocket.promise;
   const opening = heldAnswer();
   await page.routeWebSocket(isNotificationsSocket, async (route) => {
-    socket.resolve(route);
+    firstSocket.resolve(route);
+    latestSocket = Promise.resolve(route);
     await opening.released;
   });
   return {
     open: opening.release,
     async send(event: object) {
-      (await socket.promise).send(JSON.stringify(event));
+      (await latestSocket).send(JSON.stringify(event));
+    },
+    async dropConnection() {
+      await (await latestSocket).close({ code: SERVER_GOING_AWAY });
     },
   };
 }

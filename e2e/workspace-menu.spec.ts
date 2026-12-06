@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { boxOf, positionInside } from "./boxes";
 import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER } from "./loginSteps";
@@ -240,24 +242,26 @@ test("each person in the direct message list shows whether they are online", asy
   await openAppAs(page, LOGGED_IN_USER);
 
   const sofia = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
-  const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
   await expect(sofia.getByRole("img", { name: "Online" })).toBeVisible();
-  await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
+  await expect(elise(page).getByRole("img", { name: "Offline" })).toBeVisible();
 });
 
 test("a friend shows as online as soon as the backend says so", async ({ page }) => {
-  const notifications = await mockNotifications(page);
-  await openAppAs(page, LOGGED_IN_USER);
-  const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
-  await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
-  const reloadAfterConnect = waitForFriendsLoad(page);
-  notifications.open();
-  await reloadAfterConnect;
+  const notifications = await openAppWithLiveConnection(page);
 
   await mockFriends(page, EVERYONE_ONLINE);
   await notifications.send({ type: "friend.online", friend_id: ELISE });
 
-  await expect(elise.getByRole("img", { name: "Online" })).toBeVisible();
+  await expect(elise(page).getByRole("img", { name: "Online" })).toBeVisible();
+});
+
+test("the friends load again once the live connection is back", async ({ page }) => {
+  const notifications = await openAppWithLiveConnection(page);
+
+  await mockFriends(page, EVERYONE_ONLINE);
+  await notifications.dropConnection();
+
+  await expect(elise(page).getByRole("img", { name: "Online" })).toBeVisible();
 });
 
 test("on a 1440 × 900 laptop the menu fits the screen without the page scrolling", async ({
@@ -295,3 +299,15 @@ test("the workspace menu does not overflow on a phone", async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await expectNoVerticalScroll(page);
 });
+
+const elise = (page: Page) => directMessageList(page).getByRole("button", { name: "Elise Roth" });
+
+async function openAppWithLiveConnection(page: Page) {
+  const notifications = await mockNotifications(page);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(elise(page).getByRole("img", { name: "Offline" })).toBeVisible();
+  const reloadAfterConnect = waitForFriendsLoad(page);
+  notifications.open();
+  await reloadAfterConnect;
+  return notifications;
+}
