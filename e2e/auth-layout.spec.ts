@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
 import { boxOf } from "./boxes";
+import { expect, test } from "./fixtures";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 
 test("auth pages show the logo, the sign-up link and the legal links", async ({ page }) => {

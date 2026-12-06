@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { useLogOut } from "@/features/auth";
 import { PLACEHOLDER_PICTURE } from "@/features/avatars";
+import { NO_CONNECTION_NOTICE, RECONNECTING_NOTICE } from "@/lib/tryAgain";
 
 import { DimmedPage } from "./DimmedPage";
 import { EditProfileCard } from "./EditProfileCard";
@@ -12,15 +13,16 @@ import { ProfileCard } from "./ProfileCard";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { ProfileMenuButton } from "./ProfileMenuButton";
 import { ProfileSkeleton } from "./ProfileSkeleton";
+import type { LoggedInUser } from "./loggedInUserRequests";
 import { useLeaveAppWhenLoggedOut } from "./useLeaveAppWhenLoggedOut";
 import { type LoggedInUserState, useLoggedInUser } from "./useLoggedInUser";
 import { useProfileMenuView } from "./useProfileMenuView";
 
-const RECONNECTING = "Verbindung wird wiederhergestellt…";
-const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
 const PROFILE_MESSAGE = "max-w-[200px] text-sm max-md:max-w-24 max-md:text-xs";
 
-export function ProfileMenu() {
+type ProfileMenuProps = { onProfileChanged: () => void };
+
+export function ProfileMenu({ onProfileChanged }: ProfileMenuProps) {
   const { state, showChangedUser } = useLoggedInUser();
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
   const {
@@ -39,6 +41,10 @@ export function ProfileMenu() {
   const dropdownId = useId();
   const logOut = useLogOut();
   const isAnythingOpen = view !== "closed";
+  function showSavedUser(user: LoggedInUser) {
+    showChangedUser(user);
+    onProfileChanged();
+  }
   const profileItem = {
     isAvailable: state.kind === "loaded",
     onClick: chooseProfile,
@@ -78,7 +84,7 @@ export function ProfileMenu() {
             user={state.user}
             nameFieldRef={nameFieldRef}
             onClose={dismiss}
-            onUserChanged={showChangedUser}
+            onUserChanged={showSavedUser}
             onSaved={finishEditing}
           />
         </>
@@ -104,9 +110,9 @@ function Profile({ state }: { state: LoggedInUserState }) {
         </>
       );
     case "reconnecting":
-      return <ProfileWithNotice message={RECONNECTING} />;
+      return <ProfileWithNotice message={RECONNECTING_NOTICE} />;
     case "noConnection":
-      return <ProfileWithNotice message={NO_CONNECTION} />;
+      return <ProfileWithNotice message={NO_CONNECTION_NOTICE} />;
     case "loading":
     case "loggedOut":
       return <ProfileSkeleton />;

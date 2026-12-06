@@ -1,14 +1,17 @@
-import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
+import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER, OK } from "./loginSteps";
 import { logIn } from "./session";
 import { ACCEPTED } from "./forgotPasswordSteps";
 import { BAD_REQUEST, heldAnswer, TOO_MANY_REQUESTS } from "./signUpSteps";
 import {
+  directMessageList,
   editCard,
   emailField,
   expectBackOnProfileCard,
   mockEmailChange,
+  mockFriends,
   mockProfileChange,
   nameField,
   openEditCard,
@@ -16,6 +19,7 @@ import {
   profileCard,
   profileMenu,
   saveButton,
+  YOU_IN_FRIENDS,
 } from "./workspaceSteps";
 
 const NEW_NAME = "Noah Braun";
@@ -42,6 +46,21 @@ test("Speichern saves the new name and shows it on the profile card and in the h
   expect(changes).toEqual([{ full_name: NEW_NAME }]);
   await expect(profileCard(page).getByText(NEW_NAME)).toBeVisible();
   await expect(profileMenu(page).getByText(NEW_NAME)).toBeVisible();
+});
+
+test("your entry in the direct message list shows the new name right after saving", async ({
+  page,
+}) => {
+  await mockFriends(page, [YOU_IN_FRIENDS]);
+  await openEditCard(page);
+  await expect(yourEntry(page)).toHaveText(`${LOGGED_IN_USER.full_name} (Du)`);
+  await mockFriends(page, [{ ...YOU_IN_FRIENDS, full_name: NEW_NAME }]);
+  await mockProfileChange(page, { status: OK, body: RENAMED_USER });
+
+  await nameField(page).fill(NEW_NAME);
+  await saveButton(page).click();
+
+  await expect(yourEntry(page)).toHaveText(`${NEW_NAME} (Du)`);
 });
 
 test("Enter in a field saves like Speichern", async ({ page }) => {
@@ -177,3 +196,7 @@ test("messages are gone when the edit card opens again", async ({ page }) => {
   await expect(nameField(page)).not.toHaveAttribute("aria-invalid");
   await expect(nameField(page)).toHaveValue(LOGGED_IN_USER.full_name);
 });
+
+function yourEntry(page: Page) {
+  return directMessageList(page).getByRole("button", { name: "(Du)" });
+}

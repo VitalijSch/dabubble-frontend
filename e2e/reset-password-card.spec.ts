@@ -1,6 +1,7 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { boxOf, positionInside } from "./boxes";
+import { expect, test } from "./fixtures";
 import {
   changePasswordButton,
   newPasswordInput,

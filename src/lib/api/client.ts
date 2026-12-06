@@ -23,8 +23,19 @@ export type Api = ReturnType<typeof createApi>;
 export type BackendPath = keyof paths;
 
 const TRAILING_SLASH = /\/$/;
+const NOTIFICATIONS_PATH = "/ws/notifications/";
+const HTTP_SCHEME = /^http/;
+const WEBSOCKET_SCHEME = "ws";
 
 export function backendUrlOf(baseUrl: string, path: BackendPath): string {
+  return joinUnder(baseUrl, path);
+}
+
+export function notificationsUrlOf(baseUrl: string): string {
+  return joinUnder(baseUrl, NOTIFICATIONS_PATH).replace(HTTP_SCHEME, WEBSOCKET_SCHEME);
+}
+
+function joinUnder(baseUrl: string, path: string): string {
   return `${baseUrl.replace(TRAILING_SLASH, "")}${path}`;
 }
 

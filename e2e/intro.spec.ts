@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
+import { expect, test } from "./fixtures";
 import { DESKTOP, TALL_PHONE } from "./viewports";
 
 const INTRO_PLAYS_AT_MOST_MS = 5_000;

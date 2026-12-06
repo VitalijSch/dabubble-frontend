@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { boxOf, positionInside } from "./boxes";
+import { expect, test } from "./fixtures";
 import { openLoginAfterIntro } from "./loginSteps";
 import { emailInput } from "./signUpSteps";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";

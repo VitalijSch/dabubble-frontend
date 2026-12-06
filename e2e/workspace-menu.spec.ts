@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { boxOf, positionInside } from "./boxes";
+import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import {
@@ -15,16 +16,37 @@ import {
   addChannelRow,
   channelInList,
   channelsToggle,
+  cutOffFriends,
   directMessageList,
   directMessagesToggle,
+  FRIENDS,
+  holdFriends,
+  manyFriends,
+  mockFriends,
+  mockFriendsFailure,
+  mockNotifications,
+  NO_CONNECTION,
   newMessageButton,
   openAppAs,
+  RECONNECTING,
+  waitForFriendsLoad,
   workspaceLogo,
   workspaceMenu,
+  YOU_IN_FRIENDS,
 } from "./workspaceSteps";
 
-test.beforeEach(async ({ context, baseURL }) => {
+const MORE_FRIENDS_THAN_FIT = 12;
+const FRIENDS_LOADING = "Direktnachrichten werden geladen";
+const NO_FRIENDS_YET = "Du hast noch keine Freunde.";
+const FRIENDS_NOT_LOADED = "Deine Freunde konnten gerade nicht geladen werden.";
+const FORBIDDEN = 403;
+const NOT_FOUND = 404;
+const ELISE = 5;
+const EVERYONE_ONLINE = FRIENDS.map((friend) => ({ ...friend, is_online: true }));
+
+test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
+  await mockFriends(page, FRIENDS);
 });
 
 test("the workspace menu matches the Figma position at 1920 × 1080", async ({ page }) => {
@@ -115,20 +137,92 @@ test("clicking the closed channels heading opens the channel list again", async 
   await expect(channelInList(page, "Entwicklerteam")).toBeVisible();
 });
 
-test("the direct message list starts with yourself, then the other people", async ({ page }) => {
+test("the direct message list shows your friends in the order the backend sends", async ({
+  page,
+}) => {
   await openAppAs(page, LOGGED_IN_USER);
 
   await expect(
     workspaceMenu(page).getByRole("heading", { name: "Direktnachrichten" }),
   ).toBeVisible();
   await expect(directMessageList(page).getByRole("button")).toHaveText([
-    "Frederik Beck (Du)",
     "Sofia Müller",
     "Noah Braun",
     "Elise Roth",
-    "Elias Neumann",
-    "Steffen Hoffmann",
   ]);
+});
+
+test("the direct message list marks your own entry with (Du)", async ({ page }) => {
+  await mockFriends(page, [YOU_IN_FRIENDS, ...FRIENDS]);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(directMessageList(page).getByRole("button")).toHaveText([
+    `${LOGGED_IN_USER.full_name} (Du)`,
+    "Sofia Müller",
+    "Noah Braun",
+    "Elise Roth",
+  ]);
+});
+
+test("the direct message list shows a skeleton until the friends are loaded", async ({ page }) => {
+  const answer = await holdFriends(page);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("status")).toHaveAccessibleName(FRIENDS_LOADING);
+
+  answer.release();
+  await expect(directMessageList(page).getByRole("button")).toHaveCount(FRIENDS.length);
+  await expect(workspaceMenu(page).getByRole("status")).toHaveCount(0);
+});
+
+test("the direct message list stays calm while it tries loading the friends again", async ({
+  page,
+}) => {
+  await cutOffFriends(page);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByText(RECONNECTING)).toHaveRole("status");
+  await expect(workspaceMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the direct message list says there is no connection while the browser is offline", async ({
+  page,
+  context,
+}) => {
+  await cutOffFriends(page);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(workspaceMenu(page).getByText(RECONNECTING)).toBeVisible();
+
+  await context.setOffline(true);
+
+  await expect(workspaceMenu(page).getByText(NO_CONNECTION)).toHaveRole("status");
+});
+
+test("the direct message list says so when you have no friends yet", async ({ page }) => {
+  await mockFriends(page, []);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByText(NO_FRIENDS_YET)).toBeVisible();
+  await expect(directMessageList(page)).toHaveCount(0);
+});
+
+test("the direct message list says so when the friends cannot be loaded", async ({ page }) => {
+  await mockFriendsFailure(page, NOT_FOUND);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("alert")).toContainText(FRIENDS_NOT_LOADED);
+});
+
+test("the direct message list shows nothing once the backend session has ended", async ({
+  page,
+}) => {
+  await mockFriendsFailure(page, FORBIDDEN);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(workspaceMenu(page).getByRole("status")).toHaveCount(0);
+
+  await expect(directMessageList(page)).toHaveCount(0);
+  await expect(workspaceMenu(page).getByRole("alert")).toHaveCount(0);
+  await expect(workspaceMenu(page).getByText(NO_FRIENDS_YET)).toHaveCount(0);
 });
 
 test("clicking the direct messages heading closes the direct message list", async ({ page }) => {
@@ -145,9 +239,9 @@ test("the direct message list sits below the channels at 1920 × 1080", async ({
   await openAppAs(page, LOGGED_IN_USER);
   const menu = await boxOf(workspaceMenu(page));
 
-  const you = directMessageList(page).getByRole("button", { name: "Frederik Beck (Du)" });
-  expect(await positionInside(menu, you)).toEqual({ x: 55, y: 363 });
-  expect((await boxOf(you)).height).toBeCloseTo(58, 0);
+  const firstFriend = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
+  expect(await positionInside(menu, firstFriend)).toEqual({ x: 55, y: 363 });
+  expect((await boxOf(firstFriend)).height).toBeCloseTo(58, 0);
 });
 
 test("each person in the direct message list shows their avatar", async ({ page }) => {
@@ -161,26 +255,48 @@ test("each person in the direct message list shows whether they are online", asy
   await openAppAs(page, LOGGED_IN_USER);
 
   const sofia = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
-  const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
   await expect(sofia.getByRole("img", { name: "Online" })).toBeVisible();
-  await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
+  await expect(elise(page).getByRole("img", { name: "Offline" })).toBeVisible();
+});
+
+test("a friend shows as online as soon as the backend says so", async ({ page }) => {
+  const notifications = await openAppWithLiveConnection(page);
+
+  await mockFriends(page, EVERYONE_ONLINE);
+  await notifications.send({ type: "friend.online", friend_id: ELISE });
+
+  await expect(elise(page).getByRole("img", { name: "Online" })).toBeVisible();
+});
+
+test("the friends load again once the live connection is back", async ({ page }) => {
+  const notifications = await openAppWithLiveConnection(page);
+
+  await mockFriends(page, EVERYONE_ONLINE);
+  await notifications.dropConnection();
+
+  await expect(elise(page).getByRole("img", { name: "Online" })).toBeVisible();
 });
 
 test("on a 1440 × 900 laptop the menu fits the screen without the page scrolling", async ({
   page,
 }) => {
   await page.setViewportSize(LAPTOP);
+  await mockFriends(page, manyFriends(MORE_FRIENDS_THAN_FIT));
   await openAppAs(page, LOGGED_IN_USER);
+  await expect(directMessageList(page).getByRole("button")).toHaveCount(MORE_FRIENDS_THAN_FIT);
 
   const menu = await boxOf(workspaceMenu(page));
   expect(menu.y + menu.height).toBeCloseTo(LAPTOP.height - 25, 0);
   await expectNoVerticalScroll(page);
 });
 
-test("on a 1440 × 900 laptop the last person can be scrolled into the menu", async ({ page }) => {
+test("on a 1440 × 900 laptop the last friend can be scrolled into the menu", async ({ page }) => {
   await page.setViewportSize(LAPTOP);
+  await mockFriends(page, manyFriends(MORE_FRIENDS_THAN_FIT));
   await openAppAs(page, LOGGED_IN_USER);
-  const lastPerson = directMessageList(page).getByRole("button", { name: "Steffen Hoffmann" });
+  const lastPerson = directMessageList(page).getByRole("button", {
+    name: `Freund ${MORE_FRIENDS_THAN_FIT}`,
+  });
 
   await lastPerson.scrollIntoViewIfNeeded();
 
@@ -196,3 +312,15 @@ test("the workspace menu does not overflow on a phone", async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await expectNoVerticalScroll(page);
 });
+
+const elise = (page: Page) => directMessageList(page).getByRole("button", { name: "Elise Roth" });
+
+async function openAppWithLiveConnection(page: Page) {
+  const notifications = await mockNotifications(page);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(elise(page).getByRole("img", { name: "Offline" })).toBeVisible();
+  const reloadAfterConnect = waitForFriendsLoad(page);
+  notifications.open();
+  await reloadAfterConnect;
+  return notifications;
+}

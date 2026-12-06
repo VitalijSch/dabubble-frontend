@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
+import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER, OK } from "./loginSteps";
 import { logIn } from "./session";
 import { BAD_REQUEST, ONE_PIXEL_PNG } from "./signUpSteps";

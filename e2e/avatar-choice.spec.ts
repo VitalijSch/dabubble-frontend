@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
 import { positionInside } from "./boxes";
+import { expect, test } from "./fixtures";
 import {
   avatarPicture,
   expectCardFrameMatchesFigma,

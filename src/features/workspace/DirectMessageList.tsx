@@ -1,41 +1,99 @@
+"use client";
+
 import { GROWING_HOVER_FILL } from "@/components/hoverBackgrounds";
-import type { AvatarId } from "@/lib/avatars";
+import { PULSING_SHAPE } from "@/lib/skeleton";
+import { NO_CONNECTION_NOTICE, RECONNECTING_NOTICE } from "@/lib/tryAgain";
 
+import type { Friend } from "./friendRequests";
 import { PersonAvatar } from "./PersonAvatar";
+import { useFriends } from "./useFriends";
 
-type SamplePerson = { name: string; isYou: boolean; avatar: AvatarId; isOnline: boolean };
-
-const SAMPLE_PEOPLE: readonly SamplePerson[] = [
-  { name: "Frederik Beck", isYou: true, avatar: "avatar_2", isOnline: true },
-  { name: "Sofia Müller", isYou: false, avatar: "avatar_1", isOnline: true },
-  { name: "Noah Braun", isYou: false, avatar: "avatar_6", isOnline: true },
-  { name: "Elise Roth", isYou: false, avatar: "avatar_5", isOnline: false },
-  { name: "Elias Neumann", isYou: false, avatar: "avatar_3", isOnline: true },
-  { name: "Steffen Hoffmann", isYou: false, avatar: "avatar_4", isOnline: true },
-];
+const NO_FRIENDS_YET = "Du hast noch keine Freunde.";
+const YOU_MARK = "(Du)";
+const FRIENDS_MESSAGE = "pl-[45px] text-sm";
+const LIST_SPACING = "flex flex-col gap-[13px] pl-[25px]";
+const SKELETON_ROW_COUNT = 3;
+const SKELETON_ROWS = Array.from({ length: SKELETON_ROW_COUNT }, (_, row) => row);
 
 export function DirectMessageList() {
+  const state = useFriends();
+
+  switch (state.kind) {
+    case "loading":
+      return <FriendsSkeleton />;
+    case "reconnecting":
+      return <FriendsNotice message={RECONNECTING_NOTICE} />;
+    case "noConnection":
+      return <FriendsNotice message={NO_CONNECTION_NOTICE} />;
+    case "loaded":
+      return <LoadedFriends friends={state.friends} />;
+    case "failed":
+      return <FriendsError message={state.message} />;
+    case "loggedOut":
+      return null;
+  }
+}
+
+function FriendsSkeleton() {
   return (
-    <ul aria-label="Direktnachrichten" className="flex flex-col gap-[13px] pl-[25px]">
-      {SAMPLE_PEOPLE.map((person) => (
-        <li key={person.name}>
-          <PersonButton person={person} />
+    <div role="status" aria-label="Direktnachrichten werden geladen" className={LIST_SPACING}>
+      {SKELETON_ROWS.map((row) => (
+        <span key={row} className="flex h-[58px] items-center gap-[15px] px-5 py-1">
+          <span className={`${PULSING_SHAPE} size-[50px] shrink-0 rounded-full`} />
+          <span className={`${PULSING_SHAPE} h-5 w-40 rounded-full`} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function FriendsNotice({ message }: { message: string }) {
+  return (
+    <p role="status" className={`text-muted ${FRIENDS_MESSAGE}`}>
+      {message}
+    </p>
+  );
+}
+
+function FriendsError({ message }: { message: string }) {
+  return (
+    <p role="alert" className={`text-error ${FRIENDS_MESSAGE}`}>
+      {message}
+    </p>
+  );
+}
+
+function LoadedFriends({ friends }: { friends: Friend[] }) {
+  if (friends.length === 0) {
+    return <p className={`text-muted ${FRIENDS_MESSAGE}`}>{NO_FRIENDS_YET}</p>;
+  }
+  return <FriendList friends={friends} />;
+}
+
+function FriendList({ friends }: { friends: Friend[] }) {
+  return (
+    <ul aria-label="Direktnachrichten" className={LIST_SPACING}>
+      {friends.map((friend) => (
+        <li key={friend.id}>
+          <FriendButton friend={friend} />
         </li>
       ))}
     </ul>
   );
 }
 
-function PersonButton({ person }: { person: SamplePerson }) {
-  const shownName = person.isYou ? `${person.name} (Du)` : person.name;
-
+function FriendButton({ friend }: { friend: Friend }) {
   return (
     <button
       type="button"
       className={`hover:text-purple-1 focus-visible:outline-purple-1 relative flex h-[58px] w-fit cursor-pointer items-center gap-[15px] rounded-full px-5 py-1 text-lg leading-[25px] text-black transition-colors focus-visible:outline-2 ${GROWING_HOVER_FILL}`}
     >
-      <PersonAvatar avatar={person.avatar} isOnline={person.isOnline} />
-      <span className="relative">{shownName}</span>
+      <PersonAvatar picture={friend.picture} isOnline={friend.isOnline} />
+      <span className="relative">{shownNameOf(friend)}</span>
     </button>
   );
+}
+
+function shownNameOf(friend: Friend): string {
+  return friend.isYou ? `${friend.fullName} ${YOU_MARK}` : friend.fullName;
 }

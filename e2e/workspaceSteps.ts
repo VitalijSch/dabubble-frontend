@@ -1,7 +1,21 @@
-import { expect, type Page, type Request } from "@playwright/test";
+import {
+  type BrowserContext,
+  expect,
+  type Page,
+  type Request,
+  type Route,
+  type WebSocketRoute,
+} from "@playwright/test";
 
 import { LOGGED_IN_USER, mockCsrf, mockMe, OK } from "./loginSteps";
-import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSteps";
+import { answerLikeDjango, corsHeadersFor, heldAnswer, type MockedAnswer } from "./signUpSteps";
+
+export const RECONNECTING = "Verbindung wird wiederhergestellt…";
+export const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
+
+const SERVER_GOING_AWAY = 1001;
+
+export const noConnection = (route: Route) => route.abort("internetdisconnected");
 
 export const profileMenu = (page: Page) => page.getByTestId("profile-menu");
 export const workspaceMenu = (page: Page) =>
@@ -55,6 +69,117 @@ export const avatarCircle = (page: Page) =>
   editCard(page).getByRole("group", { name: "Avatare zur Auswahl" });
 export const avatarInCircle = (page: Page, number: number) =>
   avatarCircle(page).getByRole("button", { name: `Avatar ${number}`, exact: true });
+
+export const FRIENDS = [
+  {
+    id: 3,
+    full_name: "Sofia Müller",
+    avatar: null,
+    default_avatar: "avatar_1",
+    is_online: true,
+    is_you: false,
+  },
+  {
+    id: 4,
+    full_name: "Noah Braun",
+    avatar: null,
+    default_avatar: "avatar_6",
+    is_online: true,
+    is_you: false,
+  },
+  {
+    id: 5,
+    full_name: "Elise Roth",
+    avatar: null,
+    default_avatar: "avatar_5",
+    is_online: false,
+    is_you: false,
+  },
+];
+
+export const YOU_IN_FRIENDS = {
+  id: LOGGED_IN_USER.id,
+  full_name: LOGGED_IN_USER.full_name,
+  avatar: null,
+  default_avatar: LOGGED_IN_USER.default_avatar,
+  is_online: true,
+  is_you: true,
+};
+
+export function manyFriends(count: number): typeof FRIENDS {
+  return Array.from({ length: count }, (_, index) => ({
+    id: 100 + index,
+    full_name: `Freund ${index + 1}`,
+    avatar: null,
+    default_avatar: "avatar_3",
+    is_online: true,
+    is_you: false,
+  }));
+}
+
+export function mockFriends(page: Page, friends: typeof FRIENDS) {
+  const firstPage = { count: friends.length, next: null, previous: null, results: friends };
+  return page.route(isFriendsList, (route) =>
+    route.fulfill({ status: OK, headers: corsHeadersFor(route.request()), json: firstPage }),
+  );
+}
+
+export function mockFriendsFailure(page: Page, status: number) {
+  return page.route(isFriendsList, (route) =>
+    route.fulfill({ status, headers: corsHeadersFor(route.request()) }),
+  );
+}
+
+export async function holdFriends(page: Page) {
+  const answer = heldAnswer();
+  await page.route(isFriendsList, async (route) => {
+    await answer.released;
+    await route.fallback();
+  });
+  return answer;
+}
+
+export function cutOffFriends(page: Page) {
+  return page.route(isFriendsList, noConnection);
+}
+
+export function waitForFriendsLoad(page: Page) {
+  return page.waitForResponse((response) => isFriendsList(new URL(response.url())));
+}
+
+function isFriendsList(url: URL): boolean {
+  return url.pathname === "/api/v1/friends/";
+}
+
+export async function mockNotifications(page: Page) {
+  const firstSocket = Promise.withResolvers<WebSocketRoute>();
+  let latestSocket = firstSocket.promise;
+  const opening = heldAnswer();
+  await page.routeWebSocket(isNotificationsSocket, async (route) => {
+    firstSocket.resolve(route);
+    latestSocket = Promise.resolve(route);
+    await opening.released;
+  });
+  return {
+    open: opening.release,
+    async send(event: object) {
+      (await latestSocket).send(JSON.stringify(event));
+    },
+    async dropConnection() {
+      await (await latestSocket).close({ code: SERVER_GOING_AWAY });
+    },
+  };
+}
+
+export function answerNotificationsQuietly(context: BrowserContext) {
+  return context.routeWebSocket(isNotificationsSocket, openWithoutEvents);
+}
+
+function openWithoutEvents() {}
+
+function isNotificationsSocket(url: URL): boolean {
+  return url.pathname === "/ws/notifications/";
+}
 
 export async function mockLogOut(page: Page, answer: MockedAnswer) {
   await mockCsrf(page);
