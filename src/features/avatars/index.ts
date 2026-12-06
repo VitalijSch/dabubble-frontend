@@ -8,5 +8,6 @@ export {
   chosenAvatarIdOf,
   PLACEHOLDER_PICTURE,
   type ProfilePicture,
+  profilePictureOf,
 } from "./profilePicture";
 export { useReleasePreviewMemoryWhenReplaced } from "./useReleasePreviewMemoryWhenReplaced";

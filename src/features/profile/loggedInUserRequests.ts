@@ -1,6 +1,5 @@
-import { builtInPictureOf, PLACEHOLDER_PICTURE, type ProfilePicture } from "@/features/avatars";
+import { type ProfilePicture, profilePictureOf } from "@/features/avatars";
 import type { Api, Schema } from "@/lib/api";
-import { isAvatarId } from "@/lib/avatars";
 import { isTemporaryStatus } from "@/lib/tryAgain";
 
 export const PROFILE_NOT_LOADED =
@@ -62,10 +61,4 @@ export function loggedInUserOf(user: User): LoggedInUser {
     hasPassword: user.has_password,
     pendingEmail: user.pending_email,
   };
-}
-
-function profilePictureOf({ avatar, default_avatar }: User): ProfilePicture {
-  if (avatar !== null) return { kind: "uploaded", url: avatar };
-  if (isAvatarId(default_avatar)) return builtInPictureOf(default_avatar);
-  return PLACEHOLDER_PICTURE;
 }
