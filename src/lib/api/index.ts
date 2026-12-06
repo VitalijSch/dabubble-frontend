@@ -7,6 +7,7 @@ export { explainFieldMessages, firstMessage, firstMessageOfEachField } from "./b
 export { type Api, createApi, type Schema } from "./client";
 export { fetchCsrfCookie } from "./csrfCookie";
 export { toMultipart } from "./multipart";
+export { isNotLoggedInStatus } from "./sessionStatus";
 
 export const api = createApi({ baseUrl: env.NEXT_PUBLIC_API_URL });
 

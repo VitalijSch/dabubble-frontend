@@ -1,5 +1,5 @@
 import { type ProfilePicture, profilePictureOf } from "@/features/avatars";
-import type { Api, Schema } from "@/lib/api";
+import { type Api, isNotLoggedInStatus, type Schema } from "@/lib/api";
 import { isTemporaryStatus } from "@/lib/tryAgain";
 
 export const PROFILE_NOT_LOADED =
@@ -22,7 +22,6 @@ export type LoggedInUserAnswer =
 
 type User = Schema<"User">;
 
-const NOT_LOGGED_IN_STATUSES = new Set([401, 403]);
 const LOGGED_OUT: LoggedInUserAnswer = { kind: "loggedOut" };
 const TEMPORARY_FAILURE: LoggedInUserAnswer = { kind: "temporaryFailure" };
 const FAILED: LoggedInUserAnswer = { kind: "failed", message: PROFILE_NOT_LOADED };
@@ -39,7 +38,7 @@ export async function loadLoggedInUser(
 }
 
 function answerForFailedStatus(status: number): LoggedInUserAnswer {
-  if (NOT_LOGGED_IN_STATUSES.has(status)) return LOGGED_OUT;
+  if (isNotLoggedInStatus(status)) return LOGGED_OUT;
   if (isTemporaryStatus(status)) return TEMPORARY_FAILURE;
   return FAILED;
 }

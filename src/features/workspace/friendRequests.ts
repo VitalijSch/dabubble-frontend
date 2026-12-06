@@ -1,5 +1,5 @@
 import { type ProfilePicture, profilePictureOf } from "@/features/avatars";
-import type { Api, Schema } from "@/lib/api";
+import { type Api, isNotLoggedInStatus, type Schema } from "@/lib/api";
 import { isTemporaryStatus } from "@/lib/tryAgain";
 
 export const FRIENDS_NOT_LOADED =
@@ -23,7 +23,6 @@ type PageAnswer = { kind: "page"; friends: Friend[]; hasNextPage: boolean } | Fa
 type PageRequest = { api: Api; signal: AbortSignal | undefined; page: number };
 
 const FIRST_PAGE = 1;
-const NOT_LOGGED_IN_STATUSES = new Set([401, 403]);
 const LOGGED_OUT: FailedAnswer = { kind: "loggedOut" };
 const TEMPORARY_FAILURE: FailedAnswer = { kind: "temporaryFailure" };
 const FAILED: FailedAnswer = { kind: "failed", message: FRIENDS_NOT_LOADED };
@@ -48,7 +47,7 @@ async function loadPage(request: PageRequest): Promise<PageAnswer> {
 }
 
 function answerForFailedStatus(status: number): FailedAnswer {
-  if (NOT_LOGGED_IN_STATUSES.has(status)) return LOGGED_OUT;
+  if (isNotLoggedInStatus(status)) return LOGGED_OUT;
   if (isTemporaryStatus(status)) return TEMPORARY_FAILURE;
   return FAILED;
 }
