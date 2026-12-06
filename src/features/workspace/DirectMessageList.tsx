@@ -8,7 +8,8 @@ import type { Friend } from "./friendRequests";
 import { PersonAvatar } from "./PersonAvatar";
 import { useFriends } from "./useFriends";
 
-const NO_FRIENDS: readonly Friend[] = [];
+const NO_FRIENDS_YET = "Du hast noch keine Freunde.";
+const FRIENDS_MESSAGE = "pl-[45px] text-sm";
 const LIST_SPACING = "flex flex-col gap-[13px] pl-[25px]";
 const SKELETON_ROW_COUNT = 3;
 const SKELETON_ROWS = Array.from({ length: SKELETON_ROW_COUNT }, (_, row) => row);
@@ -24,10 +25,11 @@ export function DirectMessageList() {
     case "noConnection":
       return <FriendsNotice message={NO_CONNECTION_NOTICE} />;
     case "loaded":
-      return <FriendList friends={state.friends} />;
+      return <LoadedFriends friends={state.friends} />;
     case "failed":
+      return <FriendsError message={state.message} />;
     case "loggedOut":
-      return <FriendList friends={NO_FRIENDS} />;
+      return null;
   }
 }
 
@@ -46,13 +48,28 @@ function FriendsSkeleton() {
 
 function FriendsNotice({ message }: { message: string }) {
   return (
-    <p role="status" className="text-muted pl-[45px] text-sm">
+    <p role="status" className={`text-muted ${FRIENDS_MESSAGE}`}>
       {message}
     </p>
   );
 }
 
-function FriendList({ friends }: { friends: readonly Friend[] }) {
+function FriendsError({ message }: { message: string }) {
+  return (
+    <p role="alert" className={`text-error ${FRIENDS_MESSAGE}`}>
+      {message}
+    </p>
+  );
+}
+
+function LoadedFriends({ friends }: { friends: Friend[] }) {
+  if (friends.length === 0) {
+    return <p className={`text-muted ${FRIENDS_MESSAGE}`}>{NO_FRIENDS_YET}</p>;
+  }
+  return <FriendList friends={friends} />;
+}
+
+function FriendList({ friends }: { friends: Friend[] }) {
   return (
     <ul aria-label="Direktnachrichten" className={LIST_SPACING}>
       {friends.map((friend) => (

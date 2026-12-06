@@ -22,6 +22,7 @@ import {
   holdFriends,
   manyFriends,
   mockFriends,
+  mockFriendsFailure,
   NO_CONNECTION,
   newMessageButton,
   openAppAs,
@@ -32,6 +33,10 @@ import {
 
 const MORE_FRIENDS_THAN_FIT = 12;
 const FRIENDS_LOADING = "Direktnachrichten werden geladen";
+const NO_FRIENDS_YET = "Du hast noch keine Freunde.";
+const FRIENDS_NOT_LOADED = "Deine Freunde konnten gerade nicht geladen werden.";
+const FORBIDDEN = 403;
+const NOT_FOUND = 404;
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
@@ -173,6 +178,33 @@ test("the direct message list says there is no connection while the browser is o
   await context.setOffline(true);
 
   await expect(workspaceMenu(page).getByText(NO_CONNECTION)).toHaveRole("status");
+});
+
+test("the direct message list says so when you have no friends yet", async ({ page }) => {
+  await mockFriends(page, []);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByText(NO_FRIENDS_YET)).toBeVisible();
+  await expect(directMessageList(page)).toHaveCount(0);
+});
+
+test("the direct message list says so when the friends cannot be loaded", async ({ page }) => {
+  await mockFriendsFailure(page, NOT_FOUND);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("alert")).toContainText(FRIENDS_NOT_LOADED);
+});
+
+test("the direct message list shows nothing once the backend session has ended", async ({
+  page,
+}) => {
+  await mockFriendsFailure(page, FORBIDDEN);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(workspaceMenu(page).getByRole("status")).toHaveCount(0);
+
+  await expect(directMessageList(page)).toHaveCount(0);
+  await expect(workspaceMenu(page).getByRole("alert")).toHaveCount(0);
+  await expect(workspaceMenu(page).getByText(NO_FRIENDS_YET)).toHaveCount(0);
 });
 
 test("clicking the direct messages heading closes the direct message list", async ({ page }) => {

@@ -84,6 +84,12 @@ export function mockFriends(page: Page, friends: typeof FRIENDS) {
   );
 }
 
+export function mockFriendsFailure(page: Page, status: number) {
+  return page.route(isFriendsList, (route) =>
+    route.fulfill({ status, headers: corsHeadersFor(route.request()) }),
+  );
+}
+
 export async function holdFriends(page: Page) {
   const answer = heldAnswer();
   await page.route(isFriendsList, async (route) => {
