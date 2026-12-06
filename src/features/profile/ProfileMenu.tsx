@@ -13,13 +13,16 @@ import { ProfileCard } from "./ProfileCard";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { ProfileMenuButton } from "./ProfileMenuButton";
 import { ProfileSkeleton } from "./ProfileSkeleton";
+import type { LoggedInUser } from "./loggedInUserRequests";
 import { useLeaveAppWhenLoggedOut } from "./useLeaveAppWhenLoggedOut";
 import { type LoggedInUserState, useLoggedInUser } from "./useLoggedInUser";
 import { useProfileMenuView } from "./useProfileMenuView";
 
 const PROFILE_MESSAGE = "max-w-[200px] text-sm max-md:max-w-24 max-md:text-xs";
 
-export function ProfileMenu() {
+type ProfileMenuProps = { onProfileChanged: () => void };
+
+export function ProfileMenu({ onProfileChanged }: ProfileMenuProps) {
   const { state, showChangedUser } = useLoggedInUser();
   useLeaveAppWhenLoggedOut(state.kind === "loggedOut");
   const {
@@ -38,6 +41,10 @@ export function ProfileMenu() {
   const dropdownId = useId();
   const logOut = useLogOut();
   const isAnythingOpen = view !== "closed";
+  function showSavedUser(user: LoggedInUser) {
+    showChangedUser(user);
+    onProfileChanged();
+  }
   const profileItem = {
     isAvailable: state.kind === "loaded",
     onClick: chooseProfile,
@@ -77,7 +84,7 @@ export function ProfileMenu() {
             user={state.user}
             nameFieldRef={nameFieldRef}
             onClose={dismiss}
-            onUserChanged={showChangedUser}
+            onUserChanged={showSavedUser}
             onSaved={finishEditing}
           />
         </>
