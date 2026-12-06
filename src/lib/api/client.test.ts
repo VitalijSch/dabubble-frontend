@@ -1,6 +1,13 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { type Api, backendUrlOf, createApi, readCookie, type Schema } from "./client";
+import {
+  type Api,
+  backendUrlOf,
+  createApi,
+  notificationsUrlOf,
+  readCookie,
+  type Schema,
+} from "./client";
 
 function fakeFetchThatRecordsRequests(response: () => Response) {
   const requests: Request[] = [];
@@ -49,6 +56,30 @@ describe("backendUrlOf", () => {
   it("keeps a path the backend is served under", () => {
     expect(backendUrlOf("https://dabubble.test/backend", "/api/v1/auth/google/")).toBe(
       "https://dabubble.test/backend/api/v1/auth/google/",
+    );
+  });
+});
+
+describe("notificationsUrlOf", () => {
+  it("opens the notifications socket on the backend's host over ws", () => {
+    expect(notificationsUrlOf("http://localhost:8000")).toBe(
+      "ws://localhost:8000/ws/notifications/",
+    );
+  });
+
+  it("uses wss when the backend is served over https", () => {
+    expect(notificationsUrlOf("https://api.dabubble.test")).toBe(
+      "wss://api.dabubble.test/ws/notifications/",
+    );
+  });
+
+  it("joins an address that ends with a slash without a double slash", () => {
+    expect(notificationsUrlOf("http://api.test/")).toBe("ws://api.test/ws/notifications/");
+  });
+
+  it("keeps a path the backend is served under", () => {
+    expect(notificationsUrlOf("https://dabubble.test/backend")).toBe(
+      "wss://dabubble.test/backend/ws/notifications/",
     );
   });
 });
