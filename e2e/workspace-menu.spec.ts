@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
 import { boxOf, positionInside } from "./boxes";
+import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import {

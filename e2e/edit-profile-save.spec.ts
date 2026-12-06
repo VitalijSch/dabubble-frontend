@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER, OK } from "./loginSteps";
 import { logIn } from "./session";
 import { ACCEPTED } from "./forgotPasswordSteps";

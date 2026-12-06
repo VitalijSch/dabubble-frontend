@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "./fixtures";
 import { logIn, SESSION_COOKIE } from "./session";
 
 const TEMPORARY_REDIRECT = 307;

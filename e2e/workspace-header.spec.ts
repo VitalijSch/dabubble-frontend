@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { boxOf } from "./boxes";
+import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER, mockMe, OK } from "./loginSteps";
 import { logIn, SESSION_COOKIE } from "./session";
 import { heldAnswer } from "./signUpSteps";

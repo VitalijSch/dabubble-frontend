@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "./fixtures";
 import { logIn } from "./session";
 
 test("home page loads", async ({ page }) => {

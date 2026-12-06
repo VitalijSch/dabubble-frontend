@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
+import { expect, test } from "./fixtures";
 import { googleLoginLink, LOGGED_IN_USER, mockMe, OK, openLoginAfterIntro } from "./loginSteps";
 import { SESSION_COOKIE } from "./session";
 import { heldAnswer } from "./signUpSteps";

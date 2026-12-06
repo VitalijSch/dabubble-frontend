@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { boxOf, settledBoxOf } from "./boxes";
+import { expect, test } from "./fixtures";
 import { GOOGLE_ONLY_USER, GUEST_USER, LOGGED_IN_USER, mockMe } from "./loginSteps";
 import { logIn } from "./session";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";

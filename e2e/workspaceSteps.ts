@@ -1,4 +1,11 @@
-import { expect, type Page, type Request, type Route, type WebSocketRoute } from "@playwright/test";
+import {
+  type BrowserContext,
+  expect,
+  type Page,
+  type Request,
+  type Route,
+  type WebSocketRoute,
+} from "@playwright/test";
 
 import { LOGGED_IN_USER, mockCsrf, mockMe, OK } from "./loginSteps";
 import { answerLikeDjango, corsHeadersFor, heldAnswer, type MockedAnswer } from "./signUpSteps";
@@ -125,6 +132,12 @@ export async function mockNotifications(page: Page) {
     },
   };
 }
+
+export function answerNotificationsQuietly(context: BrowserContext) {
+  return context.routeWebSocket(isNotificationsSocket, openWithoutEvents);
+}
+
+function openWithoutEvents() {}
 
 function isNotificationsSocket(url: URL): boolean {
   return url.pathname === "/ws/notifications/";

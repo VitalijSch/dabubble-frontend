@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "./fixtures";
 import { ACCEPTED, mockPasswordReset, sendEmailButton } from "./forgotPasswordSteps";
 import { emailInput, NEW_USER } from "./signUpSteps";
 
