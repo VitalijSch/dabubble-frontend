@@ -44,6 +44,14 @@ function apiAnswering(answer: (request: Request) => Promise<Response>) {
   return { api, requests };
 }
 
+function answerWhenCancelled(request: Request): Promise<Response> {
+  return new Promise((_, reject) => {
+    const cancel = () => reject(request.signal.reason);
+    if (request.signal.aborted) cancel();
+    request.signal.addEventListener("abort", cancel);
+  });
+}
+
 const apiWithFriends = (friends: Schema<"Friend">[]) =>
   apiAnswering(async () => json(pageOf(friends), 200));
 
@@ -93,8 +101,44 @@ describe("loadFriends", () => {
     expect(await loadFriends(api)).toEqual({ kind: "loaded", friends: [] });
   });
 
-  it("says the friends couldn't be loaded when the backend answers with an error", async () => {
-    const { api } = apiAnswering(async () => json({ detail: "Kaputt." }, 400));
+  it("reports the user as logged out when the backend session has ended", async () => {
+    const { api } = apiAnswering(async () =>
+      json({ detail: "Anmeldedaten fehlen oder sind ungültig." }, 403),
+    );
+
+    expect(await loadFriends(api)).toEqual({ kind: "loggedOut" });
+  });
+
+  it("reports the user as logged out when the backend does not know the session", async () => {
+    const { api } = apiAnswering(async () => json({ detail: "Nicht angemeldet." }, 401));
+
+    expect(await loadFriends(api)).toEqual({ kind: "loggedOut" });
+  });
+
+  it.each([500, 502, 503, 504])("fails for now on a server error %i", async (status) => {
+    const { api } = apiAnswering(async () => new Response("oops", { status }));
+
+    expect(await loadFriends(api)).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails for now without a connection", async () => {
+    const { api } = apiAnswering(() => Promise.reject(new TypeError("Failed to fetch")));
+
+    expect(await loadFriends(api)).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails for now when the load is cancelled before the backend answers", async () => {
+    const caller = new AbortController();
+    const { api } = apiAnswering(answerWhenCancelled);
+
+    const answer = loadFriends(api, caller.signal);
+    caller.abort();
+
+    expect(await answer).toEqual({ kind: "temporaryFailure" });
+  });
+
+  it("fails with a message on an answer that trying again will not change", async () => {
+    const { api } = apiAnswering(async () => new Response("gone", { status: 404 }));
 
     expect(await loadFriends(api)).toEqual({ kind: "failed", message: FRIENDS_NOT_LOADED });
   });
