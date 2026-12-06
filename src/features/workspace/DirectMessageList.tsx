@@ -9,6 +9,7 @@ import { PersonAvatar } from "./PersonAvatar";
 import { useFriends } from "./useFriends";
 
 const NO_FRIENDS_YET = "Du hast noch keine Freunde.";
+const YOU_MARK = "(Du)";
 const FRIENDS_MESSAGE = "pl-[45px] text-sm";
 const LIST_SPACING = "flex flex-col gap-[13px] pl-[25px]";
 const SKELETON_ROW_COUNT = 3;
@@ -88,7 +89,11 @@ function FriendButton({ friend }: { friend: Friend }) {
       className={`hover:text-purple-1 focus-visible:outline-purple-1 relative flex h-[58px] w-fit cursor-pointer items-center gap-[15px] rounded-full px-5 py-1 text-lg leading-[25px] text-black transition-colors focus-visible:outline-2 ${GROWING_HOVER_FILL}`}
     >
       <PersonAvatar picture={friend.picture} isOnline={friend.isOnline} />
-      <span className="relative">{friend.fullName}</span>
+      <span className="relative">{shownNameOf(friend)}</span>
     </button>
   );
+}
+
+function shownNameOf(friend: Friend): string {
+  return friend.isYou ? `${friend.fullName} ${YOU_MARK}` : friend.fullName;
 }

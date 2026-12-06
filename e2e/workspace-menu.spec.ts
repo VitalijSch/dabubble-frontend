@@ -32,6 +32,7 @@ import {
   waitForFriendsLoad,
   workspaceLogo,
   workspaceMenu,
+  YOU_IN_FRIENDS,
 } from "./workspaceSteps";
 
 const MORE_FRIENDS_THAN_FIT = 12;
@@ -145,6 +146,18 @@ test("the direct message list shows your friends in the order the backend sends"
     workspaceMenu(page).getByRole("heading", { name: "Direktnachrichten" }),
   ).toBeVisible();
   await expect(directMessageList(page).getByRole("button")).toHaveText([
+    "Sofia Müller",
+    "Noah Braun",
+    "Elise Roth",
+  ]);
+});
+
+test("the direct message list marks your own entry with (Du)", async ({ page }) => {
+  await mockFriends(page, [YOU_IN_FRIENDS, ...FRIENDS]);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(directMessageList(page).getByRole("button")).toHaveText([
+    `${LOGGED_IN_USER.full_name} (Du)`,
     "Sofia Müller",
     "Noah Braun",
     "Elise Roth",

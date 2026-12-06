@@ -71,10 +71,40 @@ export const avatarInCircle = (page: Page, number: number) =>
   avatarCircle(page).getByRole("button", { name: `Avatar ${number}`, exact: true });
 
 export const FRIENDS = [
-  { id: 3, full_name: "Sofia Müller", avatar: null, default_avatar: "avatar_1", is_online: true },
-  { id: 4, full_name: "Noah Braun", avatar: null, default_avatar: "avatar_6", is_online: true },
-  { id: 5, full_name: "Elise Roth", avatar: null, default_avatar: "avatar_5", is_online: false },
+  {
+    id: 3,
+    full_name: "Sofia Müller",
+    avatar: null,
+    default_avatar: "avatar_1",
+    is_online: true,
+    is_you: false,
+  },
+  {
+    id: 4,
+    full_name: "Noah Braun",
+    avatar: null,
+    default_avatar: "avatar_6",
+    is_online: true,
+    is_you: false,
+  },
+  {
+    id: 5,
+    full_name: "Elise Roth",
+    avatar: null,
+    default_avatar: "avatar_5",
+    is_online: false,
+    is_you: false,
+  },
 ];
+
+export const YOU_IN_FRIENDS = {
+  id: LOGGED_IN_USER.id,
+  full_name: LOGGED_IN_USER.full_name,
+  avatar: null,
+  default_avatar: LOGGED_IN_USER.default_avatar,
+  is_online: true,
+  is_you: true,
+};
 
 export function manyFriends(count: number): typeof FRIENDS {
   return Array.from({ length: count }, (_, index) => ({
@@ -83,6 +113,7 @@ export function manyFriends(count: number): typeof FRIENDS {
     avatar: null,
     default_avatar: "avatar_3",
     is_online: true,
+    is_you: false,
   }));
 }
 
