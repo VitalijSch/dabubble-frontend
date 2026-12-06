@@ -1,0 +1,57 @@
+# 9. Get live updates over the notifications WebSocket
+
+Date: 2026-12-06
+
+## Status
+
+Accepted
+
+## Context
+
+The direct message list shows a green dot for friends who are online. The backend counts a user
+as online only while one of their tabs holds an open connection to its notifications WebSocket
+(`ws/notifications/`, backend ADR 0008 and 0009). The frontend opens no WebSocket yet, so every
+friend always looks offline, and the list only changes after a reload.
+
+The backend sends small events that name what changed and its id, never the new state:
+`{"type": "friend.online", "friend_id": 7}`. The REST endpoints stay the truth. A connection
+without a valid session is closed with code `4401`. The backend keeps the connection fresh on its
+own; the browser sends nothing.
+
+## Decision
+
+- Each logged-in tab opens one WebSocket to the backend's `ws/notifications/` while the chat page
+  is shown, and closes it when the page goes away.
+- The URL comes from `NEXT_PUBLIC_API_URL`: `http` becomes `ws`, `https` becomes `wss`. The
+  browser sends the backend's session cookie with the handshake.
+- Every incoming message is checked with a Zod schema. Unknown or broken messages are ignored, so
+  a newer backend cannot break an older frontend.
+- An event never writes into the cache. It only marks the matching TanStack Query queries as
+  stale (ADR 0007), so they load again through the same rules as every other read.
+  `friend.online`, `friend.offline`, `friendship.ended` and `friend_invitation.accepted` reload
+  the friends. The other invitation events wait for an invitations screen.
+- One function handles each kind of event.
+- After every successful connect, including the first one, the friends load again: events sent
+  while the socket was closed are lost, and the reload catches up.
+- After an unexpected close the socket opens again with the same growing pauses as the reads
+  (1s, 2s, 4s, 8s, 16s, then 30s) and never gives up on its own.
+- A close with `4401` stops trying: the session has ended, and the reads already send the user to
+  the login page.
+
+Rejected:
+
+- Asking the backend for the friends every few seconds: the backend would still count nobody as
+  online, and most requests would bring nothing new.
+- Putting the new state from an event straight into the cache: events carry only ids, and two
+  sources of truth can disagree.
+- A WebSocket library (`socket.io`, `reconnecting-websocket`): the backend speaks plain
+  WebSocket, and reconnecting with our own pauses is a few lines.
+
+## Consequences
+
+- A friend is online only while they have the app open in a tab.
+- Every event costs one REST request for the list it touches.
+- Production needs `wss`, and the frontend's origin in the backend's
+  `WEBSOCKET_ALLOWED_ORIGINS`.
+- End-to-end tests answer the WebSocket with Playwright's `page.routeWebSocket`, so they never
+  reach a real backend.
