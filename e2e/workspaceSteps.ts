@@ -1,7 +1,12 @@
-import { expect, type Page, type Request } from "@playwright/test";
+import { expect, type Page, type Request, type Route } from "@playwright/test";
 
 import { LOGGED_IN_USER, mockCsrf, mockMe, OK } from "./loginSteps";
-import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSteps";
+import { answerLikeDjango, corsHeadersFor, heldAnswer, type MockedAnswer } from "./signUpSteps";
+
+export const RECONNECTING = "Verbindung wird wiederhergestellt…";
+export const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
+
+export const noConnection = (route: Route) => route.abort("internetdisconnected");
 
 export const profileMenu = (page: Page) => page.getByTestId("profile-menu");
 export const workspaceMenu = (page: Page) =>
@@ -77,6 +82,19 @@ export function mockFriends(page: Page, friends: typeof FRIENDS) {
   return page.route(isFriendsList, (route) =>
     route.fulfill({ status: OK, headers: corsHeadersFor(route.request()), json: firstPage }),
   );
+}
+
+export async function holdFriends(page: Page) {
+  const answer = heldAnswer();
+  await page.route(isFriendsList, async (route) => {
+    await answer.released;
+    await route.fallback();
+  });
+  return answer;
+}
+
+export function cutOffFriends(page: Page) {
+  return page.route(isFriendsList, noConnection);
 }
 
 function isFriendsList(url: URL): boolean {

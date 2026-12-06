@@ -1,16 +1,20 @@
-import { expect, type Page, type Route, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { boxOf } from "./boxes";
 import { LOGGED_IN_USER, mockMe, OK } from "./loginSteps";
 import { logIn, SESSION_COOKIE } from "./session";
 import { heldAnswer } from "./signUpSteps";
 import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
-import { openAppAs, profileMenu } from "./workspaceSteps";
+import {
+  NO_CONNECTION,
+  noConnection,
+  openAppAs,
+  profileMenu,
+  RECONNECTING,
+} from "./workspaceSteps";
 
 const FORBIDDEN = 403;
 const SERVICE_UNAVAILABLE = 503;
-const RECONNECTING = "Verbindung wird wiederhergestellt…";
-const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
 const ME = "**/api/v1/me/";
 const PROFILE_NOT_LOADED = "Dein Profil konnte gerade nicht geladen werden.";
 const PROFILE_LOADING = "Profil wird geladen";
@@ -22,8 +26,6 @@ const EXPECT_TIMEOUT_MS = 5_000;
 const UNTIL_QUICK_TRIES_FAILED = { timeout: PAUSES_BETWEEN_QUICK_TRIES_MS + EXPECT_TIMEOUT_MS };
 const UNTIL_NEXT_TRY = { timeout: PAUSE_AFTER_QUICK_TRIES_MS + EXPECT_TIMEOUT_MS };
 const ONE_TRY = 1;
-
-const noConnection = (route: Route) => route.abort("internetdisconnected");
 
 const profilePicture = (page: Page) => profileMenu(page).getByRole("img", { name: "Profilbild" });
 

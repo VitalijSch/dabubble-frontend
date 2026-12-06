@@ -15,18 +15,23 @@ import {
   addChannelRow,
   channelInList,
   channelsToggle,
+  cutOffFriends,
   directMessageList,
   directMessagesToggle,
   FRIENDS,
+  holdFriends,
   manyFriends,
   mockFriends,
+  NO_CONNECTION,
   newMessageButton,
   openAppAs,
+  RECONNECTING,
   workspaceLogo,
   workspaceMenu,
 } from "./workspaceSteps";
 
 const MORE_FRIENDS_THAN_FIT = 12;
+const FRIENDS_LOADING = "Direktnachrichten werden geladen";
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
@@ -134,6 +139,40 @@ test("the direct message list shows your friends in the order the backend sends"
     "Noah Braun",
     "Elise Roth",
   ]);
+});
+
+test("the direct message list shows a skeleton until the friends are loaded", async ({ page }) => {
+  const answer = await holdFriends(page);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByRole("status")).toHaveAccessibleName(FRIENDS_LOADING);
+
+  answer.release();
+  await expect(directMessageList(page).getByRole("button")).toHaveCount(FRIENDS.length);
+  await expect(workspaceMenu(page).getByRole("status")).toHaveCount(0);
+});
+
+test("the direct message list stays calm while it tries loading the friends again", async ({
+  page,
+}) => {
+  await cutOffFriends(page);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await expect(workspaceMenu(page).getByText(RECONNECTING)).toHaveRole("status");
+  await expect(workspaceMenu(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("the direct message list says there is no connection while the browser is offline", async ({
+  page,
+  context,
+}) => {
+  await cutOffFriends(page);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(workspaceMenu(page).getByText(RECONNECTING)).toBeVisible();
+
+  await context.setOffline(true);
+
+  await expect(workspaceMenu(page).getByText(NO_CONNECTION)).toHaveRole("status");
 });
 
 test("clicking the direct messages heading closes the direct message list", async ({ page }) => {

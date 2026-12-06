@@ -1,19 +1,60 @@
 "use client";
 
 import { GROWING_HOVER_FILL } from "@/components/hoverBackgrounds";
+import { PULSING_SHAPE } from "@/lib/skeleton";
+import { NO_CONNECTION_NOTICE, RECONNECTING_NOTICE } from "@/lib/tryAgain";
 
 import type { Friend } from "./friendRequests";
 import { PersonAvatar } from "./PersonAvatar";
 import { useFriends } from "./useFriends";
 
 const NO_FRIENDS: readonly Friend[] = [];
+const LIST_SPACING = "flex flex-col gap-[13px] pl-[25px]";
+const SKELETON_ROW_COUNT = 3;
+const SKELETON_ROWS = Array.from({ length: SKELETON_ROW_COUNT }, (_, row) => row);
 
 export function DirectMessageList() {
   const state = useFriends();
-  const friends = state.kind === "loaded" ? state.friends : NO_FRIENDS;
 
+  switch (state.kind) {
+    case "loading":
+      return <FriendsSkeleton />;
+    case "reconnecting":
+      return <FriendsNotice message={RECONNECTING_NOTICE} />;
+    case "noConnection":
+      return <FriendsNotice message={NO_CONNECTION_NOTICE} />;
+    case "loaded":
+      return <FriendList friends={state.friends} />;
+    case "failed":
+    case "loggedOut":
+      return <FriendList friends={NO_FRIENDS} />;
+  }
+}
+
+function FriendsSkeleton() {
   return (
-    <ul aria-label="Direktnachrichten" className="flex flex-col gap-[13px] pl-[25px]">
+    <div role="status" aria-label="Direktnachrichten werden geladen" className={LIST_SPACING}>
+      {SKELETON_ROWS.map((row) => (
+        <span key={row} className="flex h-[58px] items-center gap-[15px] px-5 py-1">
+          <span className={`${PULSING_SHAPE} size-[50px] shrink-0 rounded-full`} />
+          <span className={`${PULSING_SHAPE} h-5 w-40 rounded-full`} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function FriendsNotice({ message }: { message: string }) {
+  return (
+    <p role="status" className="text-muted pl-[45px] text-sm">
+      {message}
+    </p>
+  );
+}
+
+function FriendList({ friends }: { friends: readonly Friend[] }) {
+  return (
+    <ul aria-label="Direktnachrichten" className={LIST_SPACING}>
       {friends.map((friend) => (
         <li key={friend.id}>
           <FriendButton friend={friend} />
