@@ -245,6 +245,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/friends/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The logged-in user's friends: everyone who accepted an invitation from them or whose invitation they accepted. Only these users are visible to them. Online friends come first, then offline ones, each group sorted by name. */
+    get: operations["friends_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friends/{user_id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * @description End the friendship with this user. Both stop seeing each other at once, and either can invite the other again later.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    delete: operations["friends_destroy"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friends/invitations/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Invite someone to be friends by the exact email of their account: the login email, or the Google email of a Google account. Both see each other once the invited person accepts.
+     *
+     *     When that person already invited the logged-in user, their invitation is accepted instead and the answer is `200`. Guests and accounts that are not active can't be invited. Every request counts towards the rate limit, refused ones too.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    post: operations["friends_invitations_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friends/invitations/{invitation_id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * @description Decline an invitation the logged-in user received, or withdraw one they sent. The invitation is deleted, so either person can invite again later.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    delete: operations["friends_invitations_destroy"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friends/invitations/{invitation_id}/accept/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Accept an invitation the logged-in user received. Both see each other from now on.
+     *
+     *     Needs the `X-CSRFToken` header (see `auth/csrf/`).
+     */
+    post: operations["friends_invitations_accept_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friends/invitations/received/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Invitations other people sent to the logged-in user that wait for an answer, newest first. `person` is the one who sent it. */
+    get: operations["friends_invitations_received_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friends/invitations/sent/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Invitations the logged-in user sent that wait for an answer, newest first. `person` is the invited person. */
+    get: operations["friends_invitations_sent_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/": {
     parameters: {
       query?: never;
@@ -360,6 +497,30 @@ export interface components {
     ErrorDetail: {
       detail: string;
     };
+    /** @description A friend in the logged-in user's friends list. */
+    Friend: {
+      readonly id: number;
+      readonly full_name: string;
+      /**
+       * Format: uri
+       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture for accounts linked to Google. `null` when a `default_avatar` is shown instead.
+       */
+      readonly avatar: string | null;
+      readonly default_avatar:
+        components["schemas"]["DefaultAvatarEnum"] | components["schemas"]["BlankEnum"];
+      /** @description Whether the friend has DABubble open right now, in at least one browser tab. */
+      readonly is_online: boolean;
+    };
+    /** @description The email of the person to invite: their login email or their Google email. */
+    InvitationRequestRequest: {
+      /** Format: email */
+      email: string;
+    };
+    /** @description Field errors: one or more German messages per invalid field (InvitationRequest). */
+    InvitationRequestValidationError: {
+      email?: string[];
+      non_field_errors?: string[];
+    };
     LoginError:
       components["schemas"]["LoginValidationError"] | components["schemas"]["ErrorDetail"];
     LoginRequest: {
@@ -372,6 +533,51 @@ export interface components {
       email?: string[];
       password?: string[];
       non_field_errors?: string[];
+    };
+    PaginatedFriendList: {
+      /** @example 123 */
+      count: number;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=4
+       */
+      next?: string | null;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=2
+       */
+      previous?: string | null;
+      results: components["schemas"]["Friend"][];
+    };
+    PaginatedReceivedInvitationList: {
+      /** @example 123 */
+      count: number;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=4
+       */
+      next?: string | null;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=2
+       */
+      previous?: string | null;
+      results: components["schemas"]["ReceivedInvitation"][];
+    };
+    PaginatedSentInvitationList: {
+      /** @example 123 */
+      count: number;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=4
+       */
+      next?: string | null;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=2
+       */
+      previous?: string | null;
+      results: components["schemas"]["SentInvitation"][];
     };
     PasswordResetError:
       components["schemas"]["PasswordResetValidationError"] | components["schemas"]["ErrorDetail"];
@@ -423,6 +629,38 @@ export interface components {
       default_avatar?: string[];
       non_field_errors?: string[];
     };
+    /** @description What other users see of a user: name and avatar. */
+    PublicProfile: {
+      readonly id: number;
+      readonly full_name: string;
+      /**
+       * Format: uri
+       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture for accounts linked to Google. `null` when a `default_avatar` is shown instead.
+       */
+      readonly avatar: string | null;
+      readonly default_avatar:
+        components["schemas"]["DefaultAvatarEnum"] | components["schemas"]["BlankEnum"];
+    };
+    /** @description An invitation the logged-in user received. `person` is the one who sent it. */
+    ReceivedInvitation: {
+      readonly id: number;
+      readonly person: components["schemas"]["PublicProfile"];
+      /**
+       * Format: date-time
+       * @description When the invitee accepted, empty while the invitation is pending.
+       */
+      readonly accepted_at: string | null;
+    };
+    /** @description An invitation the logged-in user sent. `person` is the invited person. */
+    SentInvitation: {
+      readonly id: number;
+      readonly person: components["schemas"]["PublicProfile"];
+      /**
+       * Format: date-time
+       * @description When the invitee accepted, empty while the invitation is pending.
+       */
+      readonly accepted_at: string | null;
+    };
     /**
      * @description The first sign-up step: name, email, password and privacy policy. No avatar yet.
      *
@@ -467,6 +705,7 @@ export interface components {
       default_avatar?: string[];
       non_field_errors?: string[];
     };
+    /** @description The logged-in user's own account. */
     User: {
       readonly id: number;
       /**
@@ -956,6 +1195,277 @@ export interface operations {
       };
       /** @description Too many requests. Try again later. */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  friends_list: {
+    parameters: {
+      query?: {
+        /** @description Eine Seitenzahl in der paginierten Ergebnismenge. */
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedFriendList"];
+        };
+      };
+      /** @description Not logged in. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  friends_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Unfriended. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not logged in, or the CSRF check failed. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description No friend with this user ID: a stranger, a waiting invitation, or no such user. The answer is the same so it tells nothing about other users. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  friends_invitations_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InvitationRequestRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["InvitationRequestRequest"];
+        "multipart/form-data": components["schemas"]["InvitationRequestRequest"];
+      };
+    };
+    responses: {
+      /** @description The other person's invitation was accepted. You are friends now. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceivedInvitation"];
+        };
+      };
+      /** @description Invitation sent. It waits for the other person to accept. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SentInvitation"];
+        };
+      };
+      /** @description The data is invalid. Messages per field, ready to show under the inputs. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvitationRequestValidationError"];
+        };
+      };
+      /** @description Not logged in, the CSRF check failed, or the user is a guest. Guests are temporary and can't send invitations. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description Too many requests. Try again later. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  friends_invitations_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Declined or withdrawn. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not logged in, or the CSRF check failed. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description No waiting invitation with this ID between the logged-in user and someone else: it never existed, was already answered, or is someone else's. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  friends_invitations_accept_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Accepted. You are friends now. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceivedInvitation"];
+        };
+      };
+      /** @description Not logged in, or the CSRF check failed. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+      /** @description No waiting invitation with this ID was sent to the logged-in user: it never existed, was withdrawn, was already accepted, or is someone else's. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  friends_invitations_received_list: {
+    parameters: {
+      query?: {
+        /** @description Eine Seitenzahl in der paginierten Ergebnismenge. */
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedReceivedInvitationList"];
+        };
+      };
+      /** @description Not logged in. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorDetail"];
+        };
+      };
+    };
+  };
+  friends_invitations_sent_list: {
+    parameters: {
+      query?: {
+        /** @description Eine Seitenzahl in der paginierten Ergebnismenge. */
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedSentInvitationList"];
+        };
+      };
+      /** @description Not logged in. */
+      403: {
         headers: {
           [name: string]: unknown;
         };
