@@ -14,6 +14,15 @@ const SOFIA: Schema<"Friend"> = {
   is_you: false,
 };
 
+const YOU: Schema<"Friend"> = {
+  id: 1,
+  full_name: "Frederik Beck",
+  avatar: null,
+  default_avatar: "avatar_2",
+  is_online: true,
+  is_you: true,
+};
+
 const ELISE: Schema<"Friend"> = {
   id: 4,
   full_name: "Elise Roth",
@@ -84,15 +93,32 @@ describe("loadFriends", () => {
     expect(answer).toEqual({
       kind: "loaded",
       friends: [
-        { id: 2, fullName: "Sofia Müller", picture: builtInPictureOf("avatar_1"), isOnline: true },
+        {
+          id: 2,
+          fullName: "Sofia Müller",
+          picture: builtInPictureOf("avatar_1"),
+          isOnline: true,
+          isYou: false,
+        },
         {
           id: 4,
           fullName: "Elise Roth",
           picture: { kind: "uploaded", url: "http://api.test/media/avatars/elise.png" },
           isOnline: false,
+          isYou: false,
         },
       ],
     });
+  });
+
+  it("marks the entry that is the logged-in user", async () => {
+    const { api } = apiWithFriends([YOU, SOFIA]);
+
+    const answer = await loadFriends(api);
+
+    const isYouOfEach =
+      answer.kind === "loaded" ? answer.friends.map((friend) => friend.isYou) : [];
+    expect(isYouOfEach).toEqual([true, false]);
   });
 
   it("keeps the order the backend sends: online friends first, then by name", async () => {

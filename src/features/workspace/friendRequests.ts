@@ -10,6 +10,7 @@ export type Friend = {
   fullName: string;
   picture: ProfilePicture;
   isOnline: boolean;
+  isYou: boolean;
 };
 
 export type FriendsAnswer =
@@ -67,5 +68,6 @@ function friendOf(friend: Schema<"Friend">): Friend {
     fullName: friend.full_name,
     picture: profilePictureOf(friend),
     isOnline: friend.is_online,
+    isYou: friend.is_you,
   };
 }
