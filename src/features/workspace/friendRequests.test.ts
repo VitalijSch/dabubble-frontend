@@ -24,12 +24,19 @@ const ELISE: Schema<"Friend"> = {
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-const pageOf = (friends: Schema<"Friend">[]): Schema<"PaginatedFriendList"> => ({
+const SECOND_PAGE = "http://api.test/api/v1/friends/?page=2";
+
+const pageOf = (
+  friends: Schema<"Friend">[],
+  next: string | null = null,
+): Schema<"PaginatedFriendList"> => ({
   count: friends.length,
-  next: null,
+  next,
   previous: null,
   results: friends,
 });
+
+const pageNumberOf = (request: Request) => new URL(request.url).searchParams.get("page");
 
 function apiAnswering(answer: (request: Request) => Promise<Response>) {
   const requests: Request[] = [];
@@ -63,7 +70,7 @@ describe("loadFriends", () => {
 
     const [friends] = requests;
     expect(friends?.method).toBe("GET");
-    expect(friends?.url).toBe("http://api.test/api/v1/friends/");
+    expect(friends?.url).toBe("http://api.test/api/v1/friends/?page=1");
     expect(friends?.credentials).toBe("include");
   });
 
@@ -99,6 +106,41 @@ describe("loadFriends", () => {
     const { api } = apiWithFriends([]);
 
     expect(await loadFriends(api)).toEqual({ kind: "loaded", friends: [] });
+  });
+
+  it("loads every page when the user has more friends than fit on one page", async () => {
+    const { api } = apiAnswering(async (request) =>
+      pageNumberOf(request) === "1"
+        ? json(pageOf([SOFIA], SECOND_PAGE), 200)
+        : json(pageOf([ELISE]), 200),
+    );
+
+    const answer = await loadFriends(api);
+
+    const names = answer.kind === "loaded" ? answer.friends.map((friend) => friend.fullName) : [];
+    expect(names).toEqual(["Sofia Müller", "Elise Roth"]);
+  });
+
+  it("asks for the pages one after another and stops after the last one", async () => {
+    const { api, requests } = apiAnswering(async (request) =>
+      pageNumberOf(request) === "1"
+        ? json(pageOf([SOFIA], SECOND_PAGE), 200)
+        : json(pageOf([ELISE]), 200),
+    );
+
+    await loadFriends(api);
+
+    expect(requests.map(pageNumberOf)).toEqual(["1", "2"]);
+  });
+
+  it("fails for now when a later page fails, instead of showing only some friends", async () => {
+    const { api } = apiAnswering(async (request) =>
+      pageNumberOf(request) === "1"
+        ? json(pageOf([SOFIA], SECOND_PAGE), 200)
+        : new Response("oops", { status: 503 }),
+    );
+
+    expect(await loadFriends(api)).toEqual({ kind: "temporaryFailure" });
   });
 
   it("reports the user as logged out when the backend session has ended", async () => {

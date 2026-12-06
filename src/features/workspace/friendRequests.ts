@@ -18,28 +18,45 @@ export type FriendsAnswer =
   | { kind: "temporaryFailure" }
   | { kind: "failed"; message: string };
 
+type FailedAnswer = Exclude<FriendsAnswer, { kind: "loaded" }>;
+type PageAnswer = { kind: "page"; friends: Friend[]; hasNextPage: boolean } | FailedAnswer;
+type PageRequest = { api: Api; signal: AbortSignal | undefined; page: number };
+
+const FIRST_PAGE = 1;
 const NOT_LOGGED_IN_STATUSES = new Set([401, 403]);
-const LOGGED_OUT: FriendsAnswer = { kind: "loggedOut" };
-const TEMPORARY_FAILURE: FriendsAnswer = { kind: "temporaryFailure" };
-const FAILED: FriendsAnswer = { kind: "failed", message: FRIENDS_NOT_LOADED };
+const LOGGED_OUT: FailedAnswer = { kind: "loggedOut" };
+const TEMPORARY_FAILURE: FailedAnswer = { kind: "temporaryFailure" };
+const FAILED: FailedAnswer = { kind: "failed", message: FRIENDS_NOT_LOADED };
 
 export async function loadFriends(api: Api, signal?: AbortSignal): Promise<FriendsAnswer> {
-  const delivery = await askForFriends(api, signal);
-  if (!delivery.isDelivered) return TEMPORARY_FAILURE;
-  const { data, response } = delivery.reply;
-  if (data !== undefined) return { kind: "loaded", friends: data.results.map(friendOf) };
-  return answerForFailedStatus(response.status);
+  const friends: Friend[] = [];
+  for (let page = FIRST_PAGE; ; page += 1) {
+    const answer = await loadPage({ api, signal, page });
+    if (answer.kind !== "page") return answer;
+    friends.push(...answer.friends);
+    if (!answer.hasNextPage) return { kind: "loaded", friends };
+  }
 }
 
-function answerForFailedStatus(status: number): FriendsAnswer {
+async function loadPage(request: PageRequest): Promise<PageAnswer> {
+  const delivery = await askForPage(request);
+  if (!delivery.isDelivered) return TEMPORARY_FAILURE;
+  const { data, response } = delivery.reply;
+  if (data === undefined) return answerForFailedStatus(response.status);
+  const hasNextPage = typeof data.next === "string";
+  return { kind: "page", friends: data.results.map(friendOf), hasNextPage };
+}
+
+function answerForFailedStatus(status: number): FailedAnswer {
   if (NOT_LOGGED_IN_STATUSES.has(status)) return LOGGED_OUT;
   if (isTemporaryStatus(status)) return TEMPORARY_FAILURE;
   return FAILED;
 }
 
-async function askForFriends(api: Api, signal: AbortSignal | undefined) {
+async function askForPage({ api, signal, page }: PageRequest) {
   try {
-    return { isDelivered: true, reply: await api.GET("/api/v1/friends/", { signal }) } as const;
+    const reply = await api.GET("/api/v1/friends/", { params: { query: { page } }, signal });
+    return { isDelivered: true, reply } as const;
   } catch {
     return { isDelivered: false } as const;
   }
