@@ -252,7 +252,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description The logged-in user's friends: everyone who accepted an invitation from them or whose invitation they accepted. Only these users are visible to them. Online friends come first, then offline ones, each group sorted by name. */
+    /** @description The logged-in user themselves, marked with `is_you`, followed by their friends: everyone who accepted an invitation from them or whose invitation they accepted. Only these users are visible to them. Online friends come first, then offline ones, each group sorted by name. */
     get: operations["friends_list"];
     put?: never;
     post?: never;
@@ -497,7 +497,7 @@ export interface components {
     ErrorDetail: {
       detail: string;
     };
-    /** @description A friend in the logged-in user's friends list. */
+    /** @description A person in the logged-in user's friends list: the user themselves or a friend. */
     Friend: {
       readonly id: number;
       readonly full_name: string;
@@ -508,8 +508,10 @@ export interface components {
       readonly avatar: string | null;
       readonly default_avatar:
         components["schemas"]["DefaultAvatarEnum"] | components["schemas"]["BlankEnum"];
-      /** @description Whether the friend has DABubble open right now, in at least one browser tab. */
+      /** @description Whether the person has DABubble open right now, in at least one browser tab. */
       readonly is_online: boolean;
+      /** @description Whether this entry is the logged-in user themselves. */
+      readonly is_you: boolean;
     };
     /** @description The email of the person to invite: their login email or their Google email. */
     InvitationRequestRequest: {

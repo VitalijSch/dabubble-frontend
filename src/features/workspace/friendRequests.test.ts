@@ -11,6 +11,7 @@ const SOFIA: Schema<"Friend"> = {
   avatar: null,
   default_avatar: "avatar_1",
   is_online: true,
+  is_you: false,
 };
 
 const ELISE: Schema<"Friend"> = {
@@ -19,6 +20,7 @@ const ELISE: Schema<"Friend"> = {
   avatar: "http://api.test/media/avatars/elise.png",
   default_avatar: "",
   is_online: false,
+  is_you: false,
 };
 
 const json = (body: unknown, status: number) =>
