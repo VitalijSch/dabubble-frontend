@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type QueryClient, useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 import { useFreshKeyWhenPageHidden } from "@/lib/pageHidden";
@@ -30,6 +30,10 @@ export function useFriends(): FriendsState {
   });
 
   return stateOf(query);
+}
+
+export function reloadFriends(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({ queryKey: [FRIENDS] });
 }
 
 async function loadUntilFinalAnswer(signal: AbortSignal): Promise<FriendsState> {

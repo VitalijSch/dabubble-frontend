@@ -23,10 +23,12 @@ import {
   manyFriends,
   mockFriends,
   mockFriendsFailure,
+  mockNotifications,
   NO_CONNECTION,
   newMessageButton,
   openAppAs,
   RECONNECTING,
+  waitForFriendsLoad,
   workspaceLogo,
   workspaceMenu,
 } from "./workspaceSteps";
@@ -37,6 +39,8 @@ const NO_FRIENDS_YET = "Du hast noch keine Freunde.";
 const FRIENDS_NOT_LOADED = "Deine Freunde konnten gerade nicht geladen werden.";
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
+const ELISE = 5;
+const EVERYONE_ONLINE = FRIENDS.map((friend) => ({ ...friend, is_online: true }));
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
@@ -240,6 +244,21 @@ test("each person in the direct message list shows whether they are online", asy
   const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
   await expect(sofia.getByRole("img", { name: "Online" })).toBeVisible();
   await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
+});
+
+test("a friend shows as online as soon as the backend says so", async ({ page }) => {
+  const notifications = await mockNotifications(page);
+  await openAppAs(page, LOGGED_IN_USER);
+  const elise = directMessageList(page).getByRole("button", { name: "Elise Roth" });
+  await expect(elise.getByRole("img", { name: "Offline" })).toBeVisible();
+  const reloadAfterConnect = waitForFriendsLoad(page);
+  notifications.open();
+  await reloadAfterConnect;
+
+  await mockFriends(page, EVERYONE_ONLINE);
+  await notifications.send({ type: "friend.online", friend_id: ELISE });
+
+  await expect(elise.getByRole("img", { name: "Online" })).toBeVisible();
 });
 
 test("on a 1440 × 900 laptop the menu fits the screen without the page scrolling", async ({

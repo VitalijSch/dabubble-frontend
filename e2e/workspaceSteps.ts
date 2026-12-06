@@ -1,4 +1,4 @@
-import { expect, type Page, type Request, type Route } from "@playwright/test";
+import { expect, type Page, type Request, type Route, type WebSocketRoute } from "@playwright/test";
 
 import { LOGGED_IN_USER, mockCsrf, mockMe, OK } from "./loginSteps";
 import { answerLikeDjango, corsHeadersFor, heldAnswer, type MockedAnswer } from "./signUpSteps";
@@ -103,8 +103,31 @@ export function cutOffFriends(page: Page) {
   return page.route(isFriendsList, noConnection);
 }
 
+export function waitForFriendsLoad(page: Page) {
+  return page.waitForResponse((response) => isFriendsList(new URL(response.url())));
+}
+
 function isFriendsList(url: URL): boolean {
   return url.pathname === "/api/v1/friends/";
+}
+
+export async function mockNotifications(page: Page) {
+  const socket = Promise.withResolvers<WebSocketRoute>();
+  const opening = heldAnswer();
+  await page.routeWebSocket(isNotificationsSocket, async (route) => {
+    socket.resolve(route);
+    await opening.released;
+  });
+  return {
+    open: opening.release,
+    async send(event: object) {
+      (await socket.promise).send(JSON.stringify(event));
+    },
+  };
+}
+
+function isNotificationsSocket(url: URL): boolean {
+  return url.pathname === "/ws/notifications/";
 }
 
 export async function mockLogOut(page: Page, answer: MockedAnswer) {
