@@ -17,14 +17,20 @@ import {
   channelsToggle,
   directMessageList,
   directMessagesToggle,
+  FRIENDS,
+  manyFriends,
+  mockFriends,
   newMessageButton,
   openAppAs,
   workspaceLogo,
   workspaceMenu,
 } from "./workspaceSteps";
 
-test.beforeEach(async ({ context, baseURL }) => {
+const MORE_FRIENDS_THAN_FIT = 12;
+
+test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
+  await mockFriends(page, FRIENDS);
 });
 
 test("the workspace menu matches the Figma position at 1920 × 1080", async ({ page }) => {
@@ -115,19 +121,18 @@ test("clicking the closed channels heading opens the channel list again", async 
   await expect(channelInList(page, "Entwicklerteam")).toBeVisible();
 });
 
-test("the direct message list starts with yourself, then the other people", async ({ page }) => {
+test("the direct message list shows your friends in the order the backend sends", async ({
+  page,
+}) => {
   await openAppAs(page, LOGGED_IN_USER);
 
   await expect(
     workspaceMenu(page).getByRole("heading", { name: "Direktnachrichten" }),
   ).toBeVisible();
   await expect(directMessageList(page).getByRole("button")).toHaveText([
-    "Frederik Beck (Du)",
     "Sofia Müller",
     "Noah Braun",
     "Elise Roth",
-    "Elias Neumann",
-    "Steffen Hoffmann",
   ]);
 });
 
@@ -145,9 +150,9 @@ test("the direct message list sits below the channels at 1920 × 1080", async ({
   await openAppAs(page, LOGGED_IN_USER);
   const menu = await boxOf(workspaceMenu(page));
 
-  const you = directMessageList(page).getByRole("button", { name: "Frederik Beck (Du)" });
-  expect(await positionInside(menu, you)).toEqual({ x: 55, y: 363 });
-  expect((await boxOf(you)).height).toBeCloseTo(58, 0);
+  const firstFriend = directMessageList(page).getByRole("button", { name: "Sofia Müller" });
+  expect(await positionInside(menu, firstFriend)).toEqual({ x: 55, y: 363 });
+  expect((await boxOf(firstFriend)).height).toBeCloseTo(58, 0);
 });
 
 test("each person in the direct message list shows their avatar", async ({ page }) => {
@@ -170,17 +175,22 @@ test("on a 1440 × 900 laptop the menu fits the screen without the page scrollin
   page,
 }) => {
   await page.setViewportSize(LAPTOP);
+  await mockFriends(page, manyFriends(MORE_FRIENDS_THAN_FIT));
   await openAppAs(page, LOGGED_IN_USER);
+  await expect(directMessageList(page).getByRole("button")).toHaveCount(MORE_FRIENDS_THAN_FIT);
 
   const menu = await boxOf(workspaceMenu(page));
   expect(menu.y + menu.height).toBeCloseTo(LAPTOP.height - 25, 0);
   await expectNoVerticalScroll(page);
 });
 
-test("on a 1440 × 900 laptop the last person can be scrolled into the menu", async ({ page }) => {
+test("on a 1440 × 900 laptop the last friend can be scrolled into the menu", async ({ page }) => {
   await page.setViewportSize(LAPTOP);
+  await mockFriends(page, manyFriends(MORE_FRIENDS_THAN_FIT));
   await openAppAs(page, LOGGED_IN_USER);
-  const lastPerson = directMessageList(page).getByRole("button", { name: "Steffen Hoffmann" });
+  const lastPerson = directMessageList(page).getByRole("button", {
+    name: `Freund ${MORE_FRIENDS_THAN_FIT}`,
+  });
 
   await lastPerson.scrollIntoViewIfNeeded();
 

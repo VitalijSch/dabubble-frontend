@@ -56,6 +56,33 @@ export const avatarCircle = (page: Page) =>
 export const avatarInCircle = (page: Page, number: number) =>
   avatarCircle(page).getByRole("button", { name: `Avatar ${number}`, exact: true });
 
+export const FRIENDS = [
+  { id: 3, full_name: "Sofia Müller", avatar: null, default_avatar: "avatar_1", is_online: true },
+  { id: 4, full_name: "Noah Braun", avatar: null, default_avatar: "avatar_6", is_online: true },
+  { id: 5, full_name: "Elise Roth", avatar: null, default_avatar: "avatar_5", is_online: false },
+];
+
+export function manyFriends(count: number): typeof FRIENDS {
+  return Array.from({ length: count }, (_, index) => ({
+    id: 100 + index,
+    full_name: `Freund ${index + 1}`,
+    avatar: null,
+    default_avatar: "avatar_3",
+    is_online: true,
+  }));
+}
+
+export function mockFriends(page: Page, friends: typeof FRIENDS) {
+  const firstPage = { count: friends.length, next: null, previous: null, results: friends };
+  return page.route(isFriendsList, (route) =>
+    route.fulfill({ status: OK, headers: corsHeadersFor(route.request()), json: firstPage }),
+  );
+}
+
+function isFriendsList(url: URL): boolean {
+  return url.pathname === "/api/v1/friends/";
+}
+
 export async function mockLogOut(page: Page, answer: MockedAnswer) {
   await mockCsrf(page);
   return answerLikeDjango(page, "/api/v1/auth/logout/", (request) => request.method(), answer);

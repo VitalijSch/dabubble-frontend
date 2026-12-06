@@ -1,41 +1,36 @@
+"use client";
+
 import { GROWING_HOVER_FILL } from "@/components/hoverBackgrounds";
-import type { AvatarId } from "@/lib/avatars";
 
+import type { Friend } from "./friendRequests";
 import { PersonAvatar } from "./PersonAvatar";
+import { useFriends } from "./useFriends";
 
-type SamplePerson = { name: string; isYou: boolean; avatar: AvatarId; isOnline: boolean };
-
-const SAMPLE_PEOPLE: readonly SamplePerson[] = [
-  { name: "Frederik Beck", isYou: true, avatar: "avatar_2", isOnline: true },
-  { name: "Sofia Müller", isYou: false, avatar: "avatar_1", isOnline: true },
-  { name: "Noah Braun", isYou: false, avatar: "avatar_6", isOnline: true },
-  { name: "Elise Roth", isYou: false, avatar: "avatar_5", isOnline: false },
-  { name: "Elias Neumann", isYou: false, avatar: "avatar_3", isOnline: true },
-  { name: "Steffen Hoffmann", isYou: false, avatar: "avatar_4", isOnline: true },
-];
+const NO_FRIENDS: readonly Friend[] = [];
 
 export function DirectMessageList() {
+  const state = useFriends();
+  const friends = state.kind === "loaded" ? state.friends : NO_FRIENDS;
+
   return (
     <ul aria-label="Direktnachrichten" className="flex flex-col gap-[13px] pl-[25px]">
-      {SAMPLE_PEOPLE.map((person) => (
-        <li key={person.name}>
-          <PersonButton person={person} />
+      {friends.map((friend) => (
+        <li key={friend.id}>
+          <FriendButton friend={friend} />
         </li>
       ))}
     </ul>
   );
 }
 
-function PersonButton({ person }: { person: SamplePerson }) {
-  const shownName = person.isYou ? `${person.name} (Du)` : person.name;
-
+function FriendButton({ friend }: { friend: Friend }) {
   return (
     <button
       type="button"
       className={`hover:text-purple-1 focus-visible:outline-purple-1 relative flex h-[58px] w-fit cursor-pointer items-center gap-[15px] rounded-full px-5 py-1 text-lg leading-[25px] text-black transition-colors focus-visible:outline-2 ${GROWING_HOVER_FILL}`}
     >
-      <PersonAvatar avatar={person.avatar} isOnline={person.isOnline} />
-      <span className="relative">{shownName}</span>
+      <PersonAvatar picture={friend.picture} isOnline={friend.isOnline} />
+      <span className="relative">{friend.fullName}</span>
     </button>
   );
 }
