@@ -1,3 +1,6 @@
+export const RECONNECTING_NOTICE = "Verbindung wird wiederhergestellt…";
+export const NO_CONNECTION_NOTICE = "Keine Verbindung zum Server. Wir versuchen es weiter…";
+
 const TEMPORARY_STATUSES = new Set([500, 502, 503, 504]);
 const QUICK_TRIES = 4;
 const FIRST_PAUSE_MS = 1000;
