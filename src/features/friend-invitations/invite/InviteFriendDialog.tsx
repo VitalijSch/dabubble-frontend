@@ -1,10 +1,8 @@
-import { type FormEvent, type Ref, useId } from "react";
+import { type Ref, useId } from "react";
 
-import { MailIcon } from "@/components/icons";
 import { PopupTitle } from "@/components/PopupTitle";
-import { primaryButton } from "@/components/styles";
-import { TextField } from "@/components/TextField";
 
+import { InviteFriendForm } from "./InviteFriendForm";
 import { useCloseOnClickBeside } from "./useCloseOnClickBeside";
 
 const HELP_TEXT =
@@ -30,23 +28,8 @@ export function InviteFriendDialog({ ref, emailFieldRef, onClose }: InviteFriend
       <div className="flex flex-col gap-[30px] px-6 py-8 sm:px-10 sm:py-[45px]">
         <PopupTitle title="Freund einladen" titleId={titleId} onClose={onClose} />
         <p className="text-lg leading-[1.3] text-black">{HELP_TEXT}</p>
-        <form onSubmit={keepDialogOpen} className="flex flex-col gap-2">
-          <TextField
-            ref={emailFieldRef}
-            label="E-Mail-Adresse"
-            icon={MailIcon}
-            type="email"
-            placeholder="beispielname@email.com"
-          />
-          <button type="submit" className={`${primaryButton} self-end`}>
-            Einladen
-          </button>
-        </form>
+        <InviteFriendForm emailFieldRef={emailFieldRef} />
       </div>
     </dialog>
   );
-}
-
-function keepDialogOpen(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
 }
