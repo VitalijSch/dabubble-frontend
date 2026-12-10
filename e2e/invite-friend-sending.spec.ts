@@ -15,6 +15,7 @@ import { BAD_REQUEST, heldAnswer, TOO_MANY_REQUESTS } from "./signUpSteps";
 import { FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const CREATED = 201;
+const THEIR_INVITATION_ACCEPTED = 200;
 const SOFIAS_EMAIL = "sofia@beispiel.de";
 const INVITATION_TO_SOFIA = {
   id: 7,
@@ -27,7 +28,7 @@ const TOO_MANY_INVITATIONS = "Zu viele Anfragen. Bitte versuche es später noch 
 const INVITATION_NOT_SENT =
   "Die Einladung konnte leider nicht gesendet werden. Bitte versuche es in einem Moment noch einmal.";
 
-const sentNote = (page: Page) => inviteFriendDialog(page).getByRole("status");
+const successNote = (page: Page) => inviteFriendDialog(page).getByRole("status");
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
@@ -42,7 +43,7 @@ test("Einladen sends the friend's email to the backend", async ({ page }) => {
 
   await inviteButton(page).click();
 
-  await expect(sentNote(page)).toBeVisible();
+  await expect(successNote(page)).toBeVisible();
   expect(invitations).toEqual([{ email: SOFIAS_EMAIL }]);
 });
 
@@ -55,7 +56,7 @@ test("a sent invitation is confirmed with the friend's name and empties the fiel
 
   await inviteEmailField(page).press("Enter");
 
-  await expect(sentNote(page)).toHaveText("Einladung an Sofia Müller gesendet.");
+  await expect(successNote(page)).toHaveText("Einladung an Sofia Müller gesendet.");
   await expect(inviteEmailField(page)).toHaveValue("");
   await expect(inviteFriendDialog(page)).toBeVisible();
 });
@@ -79,6 +80,19 @@ test("Einladen stays disabled while the invitation is on its way", async ({ page
   expect(invitations).toHaveLength(1);
 });
 
+test("inviting someone who already invited you says you are now friends", async ({ page }) => {
+  await mockInvitation(page, { status: THEIR_INVITATION_ACCEPTED, body: INVITATION_TO_SOFIA });
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(SOFIAS_EMAIL);
+
+  await inviteButton(page).click();
+
+  await expect(successNote(page)).toHaveText(
+    "Sofia Müller hatte dich schon eingeladen. Ihr seid jetzt befreundet.",
+  );
+  await expect(inviteEmailField(page)).toHaveValue("");
+});
+
 test("an email the backend refuses is explained under the field and stays there to fix", async ({
   page,
 }) => {
@@ -91,7 +105,7 @@ test("an email the backend refuses is explained under the field and stays there 
   await expect(inviteEmailField(page)).toHaveAccessibleDescription(NO_ACCOUNT);
   await expect(inviteEmailField(page)).toBeFocused();
   await expect(inviteEmailField(page)).toHaveValue(SOFIAS_EMAIL);
-  await expect(sentNote(page)).toHaveCount(0);
+  await expect(successNote(page)).toHaveCount(0);
 });
 
 test("too many invitations show the backend's message under the field", async ({ page }) => {

@@ -16,7 +16,7 @@ export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInp
   });
   const isSending = invitationRequest.isPending;
   const [emailError, setEmailError] = useState<string>();
-  const [sentNote, setSentNote] = useState<string>();
+  const [successNote, setSuccessNote] = useState<string>();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,23 +35,25 @@ export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInp
 
   function invite(form: HTMLFormElement, email: string) {
     setEmailError(undefined);
-    setSentNote(undefined);
+    setSuccessNote(undefined);
     invitationRequest.mutate(email, { onSuccess: (result) => showResult(form, result) });
   }
 
   function showResult(form: HTMLFormElement, result: InvitationResult) {
     switch (result.kind) {
       case "sent":
-        return showSent(form, result.personName);
+        return showSuccess(form, sentNoteFor(result.personName));
+      case "nowFriends":
+        return showSuccess(form, nowFriendsNoteFor(result.personName));
       case "emailRefused":
       case "notSent":
         return showEmailError(form, result.message);
     }
   }
 
-  function showSent(form: HTMLFormElement, personName: string) {
+  function showSuccess(form: HTMLFormElement, note: string) {
     form.reset();
-    setSentNote(`Einladung an ${personName} gesendet.`);
+    setSuccessNote(note);
   }
 
   return (
@@ -65,7 +67,7 @@ export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInp
         placeholder="beispielname@email.com"
         error={emailError}
       />
-      {sentNote && <SentNote note={sentNote} />}
+      {successNote && <SuccessNote note={successNote} />}
       <button type="submit" disabled={isSending} className={`${primaryButton} self-end`}>
         Einladen
       </button>
@@ -73,7 +75,15 @@ export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInp
   );
 }
 
-function SentNote({ note }: { note: string }) {
+function sentNoteFor(personName: string): string {
+  return `Einladung an ${personName} gesendet.`;
+}
+
+function nowFriendsNoteFor(personName: string): string {
+  return `${personName} hatte dich schon eingeladen. Ihr seid jetzt befreundet.`;
+}
+
+function SuccessNote({ note }: { note: string }) {
   return (
     <p role="status" className="text-purple-1 text-sm leading-[19px]">
       {note}
