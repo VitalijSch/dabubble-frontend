@@ -10,9 +10,12 @@ import {
 } from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
+import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const SPOT_BESIDE_THE_DIALOG = { x: 100, y: 500 };
+const DIALOG_WIDTH = 500;
+const PHONE_SIDE_GAP = 16;
 const HELP_TEXT =
   "Gib die E-Mail-Adresse ein, mit der sich dein Freund bei DABubble angemeldet hat.";
 
@@ -122,4 +125,27 @@ test("closing the dialog opened by the row puts the focus back on the row", asyn
   await page.keyboard.press("Escape");
 
   await expect(inviteFriendRow(page)).toBeFocused();
+});
+
+test("the invite friend dialog matches the design in the middle of 1920 × 1080", async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await inviteFriendButton(page).click();
+
+  const box = await boxOf(inviteFriendDialog(page));
+  expect(box.width).toBeCloseTo(DIALOG_WIDTH, 0);
+  expect(box.x + box.width / 2).toBeCloseTo(DESKTOP.width / 2, 0);
+  expect(box.y + box.height / 2).toBeCloseTo(DESKTOP.height / 2, 0);
+});
+
+test("the open invite friend dialog fits on a phone with a gap on both sides", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await inviteFriendButton(page).click();
+
+  const box = await boxOf(inviteFriendDialog(page));
+  expect(box.x).toBeCloseTo(PHONE_SIDE_GAP, 0);
+  expect(box.x + box.width).toBeCloseTo(PHONE.width - PHONE_SIDE_GAP, 0);
+  await expect(inviteButton(page)).toBeInViewport({ ratio: 1 });
+  await expectNoHorizontalScroll(page);
 });
