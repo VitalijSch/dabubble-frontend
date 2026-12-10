@@ -10,7 +10,12 @@ import { focusInput } from "@/lib/fieldChecks";
 import { checkFriendEmail, FRIEND_EMAIL_INPUT_NAME, readFriendEmail } from "./inviteChecks";
 import { type InvitationResult, sendInvitation } from "./invitationRequests";
 
-export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInputElement> }) {
+type InviteFriendFormProps = {
+  emailFieldRef: Ref<HTMLInputElement>;
+  onBecameFriends: () => void;
+};
+
+export function InviteFriendForm({ emailFieldRef, onBecameFriends }: InviteFriendFormProps) {
   const invitationRequest = useMutation({
     mutationFn: (email: string) => sendInvitation(api, email),
   });
@@ -44,6 +49,7 @@ export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInp
       case "sent":
         return showSuccess(form, sentNoteFor(result.personName));
       case "nowFriends":
+        onBecameFriends();
         return showSuccess(form, nowFriendsNoteFor(result.personName));
       case "emailRefused":
       case "notSent":

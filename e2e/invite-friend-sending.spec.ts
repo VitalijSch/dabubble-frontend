@@ -12,7 +12,7 @@ import {
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { BAD_REQUEST, heldAnswer, TOO_MANY_REQUESTS } from "./signUpSteps";
-import { FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
+import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const CREATED = 201;
 const THEIR_INVITATION_ACCEPTED = 200;
@@ -21,6 +21,20 @@ const INVITATION_TO_SOFIA = {
   id: 7,
   person: { id: 9, full_name: "Sofia Müller", avatar: null, default_avatar: "avatar_1" },
   accepted_at: null,
+};
+
+const LENA_AS_FRIEND = {
+  id: 11,
+  full_name: "Lena Fischer",
+  avatar: null,
+  default_avatar: "avatar_2",
+  is_online: false,
+  is_you: false,
+};
+const LENAS_INVITATION_ACCEPTED = {
+  id: 8,
+  person: { id: 11, full_name: "Lena Fischer", avatar: null, default_avatar: "avatar_2" },
+  accepted_at: "2026-12-10T09:00:00Z",
 };
 
 const NO_ACCOUNT = "Wir haben kein Konto mit dieser E-Mail-Adresse gefunden.";
@@ -91,6 +105,23 @@ test("inviting someone who already invited you says you are now friends", async 
     "Sofia Müller hatte dich schon eingeladen. Ihr seid jetzt befreundet.",
   );
   await expect(inviteEmailField(page)).toHaveValue("");
+});
+
+test("the new friend shows up in the direct message list right after becoming friends", async ({
+  page,
+}) => {
+  await mockInvitation(page, {
+    status: THEIR_INVITATION_ACCEPTED,
+    body: LENAS_INVITATION_ACCEPTED,
+  });
+  await inviteFriendButton(page).click();
+  await expect(directMessageList(page)).not.toContainText("Lena Fischer");
+  await mockFriends(page, [...FRIENDS, LENA_AS_FRIEND]);
+  await inviteEmailField(page).fill("lena@beispiel.de");
+
+  await inviteButton(page).click();
+
+  await expect(directMessageList(page)).toContainText("Lena Fischer");
 });
 
 test("an email the backend refuses is explained under the field and stays there to fix", async ({

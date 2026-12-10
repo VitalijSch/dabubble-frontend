@@ -1,3 +1,7 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+
 import { AccountCircleIcon } from "@/components/icons";
 import {
   InviteFriendButton,
@@ -7,10 +11,13 @@ import {
 
 import { DirectMessageList } from "./DirectMessageList";
 import { MenuSection } from "./MenuSection";
+import { reloadFriends } from "./useFriends";
 
 export function DirectMessagesMenu() {
+  const queryClient = useQueryClient();
+
   return (
-    <InviteFriendDialogProvider>
+    <InviteFriendDialogProvider onBecameFriends={() => reloadFriends(queryClient)}>
       <MenuSection
         title="Direktnachrichten"
         icon={<AccountCircleIcon className="size-6 shrink-0" />}

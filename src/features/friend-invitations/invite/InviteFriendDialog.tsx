@@ -12,9 +12,15 @@ type InviteFriendDialogProps = {
   ref: Ref<HTMLDialogElement>;
   emailFieldRef: Ref<HTMLInputElement>;
   onClose: () => void;
+  onBecameFriends: () => void;
 };
 
-export function InviteFriendDialog({ ref, emailFieldRef, onClose }: InviteFriendDialogProps) {
+export function InviteFriendDialog({
+  ref,
+  emailFieldRef,
+  onClose,
+  onBecameFriends,
+}: InviteFriendDialogProps) {
   const titleId = useId();
   const clickBesideCloses = useCloseOnClickBeside(onClose);
 
@@ -28,7 +34,7 @@ export function InviteFriendDialog({ ref, emailFieldRef, onClose }: InviteFriend
       <div className="flex flex-col gap-[30px] px-6 py-8 sm:px-10 sm:py-[45px]">
         <PopupTitle title="Freund einladen" titleId={titleId} onClose={onClose} />
         <p className="text-lg leading-[1.3] text-black">{HELP_TEXT}</p>
-        <InviteFriendForm emailFieldRef={emailFieldRef} />
+        <InviteFriendForm emailFieldRef={emailFieldRef} onBecameFriends={onBecameFriends} />
       </div>
     </dialog>
   );
