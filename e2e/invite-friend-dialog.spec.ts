@@ -7,6 +7,7 @@ import {
   inviteFriendButton,
   inviteFriendDialog,
   inviteFriendRow,
+  mockInvitation,
 } from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
@@ -16,6 +17,9 @@ import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceS
 const SPOT_BESIDE_THE_DIALOG = { x: 100, y: 500 };
 const DIALOG_WIDTH = 500;
 const PHONE_SIDE_GAP = 16;
+const FRIEND_EMAIL_MISSING = "Bitte gib die E-Mail-Adresse deines Freundes ein.";
+const EMAIL_INVALID = "Bitte gib eine gültige E-Mail-Adresse ein.";
+const CREATED = 201;
 const HELP_TEXT =
   "Gib die E-Mail-Adresse ein, mit der sich dein Freund bei DABubble angemeldet hat.";
 
@@ -148,4 +152,29 @@ test("the open invite friend dialog fits on a phone with a gap on both sides", a
   expect(box.x + box.width).toBeCloseTo(PHONE.width - PHONE_SIDE_GAP, 0);
   await expect(inviteButton(page)).toBeInViewport({ ratio: 1 });
   await expectNoHorizontalScroll(page);
+});
+
+test("Einladen on an empty field asks for the friend's email and focuses it", async ({ page }) => {
+  await inviteFriendButton(page).click();
+
+  await inviteButton(page).click();
+
+  await expect(inviteEmailField(page)).toHaveAccessibleDescription(FRIEND_EMAIL_MISSING);
+  await expect(inviteEmailField(page)).toHaveAttribute("aria-invalid", "true");
+  await expect(inviteEmailField(page)).toBeFocused();
+  await expect(inviteFriendDialog(page)).toBeVisible();
+});
+
+test("Einladen with a badly formed email explains the format and sends nothing", async ({
+  page,
+}) => {
+  const invitations = await mockInvitation(page, { status: CREATED });
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill("sofia");
+
+  await inviteEmailField(page).press("Enter");
+
+  await expect(inviteEmailField(page)).toHaveAccessibleDescription(EMAIL_INVALID);
+  await expect(inviteEmailField(page)).toBeFocused();
+  expect(invitations).toHaveLength(0);
 });
