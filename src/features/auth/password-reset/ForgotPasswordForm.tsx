@@ -5,6 +5,7 @@ import { type FocusEvent, type FormEvent, useState } from "react";
 
 import { MailIcon } from "@/components/icons";
 import { primaryButton } from "@/components/styles";
+import { TextField } from "@/components/TextField";
 import { api } from "@/lib/api";
 import { checkEmail, focusInput } from "@/lib/fieldChecks";
 
@@ -15,7 +16,6 @@ import {
   resetEmailErrorAfterEdit,
 } from "./forgotPasswordChecks";
 import { askForPasswordResetEmail } from "./passwordResetRequests";
-import { TextField } from "../form/TextField";
 
 export function ForgotPasswordForm({ onEmailSent }: { onEmailSent: () => void }) {
   const resetEmailRequest = useMutation({

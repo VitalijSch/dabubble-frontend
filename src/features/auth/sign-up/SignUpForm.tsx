@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FocusEvent, type FormEvent, useCallback, useId, useState } from "react";
 
 import { MailIcon, PersonIcon } from "@/components/icons";
+import { TextField } from "@/components/TextField";
 import { api } from "@/lib/api";
 import { focusInput, hasErrors } from "@/lib/fieldChecks";
 import { useWhenPageHidden } from "@/lib/pageHidden";
@@ -34,7 +35,6 @@ import {
   withFieldError,
 } from "./signUpFormErrors";
 import { checkDetailsWithBackend } from "./signUpRequests";
-import { TextField } from "../form/TextField";
 
 export function SignUpForm() {
   const { signUpRun } = useSignUp();

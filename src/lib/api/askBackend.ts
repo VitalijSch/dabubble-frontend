@@ -4,7 +4,7 @@ const BAD_REQUEST = 400;
 const TOO_MANY_REQUESTS = 429;
 
 export type BackendAnswer<Data, Errors> =
-  | { kind: "accepted"; data: Data | undefined }
+  | { kind: "accepted"; data: Data | undefined; status: number }
   | { kind: "invalid"; errors: Errors }
   | { kind: "refused"; message: string }
   | { kind: "failed"; message: string };
@@ -40,7 +40,7 @@ function answerFor<Data, Errors>(
   { data, error, response }: BackendReply<Data, Errors>,
   fallbackMessage: string,
 ): BackendAnswer<Data, Errors> {
-  if (response.ok) return { kind: "accepted", data };
+  if (response.ok) return { kind: "accepted", data, status: response.status };
   if (response.status === BAD_REQUEST && isFieldErrors(error)) {
     return { kind: "invalid", errors: error };
   }
