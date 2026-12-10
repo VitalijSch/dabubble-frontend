@@ -6,10 +6,11 @@ import {
   inviteEmailField,
   inviteFriendButton,
   inviteFriendDialog,
+  inviteFriendRow,
 } from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
-import { FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
+import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const SPOT_BESIDE_THE_DIALOG = { x: 100, y: 500 };
 const HELP_TEXT =
@@ -99,4 +100,26 @@ test("closing the invite friend dialog puts the focus back on the +", async ({ p
   await inviteCloseButton(page).click();
 
   await expect(inviteFriendButton(page)).toBeFocused();
+});
+
+test("the Freund einladen row sits below the direct message list", async ({ page }) => {
+  const list = await boxOf(directMessageList(page));
+  const row = await boxOf(inviteFriendRow(page));
+
+  expect(row.y).toBeGreaterThanOrEqual(list.y + list.height);
+});
+
+test("the Freund einladen row opens the invite friend dialog", async ({ page }) => {
+  await inviteFriendRow(page).click();
+
+  await expect(inviteFriendDialog(page)).toBeVisible();
+  await expect(inviteEmailField(page)).toBeFocused();
+});
+
+test("closing the dialog opened by the row puts the focus back on the row", async ({ page }) => {
+  await inviteFriendRow(page).click();
+
+  await page.keyboard.press("Escape");
+
+  await expect(inviteFriendRow(page)).toBeFocused();
 });
