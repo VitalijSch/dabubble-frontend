@@ -12,6 +12,22 @@ export const INVITATION_TO_SOFIA = {
   accepted_at: null,
 };
 
+export const THEIR_INVITATION_ACCEPTED = 200;
+export const LENAS_EMAIL = "lena@beispiel.de";
+export const LENA_AS_FRIEND = {
+  id: 11,
+  full_name: "Lena Fischer",
+  avatar: null,
+  default_avatar: "avatar_2",
+  is_online: false,
+  is_you: false,
+};
+export const LENAS_INVITATION_ACCEPTED = {
+  id: 8,
+  person: { id: 11, full_name: "Lena Fischer", avatar: null, default_avatar: "avatar_2" },
+  accepted_at: "2026-12-10T09:00:00Z",
+};
+
 export const inviteFriendButton = (page: Page) =>
   workspaceMenu(page)
     .getByRole("button", { name: "Freund einladen", exact: true })

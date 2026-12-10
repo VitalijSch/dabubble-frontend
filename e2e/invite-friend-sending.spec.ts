@@ -6,31 +6,19 @@ import {
   inviteEmailField,
   inviteFriendButton,
   inviteFriendDialog,
+  LENA_AS_FRIEND,
+  LENAS_EMAIL,
+  LENAS_INVITATION_ACCEPTED,
   loseInvitation,
   mockInvitation,
   SOFIAS_EMAIL,
   successNote,
+  THEIR_INVITATION_ACCEPTED,
 } from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { BAD_REQUEST, heldAnswer, TOO_MANY_REQUESTS } from "./signUpSteps";
 import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
-
-const THEIR_INVITATION_ACCEPTED = 200;
-
-const LENA_AS_FRIEND = {
-  id: 11,
-  full_name: "Lena Fischer",
-  avatar: null,
-  default_avatar: "avatar_2",
-  is_online: false,
-  is_you: false,
-};
-const LENAS_INVITATION_ACCEPTED = {
-  id: 8,
-  person: { id: 11, full_name: "Lena Fischer", avatar: null, default_avatar: "avatar_2" },
-  accepted_at: "2026-12-10T09:00:00Z",
-};
 
 const NO_ACCOUNT = "Wir haben kein Konto mit dieser E-Mail-Adresse gefunden.";
 const TOO_MANY_INVITATIONS = "Zu viele Anfragen. Bitte versuche es später noch einmal.";
@@ -110,7 +98,7 @@ test("the new friend shows up in the direct message list right after becoming fr
   await inviteFriendButton(page).click();
   await expect(directMessageList(page)).not.toContainText("Lena Fischer");
   await mockFriends(page, [...FRIENDS, LENA_AS_FRIEND]);
-  await inviteEmailField(page).fill("lena@beispiel.de");
+  await inviteEmailField(page).fill(LENAS_EMAIL);
 
   await inviteButton(page).click();
 
@@ -161,7 +149,7 @@ test("editing the email removes the backend's message about it", async ({ page }
   await inviteButton(page).click();
   await expect(inviteEmailField(page)).toHaveAccessibleDescription(NO_ACCOUNT);
 
-  await inviteEmailField(page).fill("lena@beispiel.de");
+  await inviteEmailField(page).fill(LENAS_EMAIL);
 
   await expect(inviteEmailField(page)).toHaveAccessibleDescription("");
 });

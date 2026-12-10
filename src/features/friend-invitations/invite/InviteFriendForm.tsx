@@ -23,6 +23,9 @@ type InviteFriendFormProps = {
 export function InviteFriendForm({ emailFieldRef, onBecameFriends }: InviteFriendFormProps) {
   const invitationRequest = useMutation({
     mutationFn: (email: string) => sendInvitation(api, email),
+    onSuccess: (result) => {
+      if (result.kind === "nowFriends") onBecameFriends();
+    },
   });
   const isSending = invitationRequest.isPending;
   const [emailError, setEmailError] = useState<string>();
@@ -60,7 +63,6 @@ export function InviteFriendForm({ emailFieldRef, onBecameFriends }: InviteFrien
       case "sent":
         return showSuccess(form, sentNoteFor(result.personName));
       case "nowFriends":
-        onBecameFriends();
         return showSuccess(form, nowFriendsNoteFor(result.personName));
       case "emailRefused":
       case "notSent":
