@@ -23,6 +23,13 @@ const csrfCookieMissing = () => new Response(null, { status: 500 });
 const invitationSent = () => json(INVITATION, 201);
 const theirInvitationAccepted = () =>
   json({ ...INVITATION, accepted_at: "2026-12-10T14:00:00Z" }, 200);
+const networkDown = () => {
+  throw new TypeError("Failed to fetch");
+};
+
+const NO_ACCOUNT = "Wir haben kein Konto mit dieser E-Mail-Adresse gefunden.";
+const TOO_MANY = "Anfrage wurde gedrosselt. Erneut versuchen in 3540 Sekunden.";
+const NOT_SENT = { kind: "notSent", message: INVITATION_NOT_SENT };
 
 function apiAnswering(answerInvitation: () => Response, answerCsrf = csrfCookieSet) {
   const requests: Request[] = [];
@@ -69,19 +76,43 @@ describe("sendInvitation", () => {
   it("sends nothing when the CSRF cookie could not be fetched", async () => {
     const { api, requests } = apiAnswering(invitationSent, csrfCookieMissing);
 
-    expect(await sendInvitation(api, EMAIL)).toEqual({
-      kind: "notSent",
-      message: INVITATION_NOT_SENT,
-    });
+    expect(await sendInvitation(api, EMAIL)).toEqual(NOT_SENT);
     expect(requests).toHaveLength(1);
   });
 
   it("does not claim success when the answer names nobody", async () => {
     const { api } = apiAnswering(() => new Response(null, { status: 201 }));
 
-    expect(await sendInvitation(api, EMAIL)).toEqual({
-      kind: "notSent",
-      message: INVITATION_NOT_SENT,
-    });
+    expect(await sendInvitation(api, EMAIL)).toEqual(NOT_SENT);
+  });
+
+  it("shows the backend's first message about the email under the email field", async () => {
+    const { api } = apiAnswering(() => json({ email: [NO_ACCOUNT, "Noch etwas."] }, 400));
+
+    expect(await sendInvitation(api, EMAIL)).toEqual({ kind: "emailRefused", message: NO_ACCOUNT });
+  });
+
+  it("shows a message that belongs to no field for the whole form", async () => {
+    const { api } = apiAnswering(() => json({ non_field_errors: [NO_ACCOUNT] }, 400));
+
+    expect(await sendInvitation(api, EMAIL)).toEqual({ kind: "notSent", message: NO_ACCOUNT });
+  });
+
+  it("falls back to its own message when the refusal names no reason", async () => {
+    const { api } = apiAnswering(() => json({}, 400));
+
+    expect(await sendInvitation(api, EMAIL)).toEqual(NOT_SENT);
+  });
+
+  it("shows the backend's message when too many invitations were sent", async () => {
+    const { api } = apiAnswering(() => json({ detail: TOO_MANY }, 429));
+
+    expect(await sendInvitation(api, EMAIL)).toEqual({ kind: "notSent", message: TOO_MANY });
+  });
+
+  it("tells that nothing was sent when the backend cannot be reached", async () => {
+    const { api } = apiAnswering(networkDown);
+
+    expect(await sendInvitation(api, EMAIL)).toEqual(NOT_SENT);
   });
 });
