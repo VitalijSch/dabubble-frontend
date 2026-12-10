@@ -7,7 +7,12 @@ import { TextField } from "@/components/TextField";
 import { api } from "@/lib/api";
 import { focusInput } from "@/lib/fieldChecks";
 
-import { checkFriendEmail, FRIEND_EMAIL_INPUT_NAME, readFriendEmail } from "./inviteChecks";
+import {
+  checkFriendEmail,
+  FRIEND_EMAIL_INPUT_NAME,
+  friendEmailErrorAfterEdit,
+  readFriendEmail,
+} from "./inviteChecks";
 import { type InvitationResult, sendInvitation } from "./invitationRequests";
 
 type InviteFriendFormProps = {
@@ -22,6 +27,12 @@ export function InviteFriendForm({ emailFieldRef, onBecameFriends }: InviteFrien
   const isSending = invitationRequest.isPending;
   const [emailError, setEmailError] = useState<string>();
   const [successNote, setSuccessNote] = useState<string>();
+
+  function handleChange(event: FormEvent<HTMLFormElement>) {
+    const email = readFriendEmail(new FormData(event.currentTarget));
+    setEmailError((error) => friendEmailErrorAfterEdit(error, email));
+    setSuccessNote(undefined);
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,7 +74,12 @@ export function InviteFriendForm({ emailFieldRef, onBecameFriends }: InviteFrien
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-2">
+    <form
+      noValidate
+      onChange={handleChange}
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-2"
+    >
       <TextField
         ref={emailFieldRef}
         label="E-Mail-Adresse"

@@ -10,3 +10,10 @@ export function readFriendEmail(form: FormData): string {
 export function checkFriendEmail(email: string): string | undefined {
   return email === "" ? FRIEND_EMAIL_MISSING : checkFormat(EMAIL_RULE, email);
 }
+
+export function friendEmailErrorAfterEdit(
+  error: string | undefined,
+  email: string,
+): string | undefined {
+  return error ? checkFormat(EMAIL_RULE, email) : undefined;
+}

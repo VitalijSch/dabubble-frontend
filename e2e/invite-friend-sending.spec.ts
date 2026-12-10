@@ -160,3 +160,27 @@ test("a lost connection says the invitation was not sent", async ({ page }) => {
   await expect(inviteEmailField(page)).toHaveAccessibleDescription(INVITATION_NOT_SENT);
   await expect(inviteButton(page)).toBeEnabled();
 });
+
+test("editing the email removes the backend's message about it", async ({ page }) => {
+  await mockInvitation(page, { status: BAD_REQUEST, body: { email: [NO_ACCOUNT] } });
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(SOFIAS_EMAIL);
+  await inviteButton(page).click();
+  await expect(inviteEmailField(page)).toHaveAccessibleDescription(NO_ACCOUNT);
+
+  await inviteEmailField(page).fill("lena@beispiel.de");
+
+  await expect(inviteEmailField(page)).toHaveAccessibleDescription("");
+});
+
+test("typing the next email hides the note about the last invitation", async ({ page }) => {
+  await mockInvitation(page, { status: CREATED, body: INVITATION_TO_SOFIA });
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(SOFIAS_EMAIL);
+  await inviteButton(page).click();
+  await expect(successNote(page)).toBeVisible();
+
+  await inviteEmailField(page).pressSequentially("l");
+
+  await expect(successNote(page)).toHaveCount(0);
+});
