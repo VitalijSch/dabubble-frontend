@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { focusInput } from "@/lib/fieldChecks";
 
 import { checkFriendEmail, FRIEND_EMAIL_INPUT_NAME, readFriendEmail } from "./inviteChecks";
-import { sendInvitation } from "./invitationRequests";
+import { type InvitationResult, sendInvitation } from "./invitationRequests";
 
 export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInputElement> }) {
   const invitationRequest = useMutation({
@@ -24,18 +24,29 @@ export function InviteFriendForm({ emailFieldRef }: { emailFieldRef: Ref<HTMLInp
     const form = event.currentTarget;
     const email = readFriendEmail(new FormData(form));
     const error = checkFriendEmail(email);
-    setEmailError(error);
-    if (error) focusInput(form, FRIEND_EMAIL_INPUT_NAME);
+    if (error) showEmailError(form, error);
     else invite(form, email);
   }
 
+  function showEmailError(form: HTMLFormElement, error: string) {
+    setEmailError(error);
+    focusInput(form, FRIEND_EMAIL_INPUT_NAME);
+  }
+
   function invite(form: HTMLFormElement, email: string) {
+    setEmailError(undefined);
     setSentNote(undefined);
-    invitationRequest.mutate(email, {
-      onSuccess: (result) => {
-        if (result.kind === "sent") showSent(form, result.personName);
-      },
-    });
+    invitationRequest.mutate(email, { onSuccess: (result) => showResult(form, result) });
+  }
+
+  function showResult(form: HTMLFormElement, result: InvitationResult) {
+    switch (result.kind) {
+      case "sent":
+        return showSent(form, result.personName);
+      case "emailRefused":
+      case "notSent":
+        return showEmailError(form, result.message);
+    }
   }
 
   function showSent(form: HTMLFormElement, personName: string) {

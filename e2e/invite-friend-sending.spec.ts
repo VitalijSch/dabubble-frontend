@@ -6,11 +6,12 @@ import {
   inviteEmailField,
   inviteFriendButton,
   inviteFriendDialog,
+  loseInvitation,
   mockInvitation,
 } from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
-import { heldAnswer } from "./signUpSteps";
+import { BAD_REQUEST, heldAnswer, TOO_MANY_REQUESTS } from "./signUpSteps";
 import { FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const CREATED = 201;
@@ -20,6 +21,11 @@ const INVITATION_TO_SOFIA = {
   person: { id: 9, full_name: "Sofia Müller", avatar: null, default_avatar: "avatar_1" },
   accepted_at: null,
 };
+
+const NO_ACCOUNT = "Wir haben kein Konto mit dieser E-Mail-Adresse gefunden.";
+const TOO_MANY_INVITATIONS = "Zu viele Anfragen. Bitte versuche es später noch einmal.";
+const INVITATION_NOT_SENT =
+  "Die Einladung konnte leider nicht gesendet werden. Bitte versuche es in einem Moment noch einmal.";
 
 const sentNote = (page: Page) => inviteFriendDialog(page).getByRole("status");
 
@@ -71,4 +77,41 @@ test("Einladen stays disabled while the invitation is on its way", async ({ page
 
   await expect(inviteButton(page)).toBeEnabled();
   expect(invitations).toHaveLength(1);
+});
+
+test("an email the backend refuses is explained under the field and stays there to fix", async ({
+  page,
+}) => {
+  await mockInvitation(page, { status: BAD_REQUEST, body: { email: [NO_ACCOUNT] } });
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(SOFIAS_EMAIL);
+
+  await inviteButton(page).click();
+
+  await expect(inviteEmailField(page)).toHaveAccessibleDescription(NO_ACCOUNT);
+  await expect(inviteEmailField(page)).toBeFocused();
+  await expect(inviteEmailField(page)).toHaveValue(SOFIAS_EMAIL);
+  await expect(sentNote(page)).toHaveCount(0);
+});
+
+test("too many invitations show the backend's message under the field", async ({ page }) => {
+  await mockInvitation(page, { status: TOO_MANY_REQUESTS, body: { detail: TOO_MANY_INVITATIONS } });
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(SOFIAS_EMAIL);
+
+  await inviteButton(page).click();
+
+  await expect(inviteEmailField(page)).toHaveAccessibleDescription(TOO_MANY_INVITATIONS);
+  await expect(inviteEmailField(page)).toHaveValue(SOFIAS_EMAIL);
+});
+
+test("a lost connection says the invitation was not sent", async ({ page }) => {
+  await loseInvitation(page);
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(SOFIAS_EMAIL);
+
+  await inviteButton(page).click();
+
+  await expect(inviteEmailField(page)).toHaveAccessibleDescription(INVITATION_NOT_SENT);
+  await expect(inviteButton(page)).toBeEnabled();
 });
