@@ -1,4 +1,4 @@
-import { type Ref, useId } from "react";
+import { type Ref, useId, useState } from "react";
 
 import { PopupTitle } from "@/components/PopupTitle";
 
@@ -23,18 +23,28 @@ export function InviteFriendDialog({
 }: InviteFriendDialogProps) {
   const titleId = useId();
   const clickBesideCloses = useCloseOnClickBeside(onClose);
+  const [timesClosed, setTimesClosed] = useState(0);
+
+  function startFreshForm() {
+    setTimesClosed((count) => count + 1);
+  }
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      onClose={startFreshForm}
       {...clickBesideCloses}
       className="m-auto w-[500px] max-w-[calc(100vw-32px)] rounded-[30px] bg-white shadow-[0_6px_10px_rgba(0,0,0,0.2)] backdrop:bg-black/40"
     >
       <div className="flex flex-col gap-[30px] px-6 py-8 sm:px-10 sm:py-[45px]">
         <PopupTitle title="Freund einladen" titleId={titleId} onClose={onClose} />
         <p className="text-lg leading-[1.3] text-black">{HELP_TEXT}</p>
-        <InviteFriendForm emailFieldRef={emailFieldRef} onBecameFriends={onBecameFriends} />
+        <InviteFriendForm
+          key={timesClosed}
+          emailFieldRef={emailFieldRef}
+          onBecameFriends={onBecameFriends}
+        />
       </div>
     </dialog>
   );

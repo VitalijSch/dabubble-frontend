@@ -4,6 +4,14 @@ import { mockCsrf } from "./loginSteps";
 import { answerLikeDjango, type MockedAnswer } from "./signUpSteps";
 import { noConnection, workspaceMenu } from "./workspaceSteps";
 
+export const CREATED = 201;
+export const SOFIAS_EMAIL = "sofia@beispiel.de";
+export const INVITATION_TO_SOFIA = {
+  id: 7,
+  person: { id: 9, full_name: "Sofia Müller", avatar: null, default_avatar: "avatar_1" },
+  accepted_at: null,
+};
+
 export const inviteFriendButton = (page: Page) =>
   workspaceMenu(page)
     .getByRole("button", { name: "Freund einladen", exact: true })
@@ -16,6 +24,7 @@ export const inviteEmailField = (page: Page) =>
   inviteFriendDialog(page).getByRole("textbox", { name: "E-Mail-Adresse" });
 export const inviteButton = (page: Page) =>
   inviteFriendDialog(page).getByRole("button", { name: "Einladen" });
+export const successNote = (page: Page) => inviteFriendDialog(page).getByRole("status");
 export const inviteCloseButton = (page: Page) =>
   inviteFriendDialog(page).getByRole("button", { name: "Schließen" });
 

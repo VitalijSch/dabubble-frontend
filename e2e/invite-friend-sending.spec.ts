@@ -1,27 +1,22 @@
-import type { Page } from "@playwright/test";
-
 import { expect, test } from "./fixtures";
 import {
+  CREATED,
+  INVITATION_TO_SOFIA,
   inviteButton,
   inviteEmailField,
   inviteFriendButton,
   inviteFriendDialog,
   loseInvitation,
   mockInvitation,
+  SOFIAS_EMAIL,
+  successNote,
 } from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { BAD_REQUEST, heldAnswer, TOO_MANY_REQUESTS } from "./signUpSteps";
 import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
-const CREATED = 201;
 const THEIR_INVITATION_ACCEPTED = 200;
-const SOFIAS_EMAIL = "sofia@beispiel.de";
-const INVITATION_TO_SOFIA = {
-  id: 7,
-  person: { id: 9, full_name: "Sofia Müller", avatar: null, default_avatar: "avatar_1" },
-  accepted_at: null,
-};
 
 const LENA_AS_FRIEND = {
   id: 11,
@@ -41,8 +36,6 @@ const NO_ACCOUNT = "Wir haben kein Konto mit dieser E-Mail-Adresse gefunden.";
 const TOO_MANY_INVITATIONS = "Zu viele Anfragen. Bitte versuche es später noch einmal.";
 const INVITATION_NOT_SENT =
   "Die Einladung konnte leider nicht gesendet werden. Bitte versuche es in einem Moment noch einmal.";
-
-const successNote = (page: Page) => inviteFriendDialog(page).getByRole("status");
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
