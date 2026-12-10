@@ -10,3 +10,5 @@ export const inviteEmailField = (page: Page) =>
   inviteFriendDialog(page).getByRole("textbox", { name: "E-Mail-Adresse" });
 export const inviteButton = (page: Page) =>
   inviteFriendDialog(page).getByRole("button", { name: "Einladen" });
+export const inviteCloseButton = (page: Page) =>
+  inviteFriendDialog(page).getByRole("button", { name: "Schließen" });

@@ -1,6 +1,8 @@
+import { boxOf } from "./boxes";
 import { expect, test } from "./fixtures";
 import {
   inviteButton,
+  inviteCloseButton,
   inviteEmailField,
   inviteFriendButton,
   inviteFriendDialog,
@@ -9,6 +11,7 @@ import { LOGGED_IN_USER } from "./loginSteps";
 import { logIn } from "./session";
 import { FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
+const SPOT_BESIDE_THE_DIALOG = { x: 100, y: 500 };
 const HELP_TEXT =
   "Gib die E-Mail-Adresse ein, mit der sich dein Freund bei DABubble angemeldet hat.";
 
@@ -44,4 +47,56 @@ test("the invite friend dialog puts the focus on the email field", async ({ page
   await inviteFriendButton(page).click();
 
   await expect(inviteEmailField(page)).toBeFocused();
+});
+
+test("the close button closes the invite friend dialog", async ({ page }) => {
+  await inviteFriendButton(page).click();
+
+  await inviteCloseButton(page).click();
+
+  await expect(inviteFriendDialog(page)).toBeHidden();
+});
+
+test("Escape closes the invite friend dialog", async ({ page }) => {
+  await inviteFriendButton(page).click();
+
+  await page.keyboard.press("Escape");
+
+  await expect(inviteFriendDialog(page)).toBeHidden();
+});
+
+test("clicking beside the invite friend dialog closes it", async ({ page }) => {
+  await inviteFriendButton(page).click();
+
+  await page.mouse.click(SPOT_BESIDE_THE_DIALOG.x, SPOT_BESIDE_THE_DIALOG.y);
+
+  await expect(inviteFriendDialog(page)).toBeHidden();
+});
+
+test("clicking inside the invite friend dialog keeps it open", async ({ page }) => {
+  await inviteFriendButton(page).click();
+
+  await inviteFriendDialog(page).getByText(HELP_TEXT).click();
+
+  await expect(inviteFriendDialog(page)).toBeVisible();
+});
+
+test("selecting text in the dialog and letting go beside it keeps it open", async ({ page }) => {
+  await inviteFriendButton(page).click();
+  const helpText = await boxOf(inviteFriendDialog(page).getByText(HELP_TEXT));
+
+  await page.mouse.move(helpText.x + helpText.width / 2, helpText.y + helpText.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(SPOT_BESIDE_THE_DIALOG.x, SPOT_BESIDE_THE_DIALOG.y);
+  await page.mouse.up();
+
+  await expect(inviteFriendDialog(page)).toBeVisible();
+});
+
+test("closing the invite friend dialog puts the focus back on the +", async ({ page }) => {
+  await inviteFriendButton(page).click();
+
+  await inviteCloseButton(page).click();
+
+  await expect(inviteFriendButton(page)).toBeFocused();
 });
