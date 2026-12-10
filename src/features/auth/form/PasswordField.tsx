@@ -3,8 +3,7 @@
 import { type ChangeEvent, type MouseEvent, useState } from "react";
 
 import { LockIcon, VisibilityIcon, VisibilityOffIcon } from "@/components/icons";
-
-import { TextField, type TextFieldProps } from "./TextField";
+import { TextField, type TextFieldProps } from "@/components/TextField";
 
 type PasswordFieldProps = Omit<TextFieldProps, "type" | "icon" | "iconAction" | "ref">;
 
