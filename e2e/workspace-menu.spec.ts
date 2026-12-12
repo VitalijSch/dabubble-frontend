@@ -277,6 +277,20 @@ test("the friends load again once the live connection is back", async ({ page })
   await expect(elise(page).getByRole("img", { name: "Online" })).toBeVisible();
 });
 
+test("the friends load again when the live connection opens during the first load", async ({
+  page,
+}) => {
+  const notifications = await mockNotifications(page);
+  await holdFriends(page);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(workspaceMenu(page).getByRole("status")).toHaveAccessibleName(FRIENDS_LOADING);
+
+  await mockFriends(page, EVERYONE_ONLINE);
+  notifications.open();
+
+  await expect(elise(page).getByRole("img", { name: "Online" })).toBeVisible();
+});
+
 test("on a 1440 × 900 laptop the menu fits the screen without the page scrolling", async ({
   page,
 }) => {

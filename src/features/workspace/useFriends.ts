@@ -32,7 +32,8 @@ export function useFriends(): FriendsState {
   return stateOf(query);
 }
 
-export function reloadFriends(queryClient: QueryClient) {
+export async function reloadFriends(queryClient: QueryClient) {
+  await queryClient.cancelQueries({ queryKey: [FRIENDS] });
   return queryClient.invalidateQueries({ queryKey: [FRIENDS] });
 }
 
