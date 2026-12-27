@@ -2,12 +2,13 @@ import { env } from "@/env";
 
 import { type BackendPath, backendUrlOf, createApi, notificationsUrlOf } from "./client";
 
-export { askBackend, deliver } from "./askBackend";
+export { askBackend } from "./askBackend";
 export { explainFieldMessages, firstMessage, firstMessageOfEachField } from "./backendMessages";
 export { type Api, createApi, type Schema } from "./client";
 export { fetchCsrfCookie } from "./csrfCookie";
 export { loadEveryPage } from "./loadEveryPage";
 export { toMultipart } from "./multipart";
+export { type ChangeOutcome, sendChange } from "./sendChange";
 export { isNotLoggedInClose, isNotLoggedInStatus } from "./sessionStatus";
 
 export const api = createApi({ baseUrl: env.NEXT_PUBLIC_API_URL });

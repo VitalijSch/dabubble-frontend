@@ -28,6 +28,7 @@ import {
   NO_CONNECTION,
   newMessageButton,
   openAppAs,
+  peopleInList,
   RECONNECTING,
   waitForFriendsLoad,
   workspaceLogo,
@@ -145,18 +146,14 @@ test("the direct message list shows your friends in the order the backend sends"
   await expect(
     workspaceMenu(page).getByRole("heading", { name: "Direktnachrichten" }),
   ).toBeVisible();
-  await expect(directMessageList(page).getByRole("button")).toHaveText([
-    "Sofia Müller",
-    "Noah Braun",
-    "Elise Roth",
-  ]);
+  await expect(peopleInList(page)).toHaveText(["Sofia Müller", "Noah Braun", "Elise Roth"]);
 });
 
 test("the direct message list marks your own entry with (Du)", async ({ page }) => {
   await mockFriends(page, [YOU_IN_FRIENDS, ...FRIENDS]);
   await openAppAs(page, LOGGED_IN_USER);
 
-  await expect(directMessageList(page).getByRole("button")).toHaveText([
+  await expect(peopleInList(page)).toHaveText([
     `${LOGGED_IN_USER.full_name} (Du)`,
     "Sofia Müller",
     "Noah Braun",
@@ -171,7 +168,7 @@ test("the direct message list shows a skeleton until the friends are loaded", as
   await expect(workspaceMenu(page).getByRole("status")).toHaveAccessibleName(FRIENDS_LOADING);
 
   answer.release();
-  await expect(directMessageList(page).getByRole("button")).toHaveCount(FRIENDS.length);
+  await expect(peopleInList(page)).toHaveCount(FRIENDS.length);
   await expect(workspaceMenu(page).getByRole("status")).toHaveCount(0);
 });
 
@@ -297,7 +294,7 @@ test("on a 1440 × 900 laptop the menu fits the screen without the page scrollin
   await page.setViewportSize(LAPTOP);
   await mockFriends(page, manyFriends(MORE_FRIENDS_THAN_FIT));
   await openAppAs(page, LOGGED_IN_USER);
-  await expect(directMessageList(page).getByRole("button")).toHaveCount(MORE_FRIENDS_THAN_FIT);
+  await expect(peopleInList(page)).toHaveCount(MORE_FRIENDS_THAN_FIT);
 
   const menu = await boxOf(workspaceMenu(page));
   expect(menu.y + menu.height).toBeCloseTo(LAPTOP.height - 25, 0);
