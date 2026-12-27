@@ -10,11 +10,13 @@ const OpenInviteFriendDialogContext = createContext<OpenInviteFriendDialog | und
 
 type InviteFriendDialogProviderProps = {
   children: ReactNode;
+  onInvitationSent: () => void;
   onBecameFriends: () => void;
 };
 
 export function InviteFriendDialogProvider({
   children,
+  onInvitationSent,
   onBecameFriends,
 }: InviteFriendDialogProviderProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -36,6 +38,7 @@ export function InviteFriendDialogProvider({
         ref={dialogRef}
         emailFieldRef={emailFieldRef}
         onClose={closeDialog}
+        onInvitationSent={onInvitationSent}
         onBecameFriends={onBecameFriends}
       />
     </OpenInviteFriendDialogContext>

@@ -17,13 +17,19 @@ import { type InvitationResult, sendInvitation } from "./invitationRequests";
 
 type InviteFriendFormProps = {
   emailFieldRef: Ref<HTMLInputElement>;
+  onInvitationSent: () => void;
   onBecameFriends: () => void;
 };
 
-export function InviteFriendForm({ emailFieldRef, onBecameFriends }: InviteFriendFormProps) {
+export function InviteFriendForm({
+  emailFieldRef,
+  onInvitationSent,
+  onBecameFriends,
+}: InviteFriendFormProps) {
   const invitationRequest = useMutation({
     mutationFn: (email: string) => sendInvitation(api, email),
     onSuccess: (result) => {
+      if (result.kind === "sent") onInvitationSent();
       if (result.kind === "nowFriends") onBecameFriends();
     },
   });

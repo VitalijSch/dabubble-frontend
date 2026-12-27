@@ -7,6 +7,7 @@ import {
   InviteFriendButton,
   InviteFriendDialogProvider,
   InviteFriendRow,
+  reloadInvitations,
 } from "@/features/friend-invitations";
 
 import { DirectMessageList } from "./DirectMessageList";
@@ -17,7 +18,10 @@ export function DirectMessagesMenu() {
   const queryClient = useQueryClient();
 
   return (
-    <InviteFriendDialogProvider onBecameFriends={() => reloadFriendsAndInvitations(queryClient)}>
+    <InviteFriendDialogProvider
+      onInvitationSent={() => reloadInvitations(queryClient)}
+      onBecameFriends={() => reloadFriendsAndInvitations(queryClient)}
+    >
       <MenuSection
         title="Direktnachrichten"
         icon={<AccountCircleIcon className="size-6 shrink-0" />}

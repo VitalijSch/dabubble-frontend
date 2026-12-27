@@ -1,5 +1,15 @@
 import { expect, test } from "./fixtures";
-import { INVITATION_TO_SOFIA } from "./inviteFriendSteps";
+import {
+  CREATED,
+  INVITATION_TO_SOFIA,
+  inviteButton,
+  inviteCloseButton,
+  inviteEmailField,
+  inviteFriendButton,
+  mockInvitation,
+  SOFIAS_EMAIL,
+  successNote,
+} from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import {
   INVITATION_FROM_LENA,
@@ -74,4 +84,21 @@ test("only the sent part says so when the sent invitations cannot be loaded", as
     SENT_INVITATIONS_NOT_LOADED,
   );
   await expect(invitationList(page)).toContainText("Lena Fischer");
+});
+
+test("a friend you just invited shows up without a live connection", async ({ page }) => {
+  const sentInvitationsLoad = waitForSentInvitationsLoad(page);
+  await openAppAs(page, LOGGED_IN_USER);
+  await sentInvitationsLoad;
+  await mockInvitation(page, { status: CREATED, body: INVITATION_TO_SOFIA });
+  await mockSentInvitations(page, [INVITATION_TO_SOFIA]);
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(SOFIAS_EMAIL);
+  await inviteButton(page).click();
+  await expect(successNote(page)).toBeVisible();
+  await inviteCloseButton(page).click();
+
+  await invitationsButton(page).click();
+
+  await expect(sentInvitationList(page)).toContainText("Sofia Müller");
 });
