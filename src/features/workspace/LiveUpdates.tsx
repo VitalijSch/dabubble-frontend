@@ -31,7 +31,7 @@ function useLiveUpdates() {
   const queryClient = useQueryClient();
   useEffect(() => {
     const connection = keepWebSocketOpen(notificationsUrl(), {
-      onConnect: () => reloadFriends(queryClient),
+      onConnect: () => reloadFriendsAndInvitations(queryClient),
       onMessage: (message) => HANDLE_EVENT[liveEventOf(message).kind](queryClient),
       isFinalClose: isNotLoggedInClose,
     });

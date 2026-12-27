@@ -41,6 +41,10 @@ export function mockReceivedInvitationsFailure(page: Page, status: number) {
   );
 }
 
+export function waitForReceivedInvitationsLoad(page: Page) {
+  return page.waitForResponse((response) => isReceivedInvitations(new URL(response.url())));
+}
+
 function isReceivedInvitations(url: URL): boolean {
   return url.pathname === "/api/v1/friends/invitations/received/";
 }
