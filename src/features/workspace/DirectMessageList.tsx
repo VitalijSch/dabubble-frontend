@@ -110,10 +110,10 @@ function FriendButton({ friend, nameId }: { friend: Friend; nameId: string }) {
   return (
     <button
       type="button"
-      className={`hover:text-purple-1 focus-visible:outline-purple-1 relative flex h-[58px] w-fit cursor-pointer items-center gap-[15px] rounded-full px-5 py-1 text-lg leading-[25px] text-black transition-colors focus-visible:outline-2 ${GROWING_HOVER_FILL}`}
+      className={`hover:text-purple-1 focus-visible:outline-purple-1 relative flex min-h-[58px] w-fit min-w-0 cursor-pointer items-center gap-[15px] rounded-full px-5 py-1 text-left text-lg leading-[25px] text-black transition-colors focus-visible:outline-2 ${GROWING_HOVER_FILL}`}
     >
       <PersonAvatar picture={friend.picture} isOnline={friend.isOnline} />
-      <span id={nameId} className="relative">
+      <span id={nameId} className="relative min-w-0 break-words">
         {shownNameOf(friend)}
       </span>
     </button>

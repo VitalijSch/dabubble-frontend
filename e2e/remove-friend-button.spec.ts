@@ -11,7 +11,23 @@ import {
 } from "./removeFriendSteps";
 import { logIn } from "./session";
 import { expectNoHorizontalScroll, SMALL_PHONE } from "./viewports";
-import { FRIENDS, mockFriends, openAppAs, peopleInList, YOU_IN_FRIENDS } from "./workspaceSteps";
+import {
+  FRIENDS,
+  mockFriends,
+  openAppAs,
+  peopleInList,
+  workspaceMenu,
+  YOU_IN_FRIENDS,
+} from "./workspaceSteps";
+
+const FRIEND_WITH_LONG_NAME = {
+  id: 9,
+  full_name: "Maximiliane Schmidt-Hohenstein",
+  avatar: null,
+  default_avatar: "avatar_2",
+  is_online: true,
+  is_you: false,
+};
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await logIn(context, baseURL);
@@ -48,6 +64,17 @@ test.describe("on a phone", () => {
   test("the remove button is always visible", async ({ page }) => {
     await expect(fadeOfRemoveElise(page)).toHaveCSS("opacity", "1");
     await expectNoHorizontalScroll(page);
+  });
+
+  test("a long name leaves room for the remove button", async ({ page }) => {
+    await mockFriends(page, [FRIEND_WITH_LONG_NAME]);
+    await page.reload();
+
+    await expect(removeFriendButtons(page)).toHaveCount(1);
+
+    const menu = await boxOf(workspaceMenu(page));
+    const button = await boxOf(removeFriendButtons(page));
+    expect(button.x + button.width).toBeLessThanOrEqual(menu.x + menu.width);
   });
 
   test("the remove friend dialog fits with a gap on both sides", async ({ page }) => {
