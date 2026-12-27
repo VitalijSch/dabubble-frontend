@@ -3,6 +3,7 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { reloadReceivedInvitations } from "@/features/friend-invitations";
 import { isNotLoggedInClose, notificationsUrl } from "@/lib/api";
 import { keepWebSocketOpen } from "@/lib/webSocket";
 
@@ -15,7 +16,9 @@ const HANDLE_EVENT: Record<LiveEvent["kind"], HandleEvent> = {
   friendOnline: reloadFriends,
   friendOffline: reloadFriends,
   friendshipEnded: reloadFriends,
-  invitationAccepted: reloadFriends,
+  invitationSent: reloadReceivedInvitations,
+  invitationAccepted: reloadFriendsAndInvitations,
+  invitationRemoved: reloadReceivedInvitations,
   unknown: ignoreEvent,
 };
 
@@ -34,6 +37,10 @@ function useLiveUpdates() {
     });
     return () => connection.close();
   }, [queryClient]);
+}
+
+function reloadFriendsAndInvitations(queryClient: QueryClient) {
+  return Promise.all([reloadFriends(queryClient), reloadReceivedInvitations(queryClient)]);
 }
 
 function ignoreEvent() {}
