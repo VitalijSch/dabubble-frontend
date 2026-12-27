@@ -1,5 +1,13 @@
 import { expect, test } from "./fixtures";
-import { LENA_AS_FRIEND, LENAS_INVITATION_ACCEPTED } from "./inviteFriendSteps";
+import {
+  inviteButton,
+  inviteEmailField,
+  inviteFriendButton,
+  LENA_AS_FRIEND,
+  LENAS_EMAIL,
+  LENAS_INVITATION_ACCEPTED,
+  mockInvitation,
+} from "./inviteFriendSteps";
 import { LOGGED_IN_USER, OK } from "./loginSteps";
 import {
   acceptButton,
@@ -67,4 +75,15 @@ test("Annehmen on a withdrawn invitation says it no longer exists", async ({ pag
 
   await expect(replyProblem(page)).toHaveText(INVITATION_GONE);
   await expect(acceptButton(page)).toBeHidden();
+});
+
+test("inviting someone back removes the invitation they sent", async ({ page }) => {
+  await mockInvitation(page, { status: OK, body: LENAS_INVITATION_ACCEPTED });
+  await mockReceivedInvitations(page, []);
+  await inviteFriendButton(page).click();
+  await inviteEmailField(page).fill(LENAS_EMAIL);
+
+  await inviteButton(page).click();
+
+  await expect(invitationsToggle(page)).toBeHidden();
 });

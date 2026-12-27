@@ -8,6 +8,7 @@ import { isNotLoggedInClose, notificationsUrl } from "@/lib/api";
 import { keepWebSocketOpen } from "@/lib/webSocket";
 
 import { type LiveEvent, liveEventOf } from "./liveEvents";
+import { reloadFriendsAndInvitations } from "./reloadFriendsAndInvitations";
 import { reloadFriends } from "./useFriends";
 
 type HandleEvent = (queryClient: QueryClient) => void;
@@ -37,10 +38,6 @@ function useLiveUpdates() {
     });
     return () => connection.close();
   }, [queryClient]);
-}
-
-function reloadFriendsAndInvitations(queryClient: QueryClient) {
-  return Promise.all([reloadFriends(queryClient), reloadReceivedInvitations(queryClient)]);
 }
 
 function ignoreEvent() {}
