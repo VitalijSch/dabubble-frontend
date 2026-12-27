@@ -6,6 +6,8 @@ import { INVITATIONS_NOT_LOADED, loadReceivedInvitations } from "./receivedInvit
 
 const RECEIVED_INVITATIONS = "receivedInvitations";
 
+export type ReceivedInvitationsState = ReturnType<typeof useReceivedInvitations>;
+
 export function useReceivedInvitations() {
   return useBackendLoad({
     name: RECEIVED_INVITATIONS,

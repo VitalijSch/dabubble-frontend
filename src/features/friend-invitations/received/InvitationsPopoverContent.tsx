@@ -1,13 +1,13 @@
 import { NO_CONNECTION_NOTICE, RECONNECTING_NOTICE } from "@/lib/tryAgain";
 
 import { ReceivedInvitationList } from "./ReceivedInvitationList";
-import type { useReceivedInvitations } from "./useReceivedInvitations";
+import type { ReceivedInvitationsState } from "./useReceivedInvitations";
 
 const LOADING_NOTICE = "Einladungen werden geladen…";
 const NO_INVITATIONS = "Du hast keine offenen Einladungen.";
 
 type InvitationsPopoverContentProps = {
-  state: ReturnType<typeof useReceivedInvitations>;
+  state: ReceivedInvitationsState;
   onBecameFriends: () => void;
 };
 
