@@ -6,15 +6,12 @@ import type { ReceivedInvitationsState } from "./useReceivedInvitations";
 const LOADING_NOTICE = "Einladungen werden geladen…";
 const NO_INVITATIONS = "Du hast keine offenen Einladungen.";
 
-type InvitationsPopoverContentProps = {
+type ReceivedInvitationsProps = {
   state: ReceivedInvitationsState;
   onBecameFriends: () => void;
 };
 
-export function InvitationsPopoverContent({
-  state,
-  onBecameFriends,
-}: InvitationsPopoverContentProps) {
+export function ReceivedInvitations({ state, onBecameFriends }: ReceivedInvitationsProps) {
   switch (state.kind) {
     case "loading":
       return <Notice message={LOADING_NOTICE} />;

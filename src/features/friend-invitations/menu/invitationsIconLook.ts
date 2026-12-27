@@ -1,4 +1,4 @@
-import type { ReceivedInvitationsState } from "./useReceivedInvitations";
+import type { ReceivedInvitationsState } from "../received/useReceivedInvitations";
 
 const LABEL = "Einladungen";
 const HIGHEST_SHOWN_COUNT = 99;
