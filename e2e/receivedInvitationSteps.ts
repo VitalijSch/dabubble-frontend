@@ -1,0 +1,34 @@
+import type { BrowserContext, Page } from "@playwright/test";
+
+import { OK } from "./loginSteps";
+import { corsHeadersFor } from "./signUpSteps";
+
+export const INVITATION_FROM_LENA = {
+  id: 8,
+  person: { id: 11, full_name: "Lena Fischer", avatar: null, default_avatar: "avatar_2" },
+  accepted_at: null,
+};
+
+export const INVITATION_FROM_NOAH = {
+  id: 9,
+  person: { id: 12, full_name: "Noah Weber", avatar: null, default_avatar: "avatar_6" },
+  accepted_at: null,
+};
+
+type Invitation = typeof INVITATION_FROM_LENA;
+
+export function mockReceivedInvitations(target: BrowserContext | Page, invitations: Invitation[]) {
+  const onlyPage = {
+    count: invitations.length,
+    next: null,
+    previous: null,
+    results: invitations,
+  };
+  return target.route(isReceivedInvitations, (route) =>
+    route.fulfill({ status: OK, headers: corsHeadersFor(route.request()), json: onlyPage }),
+  );
+}
+
+function isReceivedInvitations(url: URL): boolean {
+  return url.pathname === "/api/v1/friends/invitations/received/";
+}
