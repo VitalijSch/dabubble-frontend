@@ -1,4 +1,4 @@
-import { settledBoxOf } from "./boxes";
+import { boxOf, settledBoxOf } from "./boxes";
 import { expect, test } from "./fixtures";
 import { LOGGED_IN_USER } from "./loginSteps";
 import {
@@ -11,12 +11,13 @@ import {
   waitForReceivedInvitationsLoad,
 } from "./receivedInvitationSteps";
 import { logIn } from "./session";
-import { expectNoHorizontalScroll, PHONE } from "./viewports";
+import { DESKTOP, expectNoHorizontalScroll, PHONE } from "./viewports";
 import { FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const NOT_FOUND = 404;
 const INVITATIONS_NOT_LOADED = "Deine Einladungen konnten gerade nicht geladen werden.";
 const SPOT_BESIDE_THE_POPOVER = { x: 100, y: 600 };
+const GAP_BELOW_ICON = 30;
 const GAP_TO_PAGE_EDGE = 16;
 
 test.beforeEach(async ({ context, baseURL, page }) => {
@@ -87,6 +88,18 @@ test("clicking beside the popover closes it", async ({ page }) => {
   await page.mouse.click(SPOT_BESIDE_THE_POPOVER.x, SPOT_BESIDE_THE_POPOVER.y);
 
   await expect(invitationsPopover(page)).toBeHidden();
+});
+
+test("the popover opens right below the icon", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await openAppAs(page, LOGGED_IN_USER);
+  const icon = await boxOf(invitationsButton(page));
+
+  await invitationsButton(page).click();
+
+  const popover = await settledBoxOf(invitationsPopover(page));
+  expect(popover.y).toBe(icon.y + icon.height + GAP_BELOW_ICON);
+  expect(popover.x + popover.width).toBeCloseTo(icon.x + icon.width);
 });
 
 test("the popover fits on a phone", async ({ page }) => {

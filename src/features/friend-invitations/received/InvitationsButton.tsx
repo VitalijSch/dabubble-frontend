@@ -10,7 +10,7 @@ export function InvitationsButton({ label, badge, onClick }: InvitationsButtonPr
       aria-label={label}
       aria-haspopup="dialog"
       onClick={onClick}
-      className={`hover:text-purple-1 focus-visible:outline-purple-1 relative size-[30px] shrink-0 cursor-pointer rounded-full text-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-[7px] ${GROWING_HOVER_CIRCLE}`}
+      className={`hover:text-purple-1 focus-visible:outline-purple-1 relative size-[30px] shrink-0 cursor-pointer rounded-full text-black transition-colors [anchor-name:--invitations-icon] focus-visible:outline-2 focus-visible:outline-offset-[7px] ${GROWING_HOVER_CIRCLE}`}
     >
       <MailIcon className="relative size-[30px]" />
       {badge && <Badge text={badge} />}
