@@ -1,9 +1,9 @@
 import { type Ref, useId, useState } from "react";
 
 import { PopupTitle } from "@/components/PopupTitle";
-import { useCloseOnClickBeside } from "@/components/useCloseOnClickBeside";
 
 import { InviteFriendForm } from "./InviteFriendForm";
+import { useCloseOnClickBeside } from "./useCloseOnClickBeside";
 
 const HELP_TEXT =
   "Gib die E-Mail-Adresse ein, mit der sich dein Freund bei DABubble angemeldet hat.";

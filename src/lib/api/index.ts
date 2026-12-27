@@ -2,11 +2,10 @@ import { env } from "@/env";
 
 import { type BackendPath, backendUrlOf, createApi, notificationsUrlOf } from "./client";
 
-export { askBackend, deliver } from "./askBackend";
+export { askBackend } from "./askBackend";
 export { explainFieldMessages, firstMessage, firstMessageOfEachField } from "./backendMessages";
 export { type Api, createApi, type Schema } from "./client";
 export { fetchCsrfCookie } from "./csrfCookie";
-export { loadEveryPage } from "./loadEveryPage";
 export { toMultipart } from "./multipart";
 export { isNotLoggedInClose, isNotLoggedInStatus } from "./sessionStatus";
 

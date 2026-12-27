@@ -28,7 +28,7 @@ export async function askBackend<Data, Errors>(
   return answerFor(delivery.reply, fallbackMessage);
 }
 
-export async function deliver<Reply>(request: () => Promise<Reply>): Promise<Delivery<Reply>> {
+async function deliver<Reply>(request: () => Promise<Reply>): Promise<Delivery<Reply>> {
   try {
     return { isDelivered: true, reply: await request() };
   } catch {

@@ -16,17 +16,23 @@ describe("liveEventOf", () => {
     expect(liveEventOf(message)).toEqual({ kind, friendId: FRIEND_ID });
   });
 
-  it.each([
-    ["friend_invitation.sent", "invitationSent"],
-    ["friend_invitation.accepted", "invitationAccepted"],
-    ["friend_invitation.removed", "invitationRemoved"],
-  ])("reads %s with the invitation's id", (type, kind) => {
-    const message = JSON.stringify({ type, invitation_id: INVITATION_ID });
+  it("reads an accepted friend invitation with its id", () => {
+    const message = JSON.stringify({
+      type: "friend_invitation.accepted",
+      invitation_id: INVITATION_ID,
+    });
 
-    expect(liveEventOf(message)).toEqual({ kind, invitationId: INVITATION_ID });
+    expect(liveEventOf(message)).toEqual({
+      kind: "invitationAccepted",
+      invitationId: INVITATION_ID,
+    });
   });
 
   it.each([
+    [
+      "an event the frontend does not handle yet",
+      '{"type":"friend_invitation.sent","invitation_id":3}',
+    ],
     ["an event type the backend may add later", '{"type":"channel.created","channel_id":1}'],
     ["an event without its id", '{"type":"friend.online"}'],
     ["an id that is not a number", '{"type":"friend.online","friend_id":"7"}'],
@@ -39,13 +45,7 @@ describe("liveEventOf", () => {
 
   it("names every kind of event the frontend can tell apart", () => {
     expectTypeOf<LiveEvent["kind"]>().toEqualTypeOf<
-      | "friendOnline"
-      | "friendOffline"
-      | "friendshipEnded"
-      | "invitationSent"
-      | "invitationAccepted"
-      | "invitationRemoved"
-      | "unknown"
+      "friendOnline" | "friendOffline" | "friendshipEnded" | "invitationAccepted" | "unknown"
     >();
   });
 });
