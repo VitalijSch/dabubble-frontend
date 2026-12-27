@@ -3,7 +3,7 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { reloadReceivedInvitations } from "@/features/friend-invitations";
+import { reloadInvitations } from "@/features/friend-invitations";
 import { isNotLoggedInClose, notificationsUrl } from "@/lib/api";
 import { keepWebSocketOpen } from "@/lib/webSocket";
 
@@ -17,9 +17,9 @@ const HANDLE_EVENT: Record<LiveEvent["kind"], HandleEvent> = {
   friendOnline: reloadFriends,
   friendOffline: reloadFriends,
   friendshipEnded: reloadFriends,
-  invitationSent: reloadReceivedInvitations,
+  invitationSent: reloadInvitations,
   invitationAccepted: reloadFriendsAndInvitations,
-  invitationRemoved: reloadReceivedInvitations,
+  invitationRemoved: reloadInvitations,
   unknown: ignoreEvent,
 };
 
