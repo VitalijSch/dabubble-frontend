@@ -2,6 +2,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 
 import { OK } from "./loginSteps";
 import { corsHeadersFor } from "./signUpSteps";
+import { workspaceMenu } from "./workspaceSteps";
 
 export const INVITATION_FROM_LENA = {
   id: 8,
@@ -15,6 +16,11 @@ export const INVITATION_FROM_NOAH = {
   accepted_at: null,
 };
 
+export const invitationsToggle = (page: Page) =>
+  workspaceMenu(page).getByRole("button", { name: /^Einladungen/ });
+export const invitationList = (page: Page) =>
+  workspaceMenu(page).getByRole("list", { name: "Einladungen" });
+
 type Invitation = typeof INVITATION_FROM_LENA;
 
 export function mockReceivedInvitations(target: BrowserContext | Page, invitations: Invitation[]) {
@@ -26,6 +32,12 @@ export function mockReceivedInvitations(target: BrowserContext | Page, invitatio
   };
   return target.route(isReceivedInvitations, (route) =>
     route.fulfill({ status: OK, headers: corsHeadersFor(route.request()), json: onlyPage }),
+  );
+}
+
+export function mockReceivedInvitationsFailure(page: Page, status: number) {
+  return page.route(isReceivedInvitations, (route) =>
+    route.fulfill({ status, headers: corsHeadersFor(route.request()) }),
   );
 }
 
