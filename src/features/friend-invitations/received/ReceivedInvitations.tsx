@@ -1,5 +1,6 @@
 import { NO_CONNECTION_NOTICE, RECONNECTING_NOTICE } from "@/lib/tryAgain";
 
+import { LoadError } from "../list/LoadError";
 import { ReceivedInvitationList } from "./ReceivedInvitationList";
 import type { ReceivedInvitationsState } from "./useReceivedInvitations";
 
@@ -34,14 +35,6 @@ export function ReceivedInvitations({ state, onBecameFriends }: ReceivedInvitati
 function Notice({ message }: { message: string }) {
   return (
     <p role="status" className="text-muted">
-      {message}
-    </p>
-  );
-}
-
-function LoadError({ message }: { message: string }) {
-  return (
-    <p role="alert" className="text-error">
       {message}
     </p>
   );
