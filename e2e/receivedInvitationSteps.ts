@@ -2,7 +2,6 @@ import { type BrowserContext, expect, type Page } from "@playwright/test";
 
 import { mockCsrf, OK } from "./loginSteps";
 import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSteps";
-import { workspaceMenu } from "./workspaceSteps";
 
 export const INVITATION_FROM_LENA = {
   id: 8,
@@ -15,9 +14,6 @@ export const INVITATION_FROM_NOAH = {
   person: { id: 12, full_name: "Noah Weber", avatar: null, default_avatar: "avatar_6" },
   accepted_at: null,
 };
-
-export const invitationsToggle = (page: Page) =>
-  workspaceMenu(page).getByRole("button", { name: /^Einladungen/ });
 
 export const invitationsButton = (page: Page) =>
   page.getByRole("banner").getByRole("button", { name: "Einladungen" });
