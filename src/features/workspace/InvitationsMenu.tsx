@@ -36,10 +36,12 @@ function LoadedInvitations({ invitations }: { invitations: ReceivedInvitation[] 
   if (invitations.length === 0) return null;
   return (
     <MenuSection title={`${TITLE} (${invitations.length})`} icon={<InvitationsIcon />}>
-      <ReceivedInvitationList
-        invitations={invitations}
-        onBecameFriends={() => reloadFriends(queryClient)}
-      />
+      <div className="pl-[45px]">
+        <ReceivedInvitationList
+          invitations={invitations}
+          onBecameFriends={() => reloadFriends(queryClient)}
+        />
+      </div>
     </MenuSection>
   );
 }

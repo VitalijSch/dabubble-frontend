@@ -11,7 +11,7 @@ export function ReceivedInvitationList({
   onBecameFriends,
 }: ReceivedInvitationListProps) {
   return (
-    <ul aria-label="Einladungen" className="flex flex-col gap-[13px] pl-[45px]">
+    <ul aria-label="Einladungen" className="flex flex-col gap-[13px]">
       {invitations.map((invitation) => (
         <li key={invitation.id}>
           <ReceivedInvitationRow invitation={invitation} onBecameFriends={onBecameFriends} />
