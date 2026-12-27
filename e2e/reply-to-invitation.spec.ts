@@ -63,6 +63,21 @@ test("Annehmen stays disabled while the reply is on its way", async ({ page }) =
   await expect(acceptButton(page)).toBeEnabled();
 });
 
+test("a double click on Annehmen sends one request", async ({ page }) => {
+  const answer = heldAnswer();
+  const replies = await mockAcceptingLena(page, {
+    status: SERVER_ERROR,
+    holdUntil: answer.released,
+  });
+
+  await acceptButton(page).dblclick();
+
+  await expect(acceptButton(page)).toBeDisabled();
+  answer.release();
+  await expect(replyProblem(page)).toBeVisible();
+  expect(replies).toEqual(["POST"]);
+});
+
 test("a failed Annehmen says so and can be tried again", async ({ page }) => {
   await mockAcceptingLena(page, { status: SERVER_ERROR });
 
@@ -116,4 +131,19 @@ test("both replies stay disabled while Ablehnen is on its way", async ({ page })
   answer.release();
   await expect(replyProblem(page)).toHaveText(REPLY_NOT_SENT);
   await expect(declineButton(page)).toBeEnabled();
+});
+
+test("a double click on Ablehnen sends one request", async ({ page }) => {
+  const answer = heldAnswer();
+  const replies = await mockDecliningLena(page, {
+    status: SERVER_ERROR,
+    holdUntil: answer.released,
+  });
+
+  await declineButton(page).dblclick();
+
+  await expect(declineButton(page)).toBeDisabled();
+  answer.release();
+  await expect(replyProblem(page)).toBeVisible();
+  expect(replies).toEqual(["DELETE"]);
 });
