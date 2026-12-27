@@ -3,12 +3,12 @@ import { useId } from "react";
 import { smallPrimaryButton, smallSecondaryButton } from "@/components/styles";
 import { AvatarPicture } from "@/features/avatars";
 
-import type { ReceivedInvitation } from "./receivedInvitationRequests";
+import type { Invitation } from "../list/invitationsAnswer";
 import { useReplyToInvitation } from "./useReplyToInvitation";
 
 const AVATAR_SIZE = 50;
 
-type ReceivedInvitationRowProps = { invitation: ReceivedInvitation; onBecameFriends: () => void };
+type ReceivedInvitationRowProps = { invitation: Invitation; onBecameFriends: () => void };
 
 export function ReceivedInvitationRow({ invitation, onBecameFriends }: ReceivedInvitationRowProps) {
   const nameId = useId();

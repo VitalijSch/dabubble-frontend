@@ -4,7 +4,7 @@ import { deliver } from "./askBackend";
 import { isNotLoggedInStatus } from "./sessionStatus";
 
 type FailedLoad = { kind: "loggedOut" } | { kind: "temporaryFailure" } | { kind: "failed" };
-type EveryPageAnswer<Item> = { kind: "loaded"; items: Item[] } | FailedLoad;
+export type EveryPageAnswer<Item> = { kind: "loaded"; items: Item[] } | FailedLoad;
 
 type Page<Item> = { results: Item[]; next?: string | null };
 type PageReply<Item> = { data?: Page<Item>; response: Response };

@@ -1,8 +1,8 @@
-import type { ReceivedInvitation } from "./receivedInvitationRequests";
+import type { Invitation } from "../list/invitationsAnswer";
 import { ReceivedInvitationRow } from "./ReceivedInvitationRow";
 
 type ReceivedInvitationListProps = {
-  invitations: ReceivedInvitation[];
+  invitations: Invitation[];
   onBecameFriends: () => void;
 };
 

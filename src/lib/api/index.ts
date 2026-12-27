@@ -6,7 +6,7 @@ export { askBackend } from "./askBackend";
 export { explainFieldMessages, firstMessage, firstMessageOfEachField } from "./backendMessages";
 export { type Api, createApi, type Schema } from "./client";
 export { fetchCsrfCookie } from "./csrfCookie";
-export { loadEveryPage } from "./loadEveryPage";
+export { type EveryPageAnswer, loadEveryPage } from "./loadEveryPage";
 export { toMultipart } from "./multipart";
 export { type ChangeOutcome, sendChange } from "./sendChange";
 export { isNotLoggedInClose, isNotLoggedInStatus } from "./sessionStatus";
