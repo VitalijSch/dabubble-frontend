@@ -1,20 +1,18 @@
 import { NO_CONNECTION_NOTICE, RECONNECTING_NOTICE } from "@/lib/tryAgain";
 
+import { LoadError } from "../list/LoadError";
 import { ReceivedInvitationList } from "./ReceivedInvitationList";
 import type { ReceivedInvitationsState } from "./useReceivedInvitations";
 
 const LOADING_NOTICE = "Einladungen werden geladen…";
-const NO_INVITATIONS = "Du hast keine offenen Einladungen.";
+const NO_INVITATIONS = "Dich hat gerade niemand eingeladen.";
 
-type InvitationsPopoverContentProps = {
+type ReceivedInvitationsProps = {
   state: ReceivedInvitationsState;
   onBecameFriends: () => void;
 };
 
-export function InvitationsPopoverContent({
-  state,
-  onBecameFriends,
-}: InvitationsPopoverContentProps) {
+export function ReceivedInvitations({ state, onBecameFriends }: ReceivedInvitationsProps) {
   switch (state.kind) {
     case "loading":
       return <Notice message={LOADING_NOTICE} />;
@@ -37,14 +35,6 @@ export function InvitationsPopoverContent({
 function Notice({ message }: { message: string }) {
   return (
     <p role="status" className="text-muted">
-      {message}
-    </p>
-  );
-}
-
-function LoadError({ message }: { message: string }) {
-  return (
-    <p role="alert" className="text-error">
       {message}
     </p>
   );

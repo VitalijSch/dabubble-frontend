@@ -11,6 +11,7 @@ type InviteFriendDialogProps = {
   ref: Ref<HTMLDialogElement>;
   emailFieldRef: Ref<HTMLInputElement>;
   onClose: () => void;
+  onInvitationSent: () => void;
   onBecameFriends: () => void;
 };
 
@@ -18,6 +19,7 @@ export function InviteFriendDialog({
   ref,
   emailFieldRef,
   onClose,
+  onInvitationSent,
   onBecameFriends,
 }: InviteFriendDialogProps) {
   const [timesClosed, setTimesClosed] = useState(0);
@@ -32,6 +34,7 @@ export function InviteFriendDialog({
       <InviteFriendForm
         key={timesClosed}
         emailFieldRef={emailFieldRef}
+        onInvitationSent={onInvitationSent}
         onBecameFriends={onBecameFriends}
       />
     </PopupDialog>

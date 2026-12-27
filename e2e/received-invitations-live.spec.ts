@@ -2,21 +2,14 @@ import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { LENA_AS_FRIEND } from "./inviteFriendSteps";
-import { LOGGED_IN_USER } from "./loginSteps";
+import { openAppWithLiveConnection } from "./liveInvitationSteps";
 import {
   INVITATION_FROM_LENA,
   invitationsButton,
   mockReceivedInvitations,
-  waitForReceivedInvitationsLoad,
 } from "./receivedInvitationSteps";
 import { logIn } from "./session";
-import {
-  directMessageList,
-  FRIENDS,
-  mockFriends,
-  mockNotifications,
-  openAppAs,
-} from "./workspaceSteps";
+import { directMessageList, FRIENDS, mockFriends } from "./workspaceSteps";
 
 const INVITATION_ID = INVITATION_FROM_LENA.id;
 
@@ -70,16 +63,5 @@ async function openAppInvitedByLena(page: Page) {
   await mockReceivedInvitations(page, [INVITATION_FROM_LENA]);
   const notifications = await openAppWithLiveConnection(page);
   await expect(invitationsButton(page)).toHaveText("1");
-  return notifications;
-}
-
-async function openAppWithLiveConnection(page: Page) {
-  const notifications = await mockNotifications(page);
-  const firstLoad = waitForReceivedInvitationsLoad(page);
-  await openAppAs(page, LOGGED_IN_USER);
-  await firstLoad;
-  const reloadAfterConnect = waitForReceivedInvitationsLoad(page);
-  notifications.open();
-  await reloadAfterConnect;
   return notifications;
 }

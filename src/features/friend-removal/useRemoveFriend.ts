@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
+import { isRequestOnItsWay } from "@/lib/requestOnItsWay";
 
 import { removeFriend } from "./friendRemovalRequests";
 
@@ -26,7 +27,7 @@ export function useRemoveFriend({ friendId, onRemoved }: RemoveFriendOptions) {
   }
 
   function isOnItsWay() {
-    return queryClient.isMutating({ mutationKey: removalKey }) > 0;
+    return isRequestOnItsWay(queryClient, removalKey);
   }
 
   return {

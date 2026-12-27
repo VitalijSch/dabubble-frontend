@@ -1,8 +1,8 @@
-import type { ReceivedInvitation } from "./receivedInvitationRequests";
+import type { Invitation } from "../list/invitationsAnswer";
 import { ReceivedInvitationRow } from "./ReceivedInvitationRow";
 
 type ReceivedInvitationListProps = {
-  invitations: ReceivedInvitation[];
+  invitations: Invitation[];
   onBecameFriends: () => void;
 };
 
@@ -11,7 +11,7 @@ export function ReceivedInvitationList({
   onBecameFriends,
 }: ReceivedInvitationListProps) {
   return (
-    <ul aria-label="Einladungen" className="flex flex-col gap-[13px]">
+    <ul aria-label="Erhaltene Einladungen" className="flex flex-col gap-[13px]">
       {invitations.map((invitation) => (
         <li key={invitation.id}>
           <ReceivedInvitationRow invitation={invitation} onBecameFriends={onBecameFriends} />

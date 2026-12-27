@@ -2,13 +2,14 @@
 
 import { useRef } from "react";
 
+import { ReceivedInvitations } from "../received/ReceivedInvitations";
+import { useReceivedInvitations } from "../received/useReceivedInvitations";
+import { SentInvitations } from "../sent/SentInvitations";
 import { InvitationsButton } from "./InvitationsButton";
 import { InvitationsPopover } from "./InvitationsPopover";
-import { InvitationsPopoverContent } from "./InvitationsPopoverContent";
 import { invitationsIconLook } from "./invitationsIconLook";
-import { useReceivedInvitations } from "./useReceivedInvitations";
 
-export function ReceivedInvitationsMenu({ onBecameFriends }: { onBecameFriends: () => void }) {
+export function InvitationsMenu({ onBecameFriends }: { onBecameFriends: () => void }) {
   const popoverRef = useRef<HTMLDialogElement>(null);
   const state = useReceivedInvitations();
 
@@ -24,7 +25,8 @@ export function ReceivedInvitationsMenu({ onBecameFriends }: { onBecameFriends: 
     <>
       <InvitationsButton {...invitationsIconLook(state)} onClick={openPopover} />
       <InvitationsPopover ref={popoverRef} onClose={closePopover}>
-        <InvitationsPopoverContent state={state} onBecameFriends={onBecameFriends} />
+        <ReceivedInvitations state={state} onBecameFriends={onBecameFriends} />
+        <SentInvitations />
       </InvitationsPopover>
     </>
   );

@@ -30,11 +30,12 @@ own; the browser sends nothing.
   stale (ADR 0007), so they load again through the same rules as every other read.
   `friend.online`, `friend.offline`, `friendship.ended` and `friend_invitation.accepted` reload
   the friends. `friend_invitation.sent`, `friend_invitation.accepted` and
-  `friend_invitation.removed` reload the received invitations.
+  `friend_invitation.removed` reload the received and the sent invitations: the backend sends
+  them to both people and does not say which side the user is on.
 - `friend_invitation.removed` shows no message: the backend does not say whether the invitation
   was declined or withdrawn, and a decline stays silent (backend ADR 0008).
 - One function handles each kind of event.
-- After every successful connect, including the first one, the friends and the received
+- After every successful connect, including the first one, the friends, the received and the sent
   invitations load again: events sent while the socket was closed are lost, and the reload
   catches up.
 - After an unexpected close the socket opens again with the same growing pauses as the reads
@@ -54,7 +55,7 @@ Rejected:
 ## Consequences
 
 - A friend is online only while they have the app open in a tab.
-- Every event costs one REST request for the list it touches.
+- Every event costs one REST request for each list it reloads.
 - Production needs `wss`, and the frontend's origin in the backend's
   `WEBSOCKET_ALLOWED_ORIGINS`.
 - End-to-end tests answer the WebSocket with Playwright's `page.routeWebSocket`, so they never
