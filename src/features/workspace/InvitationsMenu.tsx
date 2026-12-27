@@ -1,5 +1,7 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+
 import { MailIcon } from "@/components/icons";
 import {
   type ReceivedInvitation,
@@ -8,6 +10,7 @@ import {
 } from "@/features/friend-invitations";
 
 import { MenuSection } from "./MenuSection";
+import { reloadFriends } from "./useFriends";
 
 const TITLE = "Einladungen";
 
@@ -28,10 +31,15 @@ export function InvitationsMenu() {
 }
 
 function LoadedInvitations({ invitations }: { invitations: ReceivedInvitation[] }) {
+  const queryClient = useQueryClient();
+
   if (invitations.length === 0) return null;
   return (
     <MenuSection title={`${TITLE} (${invitations.length})`} icon={<InvitationsIcon />}>
-      <ReceivedInvitationList invitations={invitations} />
+      <ReceivedInvitationList
+        invitations={invitations}
+        onBecameFriends={() => reloadFriends(queryClient)}
+      />
     </MenuSection>
   );
 }

@@ -1,7 +1,7 @@
 import type { BrowserContext, Page } from "@playwright/test";
 
-import { OK } from "./loginSteps";
-import { corsHeadersFor } from "./signUpSteps";
+import { mockCsrf, OK } from "./loginSteps";
+import { answerLikeDjango, corsHeadersFor, type MockedAnswer } from "./signUpSteps";
 import { workspaceMenu } from "./workspaceSteps";
 
 export const INVITATION_FROM_LENA = {
@@ -21,6 +21,12 @@ export const invitationsToggle = (page: Page) =>
 export const invitationList = (page: Page) =>
   workspaceMenu(page).getByRole("list", { name: "Einladungen" });
 
+export const acceptButton = (page: Page) =>
+  invitationList(page).getByRole("button", { name: "Annehmen" });
+export const replyProblem = (page: Page) => invitationList(page).getByRole("alert");
+
+const LENAS_INVITATION = `/api/v1/friends/invitations/${INVITATION_FROM_LENA.id}/`;
+
 type Invitation = typeof INVITATION_FROM_LENA;
 
 export function mockReceivedInvitations(target: BrowserContext | Page, invitations: Invitation[]) {
@@ -38,6 +44,16 @@ export function mockReceivedInvitations(target: BrowserContext | Page, invitatio
 export function mockReceivedInvitationsFailure(page: Page, status: number) {
   return page.route(isReceivedInvitations, (route) =>
     route.fulfill({ status, headers: corsHeadersFor(route.request()) }),
+  );
+}
+
+export async function mockAcceptingLena(page: Page, answer: MockedAnswer) {
+  await mockCsrf(page);
+  return answerLikeDjango(
+    page,
+    `${LENAS_INVITATION}accept/`,
+    (request) => request.method(),
+    answer,
   );
 }
 
