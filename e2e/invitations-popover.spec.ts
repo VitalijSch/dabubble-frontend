@@ -1,0 +1,69 @@
+import { settledBoxOf } from "./boxes";
+import { expect, test } from "./fixtures";
+import { LOGGED_IN_USER } from "./loginSteps";
+import {
+  INVITATION_FROM_LENA,
+  invitationsButton,
+  invitationsPopover,
+  mockReceivedInvitations,
+} from "./receivedInvitationSteps";
+import { logIn } from "./session";
+import { expectNoHorizontalScroll, PHONE } from "./viewports";
+import { FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
+
+const SPOT_BESIDE_THE_POPOVER = { x: 100, y: 600 };
+const GAP_TO_PAGE_EDGE = 16;
+
+test.beforeEach(async ({ context, baseURL, page }) => {
+  await logIn(context, baseURL);
+  await mockFriends(page, FRIENDS);
+});
+
+test("clicking the icon in the header opens the invitations", async ({ page }) => {
+  await mockReceivedInvitations(page, [INVITATION_FROM_LENA]);
+  await openAppAs(page, LOGGED_IN_USER);
+  await expect(invitationsPopover(page)).toBeHidden();
+
+  await invitationsButton(page).click();
+
+  await expect(invitationsPopover(page)).toContainText("Lena Fischer");
+});
+
+test("the popover says so when nobody invited you", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await invitationsButton(page).click();
+
+  await expect(invitationsPopover(page)).toContainText("Du hast keine offenen Einladungen.");
+});
+
+test("Escape closes the popover and gives the focus back to the icon", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+  await invitationsButton(page).click();
+
+  await page.keyboard.press("Escape");
+
+  await expect(invitationsPopover(page)).toBeHidden();
+  await expect(invitationsButton(page)).toBeFocused();
+});
+
+test("clicking beside the popover closes it", async ({ page }) => {
+  await openAppAs(page, LOGGED_IN_USER);
+  await invitationsButton(page).click();
+
+  await page.mouse.click(SPOT_BESIDE_THE_POPOVER.x, SPOT_BESIDE_THE_POPOVER.y);
+
+  await expect(invitationsPopover(page)).toBeHidden();
+});
+
+test("the popover fits on a phone", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openAppAs(page, LOGGED_IN_USER);
+
+  await invitationsButton(page).click();
+
+  const popover = await settledBoxOf(invitationsPopover(page));
+  expect(popover.x).toBe(GAP_TO_PAGE_EDGE);
+  expect(popover.width).toBe(PHONE.width - 2 * GAP_TO_PAGE_EDGE);
+  await expectNoHorizontalScroll(page);
+});

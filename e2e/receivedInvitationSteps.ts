@@ -21,6 +21,10 @@ export const invitationsToggle = (page: Page) =>
 export const invitationList = (page: Page) =>
   workspaceMenu(page).getByRole("list", { name: "Einladungen" });
 
+export const invitationsButton = (page: Page) =>
+  page.getByRole("banner").getByRole("button", { name: "Einladungen" });
+export const invitationsPopover = (page: Page) => page.getByRole("dialog", { name: "Einladungen" });
+
 export const acceptButton = (page: Page) =>
   invitationList(page).getByRole("button", { name: "Annehmen" });
 export const declineButton = (page: Page) =>
