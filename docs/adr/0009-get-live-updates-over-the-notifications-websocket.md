@@ -29,10 +29,14 @@ own; the browser sends nothing.
 - An event never writes into the cache. It only marks the matching TanStack Query queries as
   stale (ADR 0007), so they load again through the same rules as every other read.
   `friend.online`, `friend.offline`, `friendship.ended` and `friend_invitation.accepted` reload
-  the friends. The other invitation events wait for an invitations screen.
+  the friends. `friend_invitation.sent`, `friend_invitation.accepted` and
+  `friend_invitation.removed` reload the received invitations.
+- `friend_invitation.removed` shows no message: the backend does not say whether the invitation
+  was declined or withdrawn, and a decline stays silent (backend ADR 0008).
 - One function handles each kind of event.
-- After every successful connect, including the first one, the friends load again: events sent
-  while the socket was closed are lost, and the reload catches up.
+- After every successful connect, including the first one, the friends and the received
+  invitations load again: events sent while the socket was closed are lost, and the reload
+  catches up.
 - After an unexpected close the socket opens again with the same growing pauses as the reads
   (1s, 2s, 4s, 8s, 16s, then 30s) and never gives up on its own.
 - A close with `4401` stops trying: the session has ended, and the reads already send the user to

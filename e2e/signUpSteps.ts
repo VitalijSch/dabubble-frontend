@@ -81,7 +81,7 @@ export function corsHeadersFor(request: Request) {
     "Access-Control-Allow-Origin": request.headers()["origin"] ?? "*",
     "Access-Control-Allow-Credentials": "true",
     "Access-Control-Allow-Headers": "content-type, x-csrftoken",
-    "Access-Control-Allow-Methods": "POST, PATCH, OPTIONS",
+    "Access-Control-Allow-Methods": "POST, PATCH, DELETE, OPTIONS",
   };
 }
 

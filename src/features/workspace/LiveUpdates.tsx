@@ -3,10 +3,12 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { reloadReceivedInvitations } from "@/features/friend-invitations";
 import { isNotLoggedInClose, notificationsUrl } from "@/lib/api";
 import { keepWebSocketOpen } from "@/lib/webSocket";
 
 import { type LiveEvent, liveEventOf } from "./liveEvents";
+import { reloadFriendsAndInvitations } from "./reloadFriendsAndInvitations";
 import { reloadFriends } from "./useFriends";
 
 type HandleEvent = (queryClient: QueryClient) => void;
@@ -15,7 +17,9 @@ const HANDLE_EVENT: Record<LiveEvent["kind"], HandleEvent> = {
   friendOnline: reloadFriends,
   friendOffline: reloadFriends,
   friendshipEnded: reloadFriends,
-  invitationAccepted: reloadFriends,
+  invitationSent: reloadReceivedInvitations,
+  invitationAccepted: reloadFriendsAndInvitations,
+  invitationRemoved: reloadReceivedInvitations,
   unknown: ignoreEvent,
 };
 
@@ -28,7 +32,7 @@ function useLiveUpdates() {
   const queryClient = useQueryClient();
   useEffect(() => {
     const connection = keepWebSocketOpen(notificationsUrl(), {
-      onConnect: () => reloadFriends(queryClient),
+      onConnect: () => reloadFriendsAndInvitations(queryClient),
       onMessage: (message) => HANDLE_EVENT[liveEventOf(message).kind](queryClient),
       isFinalClose: isNotLoggedInClose,
     });

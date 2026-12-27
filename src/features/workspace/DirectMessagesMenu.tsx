@@ -11,13 +11,13 @@ import {
 
 import { DirectMessageList } from "./DirectMessageList";
 import { MenuSection } from "./MenuSection";
-import { reloadFriends } from "./useFriends";
+import { reloadFriendsAndInvitations } from "./reloadFriendsAndInvitations";
 
 export function DirectMessagesMenu() {
   const queryClient = useQueryClient();
 
   return (
-    <InviteFriendDialogProvider onBecameFriends={() => reloadFriends(queryClient)}>
+    <InviteFriendDialogProvider onBecameFriends={() => reloadFriendsAndInvitations(queryClient)}>
       <MenuSection
         title="Direktnachrichten"
         icon={<AccountCircleIcon className="size-6 shrink-0" />}
