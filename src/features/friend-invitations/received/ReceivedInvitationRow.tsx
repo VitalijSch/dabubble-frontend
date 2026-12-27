@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import { smallPrimaryButton } from "@/components/styles";
+import { smallPrimaryButton, smallSecondaryButton } from "@/components/styles";
 import { AvatarPicture } from "@/features/avatars";
 
 import type { ReceivedInvitation } from "./receivedInvitationRequests";
@@ -15,6 +15,7 @@ export function ReceivedInvitationRow({ invitation, onBecameFriends }: ReceivedI
   const reply = useReplyToInvitation({ invitationId: invitation.id, onBecameFriends });
   const isGone = reply.result?.kind === "gone";
   const problem = reply.result?.kind === "delivered" ? undefined : reply.result?.message;
+  const buttonState = { isSending: reply.isSending, nameId };
 
   return (
     <div className="flex items-start gap-[15px] py-1">
@@ -24,19 +25,46 @@ export function ReceivedInvitationRow({ invitation, onBecameFriends }: ReceivedI
           {invitation.personName}
         </span>
         {!isGone && (
-          <button
-            type="button"
-            aria-describedby={nameId}
-            disabled={reply.isSending}
-            onClick={reply.accept}
-            className={`${smallPrimaryButton} self-start`}
-          >
-            Annehmen
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <ReplyButton
+              label="Annehmen"
+              look={smallPrimaryButton}
+              onClick={reply.accept}
+              {...buttonState}
+            />
+            <ReplyButton
+              label="Ablehnen"
+              look={smallSecondaryButton}
+              onClick={reply.decline}
+              {...buttonState}
+            />
+          </div>
         )}
         {problem && <ReplyProblem message={problem} />}
       </div>
     </div>
+  );
+}
+
+type ReplyButtonProps = {
+  label: string;
+  look: string;
+  nameId: string;
+  isSending: boolean;
+  onClick: () => void;
+};
+
+function ReplyButton({ label, look, nameId, isSending, onClick }: ReplyButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-describedby={nameId}
+      disabled={isSending}
+      onClick={onClick}
+      className={look}
+    >
+      {label}
+    </button>
   );
 }
 

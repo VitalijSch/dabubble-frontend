@@ -11,15 +11,17 @@ import {
 import { LOGGED_IN_USER, OK } from "./loginSteps";
 import {
   acceptButton,
+  declineButton,
   INVITATION_FROM_LENA,
   invitationList,
   invitationsToggle,
   mockAcceptingLena,
+  mockDecliningLena,
   mockReceivedInvitations,
   replyProblem,
 } from "./receivedInvitationSteps";
 import { logIn } from "./session";
-import { heldAnswer } from "./signUpSteps";
+import { heldAnswer, NO_CONTENT } from "./signUpSteps";
 import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const NOT_FOUND = 404;
@@ -86,4 +88,28 @@ test("inviting someone back removes the invitation they sent", async ({ page }) 
   await inviteButton(page).click();
 
   await expect(invitationsToggle(page)).toBeHidden();
+});
+
+test("Ablehnen removes the invitation without adding a friend", async ({ page }) => {
+  const replies = await mockDecliningLena(page, { status: NO_CONTENT });
+  await mockReceivedInvitations(page, []);
+
+  await declineButton(page).click();
+
+  await expect(invitationsToggle(page)).toBeHidden();
+  await expect(directMessageList(page)).not.toContainText("Lena Fischer");
+  expect(replies).toEqual(["DELETE"]);
+});
+
+test("both replies stay disabled while Ablehnen is on its way", async ({ page }) => {
+  const answer = heldAnswer();
+  await mockDecliningLena(page, { status: SERVER_ERROR, holdUntil: answer.released });
+
+  await declineButton(page).click();
+
+  await expect(declineButton(page)).toBeDisabled();
+  await expect(acceptButton(page)).toBeDisabled();
+  answer.release();
+  await expect(replyProblem(page)).toHaveText(REPLY_NOT_SENT);
+  await expect(declineButton(page)).toBeEnabled();
 });

@@ -23,6 +23,8 @@ export const invitationList = (page: Page) =>
 
 export const acceptButton = (page: Page) =>
   invitationList(page).getByRole("button", { name: "Annehmen" });
+export const declineButton = (page: Page) =>
+  invitationList(page).getByRole("button", { name: "Ablehnen" });
 export const replyProblem = (page: Page) => invitationList(page).getByRole("alert");
 
 const LENAS_INVITATION = `/api/v1/friends/invitations/${INVITATION_FROM_LENA.id}/`;
@@ -55,6 +57,11 @@ export async function mockAcceptingLena(page: Page, answer: MockedAnswer) {
     (request) => request.method(),
     answer,
   );
+}
+
+export async function mockDecliningLena(page: Page, answer: MockedAnswer) {
+  await mockCsrf(page);
+  return answerLikeDjango(page, LENAS_INVITATION, (request) => request.method(), answer);
 }
 
 export function waitForReceivedInvitationsLoad(page: Page) {
