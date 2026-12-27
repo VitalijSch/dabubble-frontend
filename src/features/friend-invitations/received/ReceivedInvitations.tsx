@@ -5,7 +5,7 @@ import { ReceivedInvitationList } from "./ReceivedInvitationList";
 import type { ReceivedInvitationsState } from "./useReceivedInvitations";
 
 const LOADING_NOTICE = "Einladungen werden geladen…";
-const NO_INVITATIONS = "Du hast keine offenen Einladungen.";
+const NO_INVITATIONS = "Dich hat gerade niemand eingeladen.";
 
 type ReceivedInvitationsProps = {
   state: ReceivedInvitationsState;

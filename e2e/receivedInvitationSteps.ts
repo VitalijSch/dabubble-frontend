@@ -19,7 +19,7 @@ export const invitationsButton = (page: Page) =>
   page.getByRole("banner").getByRole("button", { name: "Einladungen" });
 export const invitationsPopover = (page: Page) => page.getByRole("dialog", { name: "Einladungen" });
 export const invitationList = (page: Page) =>
-  invitationsPopover(page).getByRole("list", { name: "Einladungen" });
+  invitationsPopover(page).getByRole("list", { name: "Erhaltene Einladungen" });
 
 export const acceptButton = (page: Page) =>
   invitationList(page).getByRole("button", { name: "Annehmen" });
@@ -27,7 +27,7 @@ export const declineButton = (page: Page) =>
   invitationList(page).getByRole("button", { name: "Ablehnen" });
 export const replyProblem = (page: Page) => invitationList(page).getByRole("alert");
 
-export const NO_INVITATIONS = "Du hast keine offenen Einladungen.";
+export const NO_INVITATIONS = "Dich hat gerade niemand eingeladen.";
 
 const LENAS_INVITATION = `/api/v1/friends/invitations/${INVITATION_FROM_LENA.id}/`;
 
