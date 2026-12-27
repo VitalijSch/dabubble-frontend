@@ -8,6 +8,7 @@ import {
   invitationsPopover,
   mockReceivedInvitations,
   mockReceivedInvitationsFailure,
+  NO_INVITATIONS,
   waitForReceivedInvitationsLoad,
 } from "./receivedInvitationSteps";
 import { logIn } from "./session";
@@ -68,7 +69,7 @@ test("the popover says so when nobody invited you", async ({ page }) => {
 
   await invitationsButton(page).click();
 
-  await expect(invitationsPopover(page)).toContainText("Du hast keine offenen Einladungen.");
+  await expect(invitationsPopover(page)).toContainText(NO_INVITATIONS);
 });
 
 test("Escape closes the popover and gives the focus back to the icon", async ({ page }) => {

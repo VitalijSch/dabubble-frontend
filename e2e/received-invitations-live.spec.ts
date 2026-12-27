@@ -5,8 +5,7 @@ import { LENA_AS_FRIEND } from "./inviteFriendSteps";
 import { LOGGED_IN_USER } from "./loginSteps";
 import {
   INVITATION_FROM_LENA,
-  invitationList,
-  invitationsToggle,
+  invitationsButton,
   mockReceivedInvitations,
   waitForReceivedInvitationsLoad,
 } from "./receivedInvitationSteps";
@@ -28,12 +27,12 @@ test.beforeEach(async ({ context, baseURL, page }) => {
 
 test("a new invitation shows up as soon as the backend says so", async ({ page }) => {
   const notifications = await openAppWithLiveConnection(page);
-  await expect(invitationsToggle(page)).toBeHidden();
+  await expect(invitationsButton(page)).toHaveText("");
 
   await mockReceivedInvitations(page, [INVITATION_FROM_LENA]);
   await notifications.send({ type: "friend_invitation.sent", invitation_id: INVITATION_ID });
 
-  await expect(invitationList(page)).toContainText("Lena Fischer");
+  await expect(invitationsButton(page)).toHaveText("1");
 });
 
 test("a withdrawn invitation disappears as soon as the backend says so", async ({ page }) => {
@@ -42,7 +41,7 @@ test("a withdrawn invitation disappears as soon as the backend says so", async (
   await mockReceivedInvitations(page, []);
   await notifications.send({ type: "friend_invitation.removed", invitation_id: INVITATION_ID });
 
-  await expect(invitationsToggle(page)).toBeHidden();
+  await expect(invitationsButton(page)).toHaveText("");
 });
 
 test("an invitation accepted in another tab turns into a friend", async ({ page }) => {
@@ -52,7 +51,7 @@ test("an invitation accepted in another tab turns into a friend", async ({ page 
   await mockFriends(page, [...FRIENDS, LENA_AS_FRIEND]);
   await notifications.send({ type: "friend_invitation.accepted", invitation_id: INVITATION_ID });
 
-  await expect(invitationsToggle(page)).toBeHidden();
+  await expect(invitationsButton(page)).toHaveText("");
   await expect(directMessageList(page)).toContainText("Lena Fischer");
 });
 
@@ -64,13 +63,13 @@ test("an invitation sent while the live connection was down shows up afterwards"
   await mockReceivedInvitations(page, [INVITATION_FROM_LENA]);
   await notifications.dropConnection();
 
-  await expect(invitationList(page)).toContainText("Lena Fischer");
+  await expect(invitationsButton(page)).toHaveText("1");
 });
 
 async function openAppInvitedByLena(page: Page) {
   await mockReceivedInvitations(page, [INVITATION_FROM_LENA]);
   const notifications = await openAppWithLiveConnection(page);
-  await expect(invitationList(page)).toContainText("Lena Fischer");
+  await expect(invitationsButton(page)).toHaveText("1");
   return notifications;
 }
 

@@ -13,11 +13,13 @@ import {
   acceptButton,
   declineButton,
   INVITATION_FROM_LENA,
-  invitationList,
-  invitationsToggle,
+  invitationsButton,
+  invitationsPopover,
   mockAcceptingLena,
   mockDecliningLena,
   mockReceivedInvitations,
+  NO_INVITATIONS,
+  openInvitationFromLena,
   replyProblem,
 } from "./receivedInvitationSteps";
 import { logIn } from "./session";
@@ -35,7 +37,7 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   await mockFriends(page, FRIENDS);
   await mockReceivedInvitations(page, [INVITATION_FROM_LENA]);
   await openAppAs(page, LOGGED_IN_USER);
-  await expect(invitationList(page)).toContainText("Lena Fischer");
+  await openInvitationFromLena(page);
 });
 
 test("Annehmen turns the invitation into a friend", async ({ page }) => {
@@ -46,7 +48,7 @@ test("Annehmen turns the invitation into a friend", async ({ page }) => {
   await acceptButton(page).click();
 
   await expect(directMessageList(page)).toContainText("Lena Fischer");
-  await expect(invitationsToggle(page)).toBeHidden();
+  await expect(invitationsPopover(page)).toContainText(NO_INVITATIONS);
   expect(replies).toEqual(["POST"]);
 });
 
@@ -82,12 +84,14 @@ test("Annehmen on a withdrawn invitation says it no longer exists", async ({ pag
 test("inviting someone back removes the invitation they sent", async ({ page }) => {
   await mockInvitation(page, { status: OK, body: LENAS_INVITATION_ACCEPTED });
   await mockReceivedInvitations(page, []);
+  await page.keyboard.press("Escape");
+  await expect(invitationsButton(page)).toHaveText("1");
   await inviteFriendButton(page).click();
   await inviteEmailField(page).fill(LENAS_EMAIL);
 
   await inviteButton(page).click();
 
-  await expect(invitationsToggle(page)).toBeHidden();
+  await expect(invitationsButton(page)).toHaveText("");
 });
 
 test("Ablehnen removes the invitation without adding a friend", async ({ page }) => {
@@ -96,7 +100,7 @@ test("Ablehnen removes the invitation without adding a friend", async ({ page })
 
   await declineButton(page).click();
 
-  await expect(invitationsToggle(page)).toBeHidden();
+  await expect(invitationsPopover(page)).toContainText(NO_INVITATIONS);
   await expect(directMessageList(page)).not.toContainText("Lena Fischer");
   expect(replies).toEqual(["DELETE"]);
 });
