@@ -31,7 +31,7 @@ export function InvitationsPopover({ ref, onClose, children }: InvitationsPopove
     >
       <div className="flex max-h-[min(560px,calc(100dvh-143px))] flex-col gap-5 px-6 py-6">
         <PopupTitle title="Einladungen" titleId={titleId} onClose={onClose} />
-        <div className="-mx-1 min-h-0 overflow-y-auto px-1">{children}</div>
+        <div className="-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto px-1">{children}</div>
       </div>
     </dialog>
   );
