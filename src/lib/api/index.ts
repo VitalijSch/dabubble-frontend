@@ -2,7 +2,7 @@ import { env } from "@/env";
 
 import { type BackendPath, backendUrlOf, createApi, notificationsUrlOf } from "./client";
 
-export { askBackend } from "./askBackend";
+export { askBackend, deliver } from "./askBackend";
 export { explainFieldMessages, firstMessage, firstMessageOfEachField } from "./backendMessages";
 export { type Api, createApi, type Schema } from "./client";
 export { fetchCsrfCookie } from "./csrfCookie";
