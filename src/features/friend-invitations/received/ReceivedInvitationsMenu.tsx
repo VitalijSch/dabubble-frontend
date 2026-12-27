@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { InvitationsButton } from "./InvitationsButton";
 import { InvitationsPopover } from "./InvitationsPopover";
 import { InvitationsPopoverContent } from "./InvitationsPopoverContent";
+import { invitationsIconLook } from "./invitationsIconLook";
 import { useReceivedInvitations } from "./useReceivedInvitations";
 
 export function ReceivedInvitationsMenu({ onBecameFriends }: { onBecameFriends: () => void }) {
@@ -21,7 +22,7 @@ export function ReceivedInvitationsMenu({ onBecameFriends }: { onBecameFriends: 
 
   return (
     <>
-      <InvitationsButton onClick={openPopover} />
+      <InvitationsButton {...invitationsIconLook(state)} onClick={openPopover} />
       <InvitationsPopover ref={popoverRef} onClose={closePopover}>
         <InvitationsPopoverContent state={state} onBecameFriends={onBecameFriends} />
       </InvitationsPopover>
