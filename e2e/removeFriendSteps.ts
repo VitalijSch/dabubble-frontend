@@ -17,6 +17,9 @@ export const removeFriendDialog = (page: Page) =>
   page.getByRole("dialog", { name: "Freund entfernen" });
 export const confirmRemovalButton = (page: Page) =>
   removeFriendDialog(page).getByRole("button", { name: "Entfernen", exact: true });
+export const cancelRemovalButton = (page: Page) =>
+  removeFriendDialog(page).getByRole("button", { name: "Abbrechen" });
+export const removalProblem = (page: Page) => removeFriendDialog(page).getByRole("alert");
 
 export async function mockRemovingElise(page: Page, answer: MockedAnswer) {
   await mockCsrf(page);
