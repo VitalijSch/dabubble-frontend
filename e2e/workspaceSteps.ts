@@ -33,6 +33,10 @@ export const directMessagesToggle = (page: Page) =>
   workspaceMenu(page).getByRole("button", { name: "Direktnachrichten", exact: true });
 export const directMessageList = (page: Page) =>
   workspaceMenu(page).getByRole("list", { name: "Direktnachrichten" });
+export const peopleInList = (page: Page) =>
+  directMessageList(page)
+    .getByRole("button")
+    .filter({ has: page.getByRole("img") });
 export const channelInList = (page: Page, channel: string) =>
   workspaceMenu(page)
     .getByRole("list", { name: "Channels" })
