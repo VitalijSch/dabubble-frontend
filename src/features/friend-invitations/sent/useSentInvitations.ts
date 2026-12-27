@@ -6,8 +6,6 @@ import { loadSentInvitations, SENT_INVITATIONS_NOT_LOADED } from "./sentInvitati
 
 const SENT_INVITATIONS = "sentInvitations";
 
-export type SentInvitationsState = ReturnType<typeof useSentInvitations>;
-
 export function useSentInvitations() {
   return useBackendLoad({
     name: SENT_INVITATIONS,

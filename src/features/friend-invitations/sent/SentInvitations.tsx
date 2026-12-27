@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { InvitationRow } from "../list/InvitationRow";
 import type { Invitation } from "../list/invitationsAnswer";
 import { LoadError } from "../list/LoadError";
+import { SentInvitationRow } from "./SentInvitationRow";
 import { useSentInvitations } from "./useSentInvitations";
 
 export function SentInvitations() {
@@ -44,7 +44,7 @@ function SentInvitationList({ invitations }: { invitations: Invitation[] }) {
     <ul aria-label="Gesendete Einladungen" className="flex flex-col gap-[13px]">
       {invitations.map((invitation) => (
         <li key={invitation.id}>
-          <InvitationRow invitation={invitation} buttons={[]} isSending={false} />
+          <SentInvitationRow invitation={invitation} />
         </li>
       ))}
     </ul>
