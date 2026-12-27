@@ -10,7 +10,7 @@ import {
   removeFriendDialog,
 } from "./removeFriendSteps";
 import { logIn } from "./session";
-import { NO_CONTENT } from "./signUpSteps";
+import { heldAnswer, NO_CONTENT } from "./signUpSteps";
 import { directMessageList, FRIENDS, mockFriends, openAppAs } from "./workspaceSteps";
 
 const NOT_FOUND = 404;
@@ -82,4 +82,21 @@ test("a friend who is already gone leaves the list without a message", async ({ 
 
   await expect(directMessageList(page)).not.toContainText("Elise Roth");
   await expect(removeFriendDialog(page)).toBeHidden();
+});
+
+test("a double click on Entfernen sends one request and locks both buttons", async ({ page }) => {
+  const answer = heldAnswer();
+  const removals = await mockRemovingElise(page, {
+    status: SERVER_ERROR,
+    holdUntil: answer.released,
+  });
+  await openRemoveEliseDialog(page);
+
+  await confirmRemovalButton(page).dblclick();
+
+  await expect(confirmRemovalButton(page)).toBeDisabled();
+  await expect(cancelRemovalButton(page)).toBeDisabled();
+  answer.release();
+  await expect(removalProblem(page)).toBeVisible();
+  expect(removals).toEqual(["DELETE"]);
 });
