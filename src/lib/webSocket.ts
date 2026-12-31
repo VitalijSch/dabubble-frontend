@@ -12,7 +12,6 @@ export type LiveConnectionListeners = {
   onConnect: () => void;
   onMessage: (message: string) => void;
   onClose: (code: number) => void;
-  isFinalClose: (code: number) => boolean;
 };
 
 export type OpenWebSocket = { close: () => void };
@@ -41,7 +40,6 @@ export function keepWebSocketOpen(
 
   function onClose(code: number) {
     listeners.onClose(code);
-    if (listeners.isFinalClose(code)) return;
     nextTry = setTimeout(connectAgain, pauseBeforeTryingAgain(failedTries));
     failedTries += 1;
   }

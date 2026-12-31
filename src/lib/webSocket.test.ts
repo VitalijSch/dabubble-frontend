@@ -105,7 +105,6 @@ function keepFakeSocketOpen() {
     onConnect: vi.fn(),
     onMessage: vi.fn(),
     onClose: vi.fn(),
-    isFinalClose: (code: number) => code === NOT_LOGGED_IN_CLOSE,
   };
   const connection = keepWebSocketOpen(SOCKET_URL, listeners, createSocket);
   const latestSocket = () => sockets.at(-1) ?? new FakeSocket();
@@ -186,13 +185,14 @@ describe("keepWebSocketOpen", () => {
     expect(sockets).toHaveLength(3);
   });
 
-  it("stops trying when the server closes for good", () => {
+  it("connects again after the login ended, as someone else may be logged in now", () => {
     const { sockets, latestSocket } = keepFakeSocketOpen();
+    latestSocket().open();
 
     latestSocket().closeFromServer(NOT_LOGGED_IN_CLOSE);
-    vi.advanceTimersByTime(LONG_AFTER_MS);
+    vi.advanceTimersByTime(FIRST_PAUSE_MS);
 
-    expect(sockets).toHaveLength(1);
+    expect(sockets).toHaveLength(2);
   });
 
   it("closes the socket when we are done with it", () => {

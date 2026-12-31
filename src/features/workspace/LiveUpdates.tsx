@@ -37,7 +37,6 @@ function useLiveUpdates() {
       onClose: (code) => {
         if (isNotLoggedInClose(code)) void startOverAsLoggedInUser(queryClient);
       },
-      isFinalClose: isNotLoggedInClose,
     });
     return () => connection.close();
   }, [queryClient]);
