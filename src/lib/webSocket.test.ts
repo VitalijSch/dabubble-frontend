@@ -104,6 +104,7 @@ function keepFakeSocketOpen() {
   const listeners = {
     onConnect: vi.fn(),
     onMessage: vi.fn(),
+    onClose: vi.fn(),
     isFinalClose: (code: number) => code === NOT_LOGGED_IN_CLOSE,
   };
   const connection = keepWebSocketOpen(SOCKET_URL, listeners, createSocket);
@@ -137,6 +138,14 @@ describe("keepWebSocketOpen", () => {
     latestSocket().receive("hello");
 
     expect(listeners.onMessage).toHaveBeenCalledWith("hello");
+  });
+
+  it.each([DROPPED_CLOSE, NOT_LOGGED_IN_CLOSE])("tells the close code %i", (code) => {
+    const { latestSocket, listeners } = keepFakeSocketOpen();
+
+    latestSocket().closeFromServer(code);
+
+    expect(listeners.onClose).toHaveBeenCalledExactlyOnceWith(code);
   });
 
   it("connects again one second after the connection drops", () => {
