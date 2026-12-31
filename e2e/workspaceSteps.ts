@@ -14,6 +14,7 @@ export const RECONNECTING = "Verbindung wird wiederhergestellt…";
 export const NO_CONNECTION = "Keine Verbindung zum Server. Wir versuchen es weiter…";
 
 const SERVER_GOING_AWAY = 1001;
+const NOT_LOGGED_IN_CLOSE = 4401;
 
 export const noConnection = (route: Route) => route.abort("internetdisconnected");
 
@@ -171,6 +172,9 @@ export async function mockNotifications(page: Page) {
     },
     async dropConnection() {
       await (await latestSocket).close({ code: SERVER_GOING_AWAY });
+    },
+    async endLogin() {
+      await (await latestSocket).close({ code: NOT_LOGGED_IN_CLOSE });
     },
   };
 }

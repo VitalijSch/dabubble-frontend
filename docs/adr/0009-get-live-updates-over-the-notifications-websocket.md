@@ -15,7 +15,7 @@ friend always looks offline, and the list only changes after a reload.
 
 The backend sends small events that name what changed and its id, never the new state:
 `{"type": "friend.online", "friend_id": 7}`. The REST endpoints stay the truth. A connection
-without a valid session is closed with code `4401`. The backend keeps the connection fresh on its
+whose session ends while it is open is closed with code `4401`. The backend keeps the connection fresh on its
 own; the browser sends nothing.
 
 ## Decision
@@ -40,8 +40,14 @@ own; the browser sends nothing.
   catches up.
 - After an unexpected close the socket opens again with the same growing pauses as the reads
   (1s, 2s, 4s, 8s, 16s, then 30s) and never gives up on its own.
-- A close with `4401` stops trying: the session has ended, and the reads already send the user to
-  the login page.
+- A close with `4401` says that the login behind an open connection has ended. The tab then
+  forgets everything it loaded and loads it again (changed on 2026-12-31; before, the tab stopped
+  its live updates and showed nothing). If nobody is logged in any more, the profile load sends
+  the user to the login page. If someone else logged in from another tab, the page shows the new
+  user.
+- After a `4401` the socket opens again like after every other close, so the new user gets live
+  updates. This cannot turn into a fast loop: without a valid login the backend refuses the
+  connection before it opens (the browser sees `1006`), and the pauses grow.
 
 Rejected:
 
@@ -51,6 +57,8 @@ Rejected:
   sources of truth can disagree.
 - A WebSocket library (`socket.io`, `reconnecting-websocket`): the backend speaks plain
   WebSocket, and reconnecting with our own pauses is a few lines.
+- Reloading the whole page after a `4401`: it shows the same result, but the user sees the page
+  start from nothing.
 
 ## Consequences
 

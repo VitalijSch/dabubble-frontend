@@ -34,10 +34,16 @@ function useLiveUpdates() {
     const connection = keepWebSocketOpen(notificationsUrl(), {
       onConnect: () => reloadFriendsAndInvitations(queryClient),
       onMessage: (message) => HANDLE_EVENT[liveEventOf(message).kind](queryClient),
-      isFinalClose: isNotLoggedInClose,
+      onClose: (code) => {
+        if (isNotLoggedInClose(code)) void startOverAsLoggedInUser(queryClient);
+      },
     });
     return () => connection.close();
   }, [queryClient]);
+}
+
+function startOverAsLoggedInUser(queryClient: QueryClient) {
+  return queryClient.resetQueries();
 }
 
 function ignoreEvent() {}
