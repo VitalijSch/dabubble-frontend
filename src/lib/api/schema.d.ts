@@ -503,7 +503,7 @@ export interface components {
       readonly full_name: string;
       /**
        * Format: uri
-       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture for accounts linked to Google. `null` when a `default_avatar` is shown instead.
+       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture of a Google account. `null` when a `default_avatar` is shown instead.
        */
       readonly avatar: string | null;
       readonly default_avatar:
@@ -637,7 +637,7 @@ export interface components {
       readonly full_name: string;
       /**
        * Format: uri
-       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture for accounts linked to Google. `null` when a `default_avatar` is shown instead.
+       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture of a Google account. `null` when a `default_avatar` is shown instead.
        */
       readonly avatar: string | null;
       readonly default_avatar:
@@ -718,7 +718,7 @@ export interface components {
       full_name: string;
       /**
        * Format: uri
-       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture for accounts linked to Google. `null` when a `default_avatar` is shown instead.
+       * @description Address of the profile picture: the uploaded avatar, or the Google profile picture of a Google account. `null` when a `default_avatar` is shown instead.
        */
       readonly avatar: string | null;
       readonly default_avatar:
